@@ -414,8 +414,13 @@ const fmt=(v,u)=>Math.abs(v)>=100?String(Math.round(v)):v.toFixed(u==='V'||u==='
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
 /* ---------- logging ---------- */
-const logEl=$('#log');const logLines=[];
-function log(t,dir){logLines.push((dir==='tx'?'> ':'')+t);const d=document.createElement('div');if(dir==='tx')d.className='tx';d.textContent=(dir==='tx'?'> ':'')+t;logEl.append(d);if(logEl.childElementCount>1500)logEl.firstChild.remove();logEl.scrollTop=logEl.scrollHeight}
+/* Lines are kept (capped, so a long drive can't eat memory) and written to the page once per
+   frame, so live data doesn't force a layout for every adapter reply. */
+const logEl=$('#log');const logLines=[];const LOG_MAX=1500,LOG_KEEP=20000;let logQ=[],logRaf=0;
+function logFlush(){logRaf=0;const stick=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<40;const f=document.createDocumentFragment();
+ for(const[t,tx]of logQ.slice(-LOG_MAX)){const d=document.createElement('div');if(tx)d.className='tx';d.textContent=t;f.append(d)}logQ=[];logEl.append(f);
+ let extra=logEl.childElementCount-LOG_MAX;while(extra-->0)logEl.firstChild.remove();if(stick)logEl.scrollTop=logEl.scrollHeight}
+function log(t,dir){const line=(dir==='tx'?'> ':'')+t;logLines.push(line);if(logLines.length>LOG_KEEP*1.1)logLines.splice(0,logLines.length-LOG_KEEP);logQ.push([line,dir==='tx']);logRaf||=requestAnimationFrame(logFlush)}
 
 /* ---------- transports ---------- */
 const BLE_SERVICES=[0xfff0,0xffe0,0x18f0,0xffb0,0xfe00,0xff00,0xffd0,0xfd00,'e7810a71-73ae-499d-8c15-faa9aef0c3f2','0000fff0-0000-1000-8000-00805f9b34fb','6e400001-b5a3-f393-e0a9-e50e24dcca9e','0000ffe0-0000-1000-8000-00805f9b34fb'];
@@ -458,7 +463,7 @@ class SerialT{
   clearTimeout(to);try{r.releaseLock()}catch(e){}
   return ok}
  _reader(){this.alive=true;const dec=new TextDecoder();
-  (async()=>{while(this.alive&&this.port.readable){this.rd=this.port.readable.getReader();try{for(;;){const{value,done}=await this.rd.read();if(done)break;this.onData(dec.decode(value))}}catch(e){}finally{try{this.rd.releaseLock()}catch(e){}}}this.onClose&&this.onClose()})()}
+  (async()=>{while(this.alive&&this.port.readable){this.rd=this.port.readable.getReader();try{for(;;){const{value,done}=await this.rd.read();if(done)break;this.onData(dec.decode(value,{stream:true}))}}catch(e){await sleep(100)}finally{try{this.rd.releaseLock()}catch(e){}}}this.onClose&&this.onClose()})()}
  async write(s){const w=this.port.writable.getWriter();await w.write(new TextEncoder().encode(s));w.releaseLock()}
  async close(){this.alive=false;try{await this.rd?.cancel();await this.port.close()}catch(e){}}
 }
@@ -799,7 +804,7 @@ async function readCodes(mode){const resp=0x40+mode;const m=parse(await elm.send
   for(let i=0;i+1<bytes.length;i+=2){if(!bytes[i]&&!bytes[i+1])continue;out.push({ecu:id,code:dtcStr(bytes[i],bytes[i+1])})}}
  return out}
 async function mode09(pid){const m=parse(await elm.send('09'+hex(pid),6000));const out={};
- for(const id in m){let bytes=[];for(const p of m[id]){if(p[0]!==0x49||p[1]!==pid)continue;bytes.push(...(isCan(elm.proto)?p.slice(3):p.slice(3)))}if(bytes.length)out[id]=bytes}return out}
+ for(const id in m){let bytes=[];for(const p of m[id]){if(p[0]!==0x49||p[1]!==pid)continue;bytes.push(...p.slice(3))}if(bytes.length)out[id]=bytes}return out}
 const ascii=b=>b.filter(x=>x>=32&&x<127).map(x=>String.fromCharCode(x)).join('').trim();
 
 function decodeReady(d){const [A,B,C,D]=d;const diesel=!!(B&8);
@@ -940,7 +945,7 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};$('#bt
   const rate=S.supported.has(0x5E)&&cur[0x5E]!=null?cur[0x5E]:(CFG.fuel==='petrol'&&cur[0x10]!=null?cur[0x10]*3600/(14.7*745):null);
   cur.fuel=rate;cur.econ=rate!=null&&cur[0x0D]>3?rate/cur[0x0D]*100:null;
   tripTick(dt);perfTick(now);if(dynoMode)dynoTick(now);
-  const row={t:Date.now()};for(const k in cur)row[k]=cur[k];ring.push(row);if(ring.length>6000)ring.shift();if(rec)recRows.push(row);
+  const row={t:Date.now()};for(const k in cur)row[k]=cur[k];ring.push(row);if(ring.length>6600)ring.splice(0,ring.length-6000);if(rec)recRows.push(row);
   try{checkAlerts();renderLive()}catch(err){console.error('render frame skipped',err)}if(now-tr>1000){$('#liveRate').textContent=`${(n*1000/(now-tr)).toFixed(1)} readings per second`;n=0;tr=now}}}
  finally{liveOn=false;perfMode=false;$('#btnLive').textContent='Start live data';$('#btnPerf').textContent='Start performance mode';busy(false)}}
 $('#btnLive').onclick=()=>liveOn?(liveOn=false):startLive();
