@@ -29,7 +29,7 @@
         "NSBluetoothAlwaysUsageDescription": "SuraObd2 connects to your OBD2 Bluetooth adapter to read the car."
       }
     },
-    "dmg": { "title": "SuraObd2 ${version}" },
+    "dmg": { "title": "SuraObd2 ${version}", "artifactName": "${productName}-${version}-${arch}.${ext}" },
     "win": { "target": ["nsis"], "icon": "build/icon.png" },
     "linux": { "target": ["AppImage"], "category": "Utility", "icon": "build/icon.png" }
   },

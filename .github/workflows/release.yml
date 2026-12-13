@@ -132,4 +132,4 @@ jobs:
             --title "SuraObd2 $TAG — Test Batch (Beta)" \
             --prerelease \
             --notes "Beta / test batch. Installers for macOS (Apple Silicon + Intel .dmg), Windows (.exe), Linux (.AppImage) and Android (.apk). Verify your download against SHA256SUMS.txt. iPhone users: install from the web (PWA). Unsigned build — see the download page for how to open past Gatekeeper/SmartScreen." \
-            --clobber || gh release upload "$TAG" release/* --repo "$GITHUB_REPOSITORY" --clobber
+            || gh release upload "$TAG" release/* --repo "$GITHUB_REPOSITORY" --clobber
