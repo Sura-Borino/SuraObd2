@@ -21,8 +21,8 @@ const isAllowedHost = (url) => {
   try {
     const u = new URL(url);
     return (
-      (u.protocol === 'https:' && ALLOWED_HOSTS.has(u.hostname)) ||
-      u.hostname.endsWith('.wikimedia.org')
+      u.protocol === 'https:' &&
+      (ALLOWED_HOSTS.has(u.hostname) || u.hostname.endsWith('.wikimedia.org'))
     );
   } catch (e) {
     return false;
