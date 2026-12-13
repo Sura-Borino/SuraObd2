@@ -970,7 +970,18 @@ const HUD_DEF={main:'13',side:['12','5','92'],style:'bar',col:'auto',shift:6000,
  panels:['92','5','boost','66','47','15'],ledStart:60,ledScheme:'classic',redline:0,shiftFlash:true,pedals:true,
  showGear:true,gears:6,gk:[7.5,13.5,21,28.5,36,43,50,57],delta:true,peaks:true,gps:false,th:HUD_TH};
 const hudClone=o=>JSON.parse(JSON.stringify(o));
-function hudLoad(src){const o=Object.assign(hudClone(HUD_DEF),src||{});o.side=[0,1,2].map(i=>(o.side||[])[i]??HUD_DEF.side[i]);o.panels=[0,1,2,3,4,5].map(i=>(o.panels||[])[i]??HUD_DEF.panels[i]);o.gk=[0,1,2,3,4,5,6,7].map(i=>+((o.gk||[])[i]??HUD_DEF.gk[i]));o.th=Object.assign(hudClone(HUD_TH),o.th||{});if(o.col==='#ff7a3d')o.col='auto';return o}
+/* Settings can come from an imported file, so every value is checked: readings must be known keys,
+   numbers must be numbers, and the colour must be a hex colour. Anything else falls back to the default. */
+function hudLoad(src){src=src&&typeof src==='object'?src:{};const o=hudClone(HUD_DEF);
+ const okKey=k=>k===''||(k!=null&&(PIDS[k]||VIRT[k]))?String(k??''):null,num=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d};
+ for(const k of Object.keys(HUD_DEF)){if(!(k in src))continue;const d=HUD_DEF[k],v=src[k];if(typeof d==='boolean')o[k]=!!v;else if(typeof d==='number')o[k]=num(v,0,20000,d);else if(typeof d==='string'&&typeof v==='string')o[k]=v}
+ o.main=okKey(src.main)||HUD_DEF.main;if(!['race','bar','big','minimal'].includes(o.style))o.style=HUD_DEF.style;if(!['classic','blue','red','mono'].includes(o.ledScheme))o.ledScheme=HUD_DEF.ledScheme;
+ if(o.col!=='auto'&&!/^#[0-9a-f]{6}$/i.test(o.col))o.col='auto';if(o.col==='#ff7a3d')o.col='auto';
+ o.gears=Math.round(num(o.gears,4,8,6));o.dim=num(o.dim,25,100,100);o.size=num(o.size,70,140,100);o.night=num(o.night,0,100,0);o.ledStart=num(o.ledStart,30,95,60);o.hide=[0,2,4,8].includes(o.hide)?o.hide:4;
+ o.side=[0,1,2].map(i=>okKey((src.side||[])[i])??HUD_DEF.side[i]);o.panels=[0,1,2,3,4,5].map(i=>okKey((src.panels||[])[i])??HUD_DEF.panels[i]);
+ o.gk=[0,1,2,3,4,5,6,7].map(i=>num((src.gk||[])[i],0.1,200,HUD_DEF.gk[i]));
+ o.th=hudClone(HUD_TH);const sth=src.th&&typeof src.th==='object'?src.th:{};for(const k in sth){if(okKey(k)==null||!sth[k]||typeof sth[k]!=='object')continue;const t=o.th[k]=o.th[k]||{};for(const f of['cb','wa','ha','wb','hb'])if(f in sth[k]){const v=sth[k][f];t[f]=v===''||v==null?'':num(v,-1e5,1e5,'')}}
+ return o}
 const HCFG=hudLoad(store.get('hud',{}));
 const HUD_COLS=[['auto','Match app'],['#ff7a3d','Orange'],['#3dff7a','Green'],['#3de0ff','Cyan'],['#f4f4f4','White'],['#ff3d3d','Red'],['#ffd23d','Amber']];
 const accentCol=()=>/^#[0-9a-f]{6}$/i.test(CFG.accent||'')?CFG.accent:'#ff5a1f';
