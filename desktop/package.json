@@ -7,7 +7,7 @@
   "scripts": {
     "copy:app": "bash scripts/copy-app.sh",
     "start": "npm run copy:app && electron .",
-    "dist:mac": "npm run copy:app && electron-builder --mac dmg",
+    "dist:mac": "npm run copy:app && electron-builder --mac dmg --arm64 --x64",
     "dist:win": "npm run copy:app && electron-builder --win nsis",
     "dist:linux": "npm run copy:app && electron-builder --linux AppImage"
   },
