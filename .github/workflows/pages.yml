@@ -7,9 +7,13 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Re-publish after each release, so the download links and version.json point at the new files.
+  workflow_run:
+    workflows: ['Build installers & release']
+    types: [completed]
 
 permissions:
-  contents: read
+  contents: read      # also lets the job read the release list
   pages: write
   id-token: write
 
@@ -38,6 +42,19 @@ jobs:
              favicon-32.png icon-192.png icon-512.png site/app/
           cp -r fonts site/app/
           ls -R site | head -40
+      - name: Point the page at the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Newest published release (pre-releases included), and its Android file name.
+          REL=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=10" --jq '[.[] | select(.draft | not)][0]')
+          TAG=$(echo "$REL" | jq -r '.tag_name')
+          APK=$(echo "$REL" | jq -r '[.assets[].name | select(endswith(".apk"))][0] // "SuraObd2-debug.apk"')
+          VER="${TAG#v}"
+          echo "Latest release: $TAG ($APK)"
+          sed -i "s/__VERSION__/$VER/g; s/__APK__/$APK/g" site/index.html
+          printf '{"version":"%s","tag":"%s"}\n' "$VER" "$TAG" > site/version.json
+          cat site/version.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

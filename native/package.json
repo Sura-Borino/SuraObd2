@@ -1,6 +1,6 @@
 {
   "name": "suraobd2-native",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "private": true,
   "description": "Native (iOS/Android) build of SuraObd2 using Capacitor + a native BLE plugin",
   "scripts": {
