@@ -116,7 +116,8 @@ a{color:var(--hot)}
 
 <script>
 // === EDIT ME: paste your hosted installer links here once you've built them ===
-const APP_URL = 'https://claude.ai/artifact/VsMiXnQtaejqdvBvEGN3bE';
+// The web app is published next to this page by the Pages workflow (see .github/workflows/pages.yml).
+const APP_URL = new URL('app/', location.href).href;
 const REL = 'https://github.com/theherlevgamer3-afk/suraobd2/releases/download/v1.0.1';
 const DL = {
   android:  REL + '/SuraObd2-debug.apk',
@@ -164,7 +165,7 @@ document.getElementById('grid').innerHTML = cards.map(c =>
 let reco;
 if (isAndroid) reco = {h:'SuraObd2 for Android', p:'Tap Install in your browser, or grab the .apk. Bluetooth adapters work.', href:APP_URL};
 else if (isIOS) reco = {h:'SuraObd2 for iPhone / iPad', p:'Open the app, then Share → Add to Home Screen. Use the free Bluefy browser to connect an adapter.', href:APP_URL};
-else if (isMac) reco = {h:'SuraObd2 for Mac', p:'Open in Chrome or Edge and click Install — it lands in Applications. Or download the .dmg. (Safari can’t do Bluetooth.)', href:DL.mac||APP_URL};
+else if (isMac) reco = {h:'SuraObd2 for Mac', p:'Open in Chrome or Edge and click Install — it lands in Applications. Or download the .dmg. (Safari can’t do Bluetooth.)', href:APP_URL};
 else if (isWin) reco = {h:'SuraObd2 for Windows', p:'Install from Chrome or Edge, or download the .exe installer.', href:DL.windows||APP_URL};
 else if (isLinux) reco = {h:'SuraObd2 for Linux', p:'Install from your browser, or download the AppImage.', href:DL.linux||APP_URL};
 else reco = {h:'Install SuraObd2', p:'Open the app and install it from your browser.', href:APP_URL};
