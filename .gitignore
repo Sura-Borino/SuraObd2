@@ -2,7 +2,7 @@
 node_modules/
 # build outputs
 desktop/app/
-desktop/build/
+desktop/build/icon.png
 desktop/dist/
 native/www/
 native/android/
