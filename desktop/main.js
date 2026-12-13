@@ -16,6 +16,7 @@ const ALLOWED_HOSTS = new Set([
   'vpic.nhtsa.dot.gov',
   'commons.wikimedia.org',
   'upload.wikimedia.org',
+  'theherlevgamer3-afk.github.io', // version.json for the update notice
 ]);
 const isAllowedHost = (url) => {
   try {

@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org https://*.wikimedia.org; font-src 'self' data:; connect-src 'self' https://vpic.nhtsa.dot.gov https://commons.wikimedia.org https://*.wikimedia.org; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org https://*.wikimedia.org; font-src 'self' data:; connect-src 'self' https://vpic.nhtsa.dot.gov https://commons.wikimedia.org https://*.wikimedia.org https://theherlevgamer3-afk.github.io; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -129,8 +129,9 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 #hudCfg{position:fixed;inset:auto 12px 64px 12px;margin:auto;max-width:560px;background:#141414;border:1px solid #333;border-radius:10px;padding:16px;color:#eee;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;max-height:calc(100vh - 100px);overflow:auto}#hudCfg[hidden]{display:none}
 #hudCfg label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#aaa}#hudCfg .full{grid-column:1/-1}#hudCfg h3{margin:0;color:#fff}#hudCfg .sw{display:flex;gap:8px}#hudCfg .sw button{width:34px;height:34px;min-height:0;min-width:0;flex:none;border-radius:50%;padding:0;border:2px solid #444}#hudCfg .sw button[aria-pressed=true]{border-color:#fff}
 #hudCfg .chk{flex-direction:row;align-items:center;color:#ddd}
-#installCard{border-top-color:var(--hot);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
-#installCard[hidden]{display:none}
+#installCard,#updCard{border-top-color:var(--hot);display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+#installCard[hidden],#updCard[hidden]{display:none}
+#updGet{background:var(--hot);border-color:var(--hot);color:var(--onhot)}
 /* Landscape phones (short height): the default HUD becomes a two-column layout —
    a big speed on the left, readings stacked on the right — so nothing overflows. */
 @media(orientation:landscape) and (max-height:560px){
@@ -210,6 +211,10 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <nav class="tabs" role="tablist" id="tabs" aria-label="Main sections"></nav><div id="subtabs" role="tablist" aria-label="Pages in this section"></div>
 
 <section class="view" id="v-home">
+<div class="card" id="updCard" hidden>
+ <div><div style="font-weight:700;font-size:17px" id="updTitle">A new version is out</div><div class="mut" id="updSub"></div></div>
+ <div class="row" style="margin:0"><a class="btnlike pri" id="updGet" rel="noopener" href="#">Download update</a><button data-free id="updLater">Later</button></div>
+</div>
 <div class="card" id="installCard" hidden>
  <div><div style="font-weight:700;font-size:17px">Install SuraObd2 as an app</div><div class="mut" id="installSub">Add it to your home screen — full-screen, its own icon, works offline.</div></div>
  <div class="row" style="margin:0"><button class="pri" data-free id="btnInstall">Install app</button><button data-free id="installDismiss" aria-label="Dismiss">Not now</button></div>
@@ -318,7 +323,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <div class="card"><div class="k">Your data (EU Data Act)</div><p>Since 12 September 2025, owners of connected cars have the right to access the data their car generates and share it with a repairer of their choice.</p></div>
 <div class="card"><div class="k">Roadworthiness test</div><p>Directive 2014/45/EU sets the minimum test in every EU country. With EOBD, a lit engine warning light is a fail point. See <b>Health tests</b> for a readiness check.</p></div>
 </div>
-<h2 style="margin-top:28px">Privacy</h2><p class="mut">SuraObd2 follows EU privacy rules (GDPR). It has no account, no cookies, no ads and no tracking. Scan history, settings and your own car photos stay in this browser on this device. Nothing leaves the device unless you switch on the online lookup in Settings below. Fonts are served with the app, so there is no request to Google either.</p>
+<h2 style="margin-top:28px">Privacy</h2><p class="mut">SuraObd2 follows EU privacy rules (GDPR). It has no account, no cookies, no ads and no tracking. Scan history, settings and your own car photos stay in this browser on this device. Nothing leaves the device unless you switch on the online lookup in Settings below. The downloaded app (Windows, Mac, Linux, Android) also asks GitHub about once a day whether a newer version is out; it sends nothing about you or your car, and you can switch it off in Settings. Fonts are served with the app, so there is no request to Google either.</p>
 <div class="row"><button data-free id="btnWipe">Delete all my data on this device</button><span class="mut" id="wipeMsg" aria-live="polite"></span></div>
 <h2 style="margin-top:28px">Disclaimer</h2>
 <div class="note bad"><p style="margin:0 0 8px"><b>Use at your own risk.</b> SuraObd2 is a free diagnostic aid, not a substitute for a qualified mechanic. Readings and estimates are for guidance only and may be wrong, especially with low-cost adapters. The developer accepts no liability for any damage to your vehicle, adapter or device, or for any loss, cost or injury arising from use of this app.</p>
@@ -337,6 +342,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <label for="proto" class="k">Protocol (leave on Auto unless it fails)</label><select id="proto"><option value="0">Auto protocol</option><option value="6">CAN 11-bit 500k (2005+ Volvo)</option><option value="3">ISO 9141-2 K-line</option><option value="5">KWP2000 fast init</option><option value="4">KWP2000 5-baud</option><option value="7">CAN 29-bit 500k</option><option value="1">J1850 PWM</option><option value="2">J1850 VPW</option></select>
 <label for="sFuel" class="k">Fuel</label><select id="sFuel"><option value="petrol">Petrol</option><option value="diesel">Diesel</option></select></div>
 <h3>Vehicle &amp; cost (for the dyno, trip cost and performance)</h3><div class="grid"><label class="k">Kerb weight (kg)<input id="sWeight" type="number" min="400" max="4000" step="10"></label><label class="k">Drivetrain<select id="sDrive"><option value="fwd">Front / rear wheel drive</option><option value="awd">All-wheel drive</option></select></label><label class="k">Fuel price (per litre)<input id="sPrice" type="number" min="0" max="10" step="0.01"></label><label class="k">Currency symbol<input id="sCur" maxlength="3" style="width:90px"></label></div>
+<label class="row" style="gap:10px" id="sUpdRow" hidden><input type="checkbox" id="sUpd" style="min-height:0;width:20px;height:20px"> Check for app updates (asks GitHub about once a day for the latest version number; sends nothing about you or your car)</label>
 <label class="row" style="gap:10px"><input type="checkbox" id="sOnline" style="min-height:0;width:20px;height:20px"> Look up the exact model and a photo online. Off by default: it sends your VIN to the US NHTSA database (outside the EU) and searches Wikimedia Commons</label>
 <h3>Alerts</h3><p class="mut">The top bar shows a warning and beeps when a value crosses a limit during live data. Type limits in the units you chose above.</p>
 <label class="row" style="gap:10px"><input type="checkbox" id="sVoice" style="min-height:0;width:20px;height:20px"> Speak alarms aloud (voice warning for speed, temperature and other limits), using this device's speech engine</label>
@@ -1249,7 +1255,7 @@ $('#sVoice').checked=CFG.voice===true;$('#sVoice').onchange=e=>{CFG.voice=e.targ
 /* Install-from-the-web: turn the page link into an app install. */
 let deferredPrompt=null;
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-function showInstall(){const c=$('#installCard');if(!c)return;if(standalone()||store.get('noinstall',false)){c.hidden=true;return}c.hidden=false;
+function showInstall(){const c=$('#installCard');if(!c)return;if(window.SURA_BUILD||standalone()||store.get('noinstall',false)){c.hidden=true;return}c.hidden=false;
  const ios=isIOS(),android=/Android/i.test(navigator.userAgent),mac=isApple()&&!ios,desktop=!ios&&!android;
  $('#installSub').textContent=desktop?'Install it as a desktop app — opens in its own window with its own icon.':'Add it to your home screen — full-screen, its own icon, works offline.';
  $('#installHelp').innerHTML=ios?'On iPhone/iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>. To connect an adapter, open this page in the free <b>Bluefy</b> browser.':mac?'On a MacBook: open this page in <b>Chrome</b> or <b>Edge</b>, then click <b>Install app</b> (or the install icon in the address bar). It installs into Applications. Safari cannot install it or use Bluetooth.':desktop?'Open this page in <b>Chrome</b> or <b>Edge</b>, then click <b>Install app</b> (or the install icon in the address bar).':'Open your browser menu, then <b>Install app</b> or <b>Add to Home Screen</b>.'}
@@ -1258,6 +1264,21 @@ addEventListener('appinstalled',()=>{deferredPrompt=null;$('#installCard').hidde
 $('#btnInstall').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;$('#installCard').hidden=true}else{$('#installHelp').hidden=!$('#installHelp').hidden}};
 $('#installDismiss').onclick=()=>{$('#installCard').hidden=true;store.set('noinstall',true)};
 showInstall();
+/* Update notice for the downloaded apps (desktop and Android). They carry their own copy of the app,
+   so they check the version the website publishes. The web version is always current and skips this. */
+const UPD_URL='https://theherlevgamer3-afk.github.io/suraobd2/';
+const verCmp=(a,b)=>{const x=String(a).split(/[.-]/).map(n=>parseInt(n)||0),y=String(b).split(/[.-]/).map(n=>parseInt(n)||0);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)?1:-1}return 0};
+function showUpdate(latest){const B=window.SURA_BUILD;if(!B||!latest||verCmp(latest,B.version)<=0||store.get('updSkip','')===latest){$('#updCard').hidden=true;return}
+ $('#updTitle').textContent='SuraObd2 '+latest+' is out';$('#updSub').textContent='You have version '+B.version+'. Download the new version and install it over this one.'+(B.kind==='android'?' If Android says "App not installed", uninstall the old app first.':'');
+ $('#updGet').href=UPD_URL;$('#updCard').hidden=false}
+async function checkUpdate(force){const B=window.SURA_BUILD;if(!B||CFG.updates===false)return;const last=store.get('updAt',0),known=store.get('updLatest','');
+ if(!force&&Date.now()-last<20*3600e3){showUpdate(known);return}
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+ try{const d=await(await fetch(UPD_URL+'version.json',{cache:'no-store',signal:c.signal})).json();if(d&&/^\d+\.\d+\.\d+/.test(d.version||'')){store.set('updLatest',d.version);store.set('updAt',Date.now());showUpdate(d.version)}}
+ catch(e){showUpdate(known)}finally{clearTimeout(t)}}
+$('#updLater').onclick=()=>{store.set('updSkip',store.get('updLatest',''));$('#updCard').hidden=true};
+if(window.SURA_BUILD){$('#sUpdRow').hidden=false;$('#sUpd').checked=CFG.updates!==false;$('#sUpd').onchange=e=>{CFG.updates=e.target.checked;saveCfg();if(CFG.updates)checkUpdate(true);else $('#updCard').hidden=true}}
+checkUpdate();
 $('#sUnits').value=CFG.units;$('#sFuel').value=CFG.fuel;
 /* Appearance: accent colour (--hot) and background theme, stored in CFG */
 const ACCENTS=[['#ff5a1f','Safety orange'],['#e8202a','Race red'],['#ffc400','Yellow'],['#2fbf4a','Green'],['#14b8c8','Cyan'],['#2f6bff','Blue'],['#8a4dff','Purple'],['#ff3d8b','Pink'],['#c0c6cc','Steel']];

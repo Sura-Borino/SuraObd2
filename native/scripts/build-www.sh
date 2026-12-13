@@ -11,6 +11,13 @@ cp "$SRC/index.html" "$SRC/manifest.webmanifest" "$SRC/apple-touch-icon.png" \
    "$SRC/favicon-32.png" "$SRC/icon-192.png" "$SRC/icon-512.png" www/
 cp -r "$SRC/fonts" www/
 
+# Tell the app it is an installed build and which version it is, so it can offer updates.
+VER="${APP_VERSION:-$(node -p "require('../desktop/package.json').version")}"
+printf 'window.SURA_BUILD={version:%s,kind:%s};\n' "\"$VER\"" "\"android\"" > www/build-info.js
+if ! grep -q 'build-info.js' www/index.html; then
+  sed -i.bak 's#<head>#<head><script src="build-info.js"></script>#' www/index.html && rm -f www/index.html.bak
+fi
+
 # Bundle the BLE bridge into www/ble-bridge.js
 npm run build:bridge
 

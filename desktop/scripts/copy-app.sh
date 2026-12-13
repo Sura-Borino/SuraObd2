@@ -11,6 +11,14 @@ cp "$SRC/index.html" "$SRC/manifest.webmanifest" "$SRC/apple-touch-icon.png" \
    "$SRC/favicon-32.png" "$SRC/icon-192.png" "$SRC/icon-512.png" app/
 cp -r "$SRC/fonts" app/
 
+
+# Tell the app it is an installed build and which version it is, so it can offer updates.
+VER="${APP_VERSION:-$(node -p "require('./package.json').version")}"
+printf 'window.SURA_BUILD={version:%s,kind:%s};\n' "\"$VER\"" "\"desktop\"" > app/build-info.js
+if ! grep -q 'build-info.js' app/index.html; then
+  sed -i.bak 's#<head>#<head><script src="build-info.js"></script>#' app/index.html && rm -f app/index.html.bak
+fi
+
 # App icon for electron-builder (512x512 PNG; builder generates .icns/.ico).
 cp "$SRC/icon-512.png" build/icon.png
 

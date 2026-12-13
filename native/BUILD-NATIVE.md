@@ -109,3 +109,17 @@ then rebuild in Android Studio / Xcode.
   characteristic layout, that file is the one place to adjust.
 - **Serial (USB/classic Bluetooth)** connection is desktop-browser only and is
   not part of the native app; the native app uses BLE.
+
+## Signing the Android .apk in GitHub Actions
+
+The release workflow signs the .apk with a fixed key, so each new version installs
+over the old one. It reads two repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+|--------|-------|
+| `ANDROID_KEYSTORE` | the keystore file, base64-encoded (`base64 -w0 suraobd2.jks`) |
+| `ANDROID_KEYSTORE_PASSWORD` | the keystore and key password (key alias `suraobd2`) |
+
+Keep a private backup of the keystore. If it is lost, the next .apk can't be installed
+over the old one, and everyone has to uninstall first. Without the secrets the workflow
+still builds, but with a throwaway debug key.
