@@ -11,7 +11,7 @@ on:
       tag:
         description: 'Version tag to create & release (e.g. v1.0.1)'
         required: true
-        default: 'v1.0.2'
+        default: 'v1.1.0'
 
 permissions:
   contents: write   # needed to create the Release and upload assets
@@ -160,6 +160,11 @@ jobs:
           ls -la
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: CHANGELOG.md
+          sparse-checkout-cone-mode: false
+          path: src
       - name: Create / update Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -167,9 +172,14 @@ jobs:
         run: |
           # Tag push → use that tag. Manual run → use the input tag, created at this commit.
           if [ -n "$INPUT_TAG" ]; then TAG="$INPUT_TAG"; TARGET="--target $GITHUB_SHA"; else TAG="$GITHUB_REF_NAME"; TARGET=""; fi
+          # Release notes: this version's "What's new" section from CHANGELOG.md, then the download notes.
+          awk -v h="## $TAG" '$0==h{f=1;next} /^## /{f=0} f' src/CHANGELOG.md > notes.md || true
+          if [ -s notes.md ]; then sed -i '1i ## What'"'"'s new\n' notes.md; echo >> notes.md; fi
+          echo "Installers for macOS (Apple Silicon + Intel .dmg), Windows (.exe), Linux (.AppImage) and Android (.apk). Verify your download against SHA256SUMS.txt. iPhone users: install from the web (PWA). Unsigned build — see the download page for how to open past Gatekeeper/SmartScreen." >> notes.md
+          cat notes.md
           gh release create "$TAG" release/* $TARGET \
             --repo "$GITHUB_REPOSITORY" \
             --title "SuraObd2 $TAG — Test Batch (Beta)" \
             --prerelease \
-            --notes "Beta / test batch. Installers for macOS (Apple Silicon + Intel .dmg), Windows (.exe), Linux (.AppImage) and Android (.apk). Verify your download against SHA256SUMS.txt. iPhone users: install from the web (PWA). Unsigned build — see the download page for how to open past Gatekeeper/SmartScreen." \
+            --notes-file notes.md \
             || gh release upload "$TAG" release/* --repo "$GITHUB_REPOSITORY" --clobber
