@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ff5a1f">
 <title>Get SuraObd2</title>
-<meta name="description" content="Download and install SuraObd2 — the free OBD2 car scanner — on Android, iPhone, Mac, Windows, Linux, or straight from the web.">
+<meta name="description" content="Download SuraObd2, free OBD2 diagnostic software for any car, for Android, iPhone, Mac, Windows, Linux or the web. Read and clear check-engine codes, live gauges, HUD. No ads, no tracking, 12 languages.">
 <style>
 :root{color-scheme:dark;--bg:#101316;--card:#1b1f23;--line:#2c3238;--ink:#eef1f3;--mut:#97a2ac;--hot:#ff5a1f;--radius:12px}
 *{box-sizing:border-box}
@@ -53,10 +53,11 @@ a{color:var(--hot)}
 <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11" fill="#101316" stroke="#ff5a1f" stroke-width="2.5"/><path d="M12 31a13 13 0 1 1 24 0" fill="none" stroke="#ff5a1f" stroke-width="3.2" stroke-linecap="round"/><path d="M24 26l8-6" stroke="#ff5a1f" stroke-width="3.2" stroke-linecap="round"/><circle cx="24" cy="26" r="3.2" fill="#ff5a1f"/></svg>
 <div><h1>Get SuraObd2</h1></div>
 </header>
-<p class="sub">The free OBD2 / EOBD car scanner. Pick how you want it — <span class="tag free">free</span>, no account.</p>
+<p class="sub">Free OBD2 diagnostic software for any car. Plug in a Bluetooth adapter, read and clear check-engine codes, watch live gauges, and drive with a HUD. No ads, no tracking, 12 languages. <span class="tag free">free</span> · no account</p>
+<p class="sub" style="margin-top:-18px;font-size:14px">Latest version: <b id="verLbl">v1.1.1</b> · <a id="relNotes" href="https://github.com/theherlevgamer3-afk/suraobd2/releases/latest" target="_blank" rel="noopener">What's new</a></p>
 
 <div role="note" style="margin:16px 0;padding:12px 14px;border:1px solid #ff5a1f;border-radius:8px;background:rgba(255,90,31,.08);color:var(--fg);font-size:14px;line-height:1.5">
-<b>⚠️ Test batch (beta).</b> This is an early test release of SuraObd2. It may contain bugs and some features are still being refined. Use it at your own risk, test on a parked car first, and please report anything odd. Not a substitute for professional diagnosis.
+<b>⚠️ Test batch (beta).</b> This is an early test release of SuraObd2. Every screen has been checked in Demo mode, but it hasn't been tested on a real car yet, so it may contain bugs. Use it at your own risk, try it on a parked car first, and please use <b>Report a problem</b> in the app if anything looks odd. Not a substitute for professional diagnosis.
 </div>
 
 <div class="reco" id="reco" hidden>
@@ -69,6 +70,16 @@ a{color:var(--hot)}
 <h3>All the ways to get it</h3>
 <div class="grid" id="grid"></div>
 
+<details>
+<summary>What you need</summary>
+<ul>
+<li><b>An ELM327 adapter with Bluetooth Low Energy (BLE)</b>, often sold as Bluetooth 4.0 or 5.0 (Vgate, Veepeak, Sparco and generic ELM327 clones). Only BLE adapters are supported: classic Bluetooth and Wi-Fi adapters won't show up.</li>
+<li><b>A car with an OBD socket</b>: petrol from 2001 and diesel from 2004 in the EU, or any car from 1996 in the US.</li>
+<li><b>On iPhone or iPad</b>, the free <a href="https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055" target="_blank" rel="noopener">Bluefy</a> browser, because Safari can't use Bluetooth.</li>
+<li>No adapter yet? Every version has <b>Demo cars</b> so you can try it first.</li>
+</ul>
+</details>
+
 <h3>See it</h3>
 <div class="shots">
 <a href="screens/home.png" target="_blank" rel="noopener" class="shot"><img src="screens/home.png" alt="Home screen" loading="lazy"><span>Home screen</span></a>
@@ -78,17 +89,19 @@ a{color:var(--hot)}
 <a href="screens/tests.png" target="_blank" rel="noopener" class="shot"><img src="screens/tests.png" alt="Health tests and inspection rules" loading="lazy"><span>Health tests &amp; country rules</span></a>
 <a href="screens/service.png" target="_blank" rel="noopener" class="shot"><img src="screens/service.png" alt="Service functions" loading="lazy"><span>Service functions</span></a>
 <a href="screens/dealer-tool.png" target="_blank" rel="noopener" class="shot"><img src="screens/dealer-tool.png" alt="Dealer tool" loading="lazy"><span>Dealer tool</span></a>
+<a href="screens/report.png" target="_blank" rel="noopener" class="shot"><img src="screens/report.png" alt="Report a problem" loading="lazy"><span>Report a problem</span></a>
 <a href="screens/hud-landscape.png" target="_blank" rel="noopener" class="shot wide"><img src="screens/hud-landscape.png" alt="GhostGlass HUD in landscape" loading="lazy"><span>GhostGlass HUD — landscape</span></a>
 <a href="screens/ghostglass.png" target="_blank" rel="noopener" class="shot"><img src="screens/ghostglass.png" alt="GhostGlass HUD" loading="lazy"><span>GhostGlass HUD</span></a>
 </div>
 
 <details>
-<summary>How the installers (.apk / .dmg / .exe) work</summary>
-<p>SuraObd2 is one web app wrapped for each platform. The direct installers are built from the projects in the source files and <b>hosted by you</b> (your site, GitHub Releases, Google Drive…). Once you have a hosted file, paste its link into the <code>DL</code> list near the top of this page's code and the buttons here become direct downloads.</p>
+<summary>How the installers (.apk / .dmg / .exe / .AppImage) work</summary>
+<p>SuraObd2 is one web app wrapped for each platform. Every installer is built from the public source code by GitHub's own build servers and published on <a href="https://github.com/theherlevgamer3-afk/suraobd2/releases" target="_blank" rel="noopener">GitHub Releases</a>, with a <code>SHA256SUMS.txt</code> so you can check your download. The buttons on this page always point at the newest release.</p>
 <ul>
-<li><b>Android .apk</b> — build with the Capacitor project, host the file, share the link. Users allow "install unknown apps" once.</li>
-<li><b>macOS .dmg / Windows .exe</b> — build with the Electron project (<code>npm run dist:mac</code> / <code>dist:win</code>). Unsigned builds need one "Open anyway"; signing removes it.</li>
-<li><b>iPhone</b> — Apple allows no direct download link. Use <b>Add to Home Screen</b> (open in the free Bluefy browser for Bluetooth), or publish to the App Store / TestFlight.</li>
+<li><b>Android .apk</b>: signed, so each new version installs over the old one. Allow "install unknown apps" for your browser once.</li>
+<li><b>macOS .dmg / Windows .exe / Linux .AppImage</b>: not code-signed yet, so the first launch needs one "Open anyway" (see below).</li>
+<li><b>Updates</b>: the Android and desktop apps check about once a day and show a download link when a new version is out. You can turn this off in Settings. The web app always opens the newest version.</li>
+<li><b>iPhone</b>: Apple allows no direct download link. Open the web app in the free Bluefy browser and use <b>Add to Home Screen</b>.</li>
 </ul>
 </details>
 
@@ -109,6 +122,7 @@ a{color:var(--hot)}
 
 <footer>
 <span>Open the web app: <a id="appLink" href="#" target="_blank" rel="noopener">SuraObd2</a></span>
+<span><a href="https://github.com/theherlevgamer3-afk/suraobd2" target="_blank" rel="noopener">Source code</a> · <a href="https://github.com/theherlevgamer3-afk/suraobd2/issues" target="_blank" rel="noopener">Report a problem</a> · <a href="https://github.com/theherlevgamer3-afk/suraobd2/blob/main/LICENSE" target="_blank" rel="noopener">PolyForm Noncommercial licence</a></span>
 <a class="donate" href="https://paypal.me/Suraobd2" target="_blank" rel="noopener">Donate</a>
 </footer>
 <p class="sub" style="margin-top:14px;font-size:13px">Diagnostic aid, not a substitute for a mechanic. Don't use while driving. Performance tools are for closed roads only.</p>
@@ -120,8 +134,8 @@ a{color:var(--hot)}
 const APP_URL = new URL('app/', location.href).href;
 // The Pages workflow fills these in from the newest published release, so the links
 // always match files that exist. The fallbacks are for opening this file locally.
-const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.0.1';
-const APK = /\.apk$/.test('__APK__') ? '__APK__' : 'SuraObd2-debug.apk';
+const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.1.1';
+const APK = /\.apk$/.test('__APK__') ? '__APK__' : 'SuraObd2-' + V + '.apk';
 const REL = 'https://github.com/theherlevgamer3-afk/suraobd2/releases/download/v' + V;
 const DL = {
   android:  REL + '/' + APK,
@@ -133,6 +147,8 @@ const DL = {
 // =============================================================================
 
 document.getElementById('appLink').href = APP_URL;
+document.getElementById('verLbl').textContent = 'v' + V;
+document.getElementById('relNotes').href = 'https://github.com/theherlevgamer3-afk/suraobd2/releases/tag/v' + V;
 
 const ICON = {
   web:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20" fill="none" stroke="currentColor" stroke-width="2"/>',
@@ -154,8 +170,8 @@ function dl(key, label){ return DL[key] ? '<a href="'+DL[key]+'" download>'+labe
 
 const cards = [
   {icon:ICON.web, name:'Install from the web', tag:'Works now', desc:'Open in the browser and tap Install (or Add to Home Screen). Its own icon, full-screen, offline. The quickest for everyone.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Open &amp; install →</a>'},
-  {icon:ICON.android, name:'Android', desc:'Install app from the browser, or download the .apk and install it directly (no Play Store needed).', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a>'+(DL.android?' · <a href="'+DL.android+'" download>Download .apk</a>':' · '+dl('android','Download .apk'))},
-  {icon:ICON.apple, name:'iPhone / iPad', desc:'Add to Home Screen. For a Bluetooth adapter, open in the free Bluefy browser. (Apple has no direct download link.)', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Open to install →</a>'},
+  {icon:ICON.android, name:'Android', desc:'Install from Chrome, or download the signed .apk and install it directly (no Play Store needed). It tells you when an update is out.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a>'+(DL.android?' · <a href="'+DL.android+'" download>Download .apk</a>':' · '+dl('android','Download .apk'))},
+  {icon:ICON.apple, name:'iPhone / iPad', desc:'Open the web app in the free Bluefy browser (Safari can’t use Bluetooth), then Add to Home Screen. Apple has no direct download link.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Open to install →</a>'},
   {icon:ICON.apple, name:'macOS', desc:'Install from Chrome/Edge as an app, or download the .dmg installer. Pick your chip (Apple menu → About This Mac).', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a> · '+dl('mac','Apple Silicon .dmg')+' · '+dl('macIntel','Intel .dmg')},
   {icon:ICON.windows, name:'Windows', desc:'Install from Chrome/Edge as an app, or download the .exe installer.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a> · '+dl('windows','Download .exe')},
   {icon:ICON.linux, name:'Linux', desc:'Install from Chrome/Edge as an app, or download the AppImage.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a> · '+dl('linux','Download AppImage')}

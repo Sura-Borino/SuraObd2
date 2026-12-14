@@ -19,7 +19,11 @@ By taking part you agree to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Reporting a bug
 
-Open an issue with the **Bug report** template. Please include:
+The easiest way is the **Report a problem** button on the app's home screen
+or in Settings. It fills in the app version, platform and any recent errors
+for you (never your VIN), shows you the report, and opens a GitHub issue you
+can edit before submitting. You can also open an issue with the **Bug
+report** template. Please include:
 
 - **Where you ran it**: the web app (which browser, e.g. Chrome on Android,
   Bluefy on iPhone), the desktop app (macOS, Windows or Linux), or the
@@ -27,7 +31,8 @@ Open an issue with the **Bug report** template. Please include:
 - **Your car**: make, model, year, engine, and petrol or diesel. Don't post
   your full VIN; the first 11 characters are enough.
 - **Your adapter**: brand or name as it shows in the Bluetooth list, and
-  whether it's BLE, classic Bluetooth or USB.
+  whether it's BLE, classic Bluetooth or USB. SuraObd2 supports BLE adapters;
+  the USB/classic route in desktop Chrome or Edge is untested.
 - **What happened and what you expected**, with steps to reproduce it.
 - **Screenshots**, if they help. Check them for your VIN or number plate first.
 - Whether it also happens in **Demo mode**. If it does, it's an app bug; if
@@ -79,7 +84,8 @@ won't connect to an adapter.
 No car or adapter to hand? Choose a **Demo** car from the connection menu.
 Demo mode exercises every screen and works in any browser, Safari included.
 
-To work on the wrappers you need **Node.js 18 or newer**:
+To work on the wrappers you need **Node.js 22 or newer** (the release
+workflow uses 22):
 
 - **Desktop:** `cd desktop && npm install && npm start`
 - **Android / iOS:** `cd native && npm install && npm run build:www && npx cap sync`,
@@ -120,8 +126,9 @@ SuraObd2 is deliberately small and self-contained. Please keep it that way.
 - **No new network requests, CDNs or third-party scripts.** The app ships its
   own fonts and loads nothing from other servers. The strict
   Content-Security-Policy in `index.html` will block anything that isn't
-  same-origin. The only exception is the opt-in VIN and photo lookup, which
-  is off by default.
+  same-origin. The only exceptions are the opt-in VIN and photo lookup, which
+  is off by default, and the installed apps' daily update check, which only
+  fetches a version number from the project's GitHub Pages site.
 - **No tracking, analytics, cookies, ads or accounts.** Data stays on the
   user's device in `localStorage`, under keys starting with `obd.`.
 - **Escape outside data.** Anything from an adapter, a VIN decode or an online

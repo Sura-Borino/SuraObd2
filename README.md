@@ -1,8 +1,31 @@
 # SuraObd2
 
-**A free EOBD / OBD2 car scanner that runs in your browser.** Plug a cheap ELM327 Bluetooth adapter into your car, open SuraObd2 and read fault codes, live data and much more. There is nothing to install and no account.
+**Free OBD2 diagnostic software for any car.** Plug in a Bluetooth adapter, read and clear check-engine codes, watch live gauges, and drive with a HUD. No ads, no tracking, 12 languages.
+
+SuraObd2 runs in your browser, or as an app on Android, Windows, macOS and Linux. There is no account and nothing to sign up for.
+
+**Current version: [v1.1.1](https://github.com/theherlevgamer3-afk/suraobd2/releases/tag/v1.1.1)** · [What's new](CHANGELOG.md) · **[Download page](https://theherlevgamer3-afk.github.io/suraobd2/)** · [Open the web app](https://theherlevgamer3-afk.github.io/suraobd2/app/)
+
+> **Beta.** SuraObd2 is a test release. Every screen has been checked in Demo mode, but it has **not yet been tested on a real car**. Expect rough edges, try it on a parked car first, and please use **Report a problem** in the app if anything looks wrong. Reports from real cars and adapters help the most.
 
 SuraObd2 is free for everyone. If it saves you a trip to the garage, you can support it here: **https://paypal.me/Suraobd2**
+
+---
+
+## Download
+
+Everything is on the **[download page](https://theherlevgamer3-afk.github.io/suraobd2/)**, which picks the right option for your device. Screenshots are further down that page.
+
+| Platform | How to get it |
+|---|---|
+| **Any browser** | Open the [web app](https://theherlevgamer3-afk.github.io/suraobd2/app/) and choose **Install** or **Add to Home Screen**. |
+| **Android** | Install from Chrome, or download the signed `.apk` from the [latest release](https://github.com/theherlevgamer3-afk/suraobd2/releases/latest). New versions install over the old one. |
+| **iPhone / iPad** | Open the web app in the free **[Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)** browser. Apple doesn't allow Bluetooth in Safari or a direct app download. |
+| **macOS** | `.dmg` for Apple Silicon or Intel from the [latest release](https://github.com/theherlevgamer3-afk/suraobd2/releases/latest), or install from Chrome or Edge. |
+| **Windows** | `.exe` installer from the [latest release](https://github.com/theherlevgamer3-afk/suraobd2/releases/latest), or install from Chrome or Edge. |
+| **Linux** | `.AppImage` from the [latest release](https://github.com/theherlevgamer3-afk/suraobd2/releases/latest), or install from Chrome or Edge. |
+
+Each release has a `SHA256SUMS.txt` so you can check your download. The Android `.apk` is signed. The macOS and Windows installers are not signed yet, so the first launch shows a warning; the download page explains how to open them.
 
 ---
 
@@ -20,9 +43,9 @@ SuraObd2 is free for everyone. If it saves you a trip to the garage, you can sup
 |---|---|
 | ![Health tests and inspection rules](screens/tests.png) | ![Service functions](screens/service.png) |
 
-| Dealer tool | |
+| Dealer tool | Report a problem |
 |---|---|
-| ![Dealer tool](screens/dealer-tool.png) | |
+| ![Dealer tool](screens/dealer-tool.png) | ![Report a problem](screens/report.png) |
 
 **GhostGlass HUD — landscape**
 
@@ -38,8 +61,8 @@ SuraObd2 is free for everyone. If it saves you a trip to the garage, you can sup
 
 | | |
 |---|---|
-| **Adapter** | Any ELM327 adapter with **Bluetooth Low Energy** (BLE) — including **Bluetooth 4.x / 5.x** dongles such as the Sparco, Vgate and generic blue ELM327 clones — or a USB / classic Bluetooth serial adapter |
-| **Browser** | **Chrome** or **Edge** on Android, Windows, macOS, Linux or ChromeOS. On **iPhone/iPad** use the free **[Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)** browser (Safari and Chrome on iOS can't use Bluetooth). On a **Mac**, Safari can't use Bluetooth either, so use Chrome or Edge. **Demo mode works in any browser, Safari included.** |
+| **Adapter** | An ELM327 adapter with **Bluetooth Low Energy (BLE)**, also sold as **Bluetooth 4.x / 5.x**, such as Vgate, Veepeak, Sparco and the generic ELM327 clones. **BLE is what's supported**: it's the only kind that works in the Android, Windows, macOS and Linux apps and on iPhone. Classic (non-BLE) Bluetooth and Wi-Fi adapters won't show up. *(Advanced: the web app in desktop Chrome or Edge can also open a USB cable or a paired classic Bluetooth adapter as a serial port, but that route is untested.)* |
+| **Browser or app** | The SuraObd2 app for Android, Windows, macOS or Linux, or **Chrome** or **Edge** on Android, Windows, macOS, Linux or ChromeOS. On **iPhone/iPad** use the free **[Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)** browser (Safari and Chrome on iOS can't use Bluetooth). On a **Mac**, Safari can't use Bluetooth either. **Demo mode works in any browser, Safari included.** |
 | **Car** | Petrol cars from **2001** and diesel cars from **2004** in the EU (EOBD), or any car from **1996** in the US (OBD2) |
 
 ## Quick start
@@ -71,8 +94,12 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 - **Trip computer** and **0–100 km/h** timing
 - **Alerts** that beep when a value crosses your limit
 - **Custom PIDs** for advanced users
+
+### Everyday use
 - **12 languages**: English, Danish, German, Spanish, French, Portuguese, Russian, Arabic (right to left), Hindi, Thai, Chinese and Japanese, picked from your device and changeable in Settings. Menus, buttons and settings are translated; fault-code descriptions and brand guides are in English.
-- **Report a problem**: builds a report with the app version, platform and recent errors, shows it to you in full, and lets you send it as a GitHub issue or copy it. Nothing is sent automatically and the VIN is never included.
+- **Report a problem**: a button on the home screen and in Settings builds a report with the app version, platform and recent errors, shows it to you in full, and lets you send it as a GitHub issue or copy it. If something goes wrong, the app notices and offers to report it. Nothing is sent automatically and the VIN is never included.
+- **What's new**: after an update, the home screen lists what changed in every version you skipped. You can open it again from Settings.
+- **Update notice** in the Android, Windows, macOS and Linux apps: about once a day the app asks GitHub for the latest version number and shows a card with a download link when a newer one is out. It sends nothing about you or your car, and you can turn it off in Settings. The web app always loads the newest version, so it doesn't need this.
 
 ### GhostGlass HUD
 A full-screen head-up display. Put your phone on the dashboard and use **mirror mode** to read it as a reflection in the windscreen.
@@ -101,6 +128,8 @@ SuraObd2 follows EU conventions by default.
 - No account, no cookies, no ads and no tracking.
 - Scan history, settings and your own photos are stored **only in your browser**. **Settings & tools → Privacy → Delete all my data** removes them.
 - The **online model and photo lookup is off by default**. If you switch it on, the VIN is sent to the US NHTSA vPIC database and Wikimedia Commons is searched for a photo.
+- The installed apps check GitHub for a newer version about once a day. Only the version number is fetched; nothing about you or your car is sent. You can switch it off in Settings.
+- **Report a problem** only opens GitHub when you press **Send on GitHub**, and you see the whole report first.
 - The fonts are served with the app, so it makes no requests to Google.
 
 ## Limits
@@ -119,8 +148,14 @@ SuraObd2 follows EU conventions by default.
 |---|---|
 | `index.html` | The whole app (HTML, CSS and JavaScript in one file) |
 | `fonts/` | Oswald and Barlow web fonts (SIL Open Font License 1.1), served with the app |
-| `screens/` | Screenshots |
-| `README.md` | This file |
+| `manifest.webmanifest`, `*.png` | The install manifest and icons |
+| `get/` | The [download page](https://theherlevgamer3-afk.github.io/suraobd2/) |
+| `screens/` | Screenshots used here and on the download page |
+| `desktop/` | Electron app for macOS, Windows and Linux ([BUILD-DMG.md](desktop/BUILD-DMG.md), [BUILD-WINDOWS.md](desktop/BUILD-WINDOWS.md)) |
+| `native/` | Capacitor app for Android and iOS with a native BLE bridge ([BUILD-NATIVE.md](native/BUILD-NATIVE.md)) |
+| `.github/workflows/` | `pages.yml` publishes the download page and web app; `release.yml` builds and publishes the installers when a `v*` tag is pushed |
+| `CHANGELOG.md` | What's new in each version (also shown in the app and in the release notes) |
+| `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | How to help, how the app stays safe, and the licence |
 
 To host it yourself, put `index.html`, the `fonts/` folder and the icon PNGs on any HTTPS web server. Web Bluetooth only works over HTTPS or on `localhost`.
 
@@ -134,11 +169,15 @@ SuraObd2 runs on iPhone, iPad and Mac, and is built for them: it uses `dvh` unit
 
 ## How it works (technical)
 
-- **Connection**: Web Bluetooth finds the adapter's notify and write characteristics by itself. Web Serial is used for USB and serial adapters.
+- **Connection**: Web Bluetooth finds the adapter's notify and write characteristics by itself. In the Android and iOS apps a native BLE plugin does the same job, and in the web app on desktop Chrome or Edge, Web Serial can be used for USB and classic Bluetooth adapters.
 - **Adapter setup**: `ATZ ATE0 ATL0 ATS1 ATH1 ATAT1 ATST64`, then automatic protocol search (`ATSP0`), then `0100` and `ATDPN`.
 - **Protocols**: CAN 11-bit and 29-bit with ISO-TP multi-frame reassembly, ISO 9141-2, KWP2000 and J1850.
 - **Services**: Mode 01 live data (up to 6 PIDs per request on CAN), 02 freeze frame, 03/07/0A fault codes, 04 clear, 06 test results and 09 vehicle information.
 - **Storage**: everything is saved in `localStorage` with keys starting `obd.`.
+
+## Contributing
+
+Bug reports, reports from your car and adapter (even if everything worked), fixes and ideas are all welcome. Use **Report a problem** in the app or open an [issue](https://github.com/theherlevgamer3-afk/suraobd2/issues), and see [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Security problems go through [private vulnerability reporting](https://github.com/theherlevgamer3-afk/suraobd2/security/advisories/new); see [SECURITY.md](SECURITY.md).
 
 ## Support
 

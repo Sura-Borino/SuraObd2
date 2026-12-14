@@ -7,7 +7,7 @@ whose Chromium engine supports **Web Bluetooth**, so your ELM327 adapter connect
 
 ## 0. What you need
 
-- A **Mac** (to build a macOS .dmg) with **Node.js 18+** installed.
+- A **Mac** (to build a macOS .dmg) with **Node.js 22+** installed.
 - That's all for a personal/unsigned build. For a .dmg other people can open
   without macOS warnings you also need an **Apple Developer account ($99/yr)** —
   see "Signing & notarizing" below.
@@ -20,7 +20,8 @@ npm install
 npm run dist:mac
 ```
 
-The installer appears in **`desktop/dist/`** as `SuraObd2-1.0.0.dmg` (or similar).
+The installers appear in **`desktop/dist/`** as `SuraObd2-1.1.1-arm64.dmg` (Apple
+Silicon) and `SuraObd2-1.1.1-x64.dmg` (Intel).
 Double-click it, drag SuraObd2 to Applications, done.
 
 To try it without packaging first: `npm start`.
@@ -89,18 +90,27 @@ For a signed **Windows** `.exe`, add `WIN_CSC_LINK` (your code-signing
 certificate as base64 `.p12`) and `WIN_CSC_KEY_PASSWORD`. Linux AppImages are
 not signed this way and need nothing.
 
-After adding the secrets, cut a new release (e.g. tag `v1.0.1`) and the
+After adding the secrets, cut a new release (e.g. tag `v1.1.2`) and the
 installers come out signed — no Gatekeeper or SmartScreen warnings.
 
 ## 5. Hosting the download
 
-Put the `.dmg` anywhere and share the link — your own site, GitHub Releases,
-Google Drive, Dropbox. There's no store or review for a direct .dmg download.
+You normally don't build by hand: pushing a `v*` tag runs
+`.github/workflows/release.yml`, which builds the .dmg, .exe, .AppImage and
+.apk, publishes them on GitHub Releases with a `SHA256SUMS.txt`, and the
+[download page](https://theherlevgamer3-afk.github.io/suraobd2/) links to the
+newest files. A hand-built .dmg can be shared from anywhere; there's no store
+or review for a direct download.
 
 ## Notes
 
 - The app loads the web UI from `app/`. When you update SuraObd2, re-run
   `npm run dist:mac` (it recopies the latest web files first).
+- `copy:app` also writes `app/build-info.js` with the version from
+  `package.json` (the release workflow sets it from the tag). That is how the
+  app shows its version and knows when to show the update notice, which
+  checks the GitHub Pages site about once a day and can be turned off in
+  Settings.
 - The icon comes from `build/icon.png` (the 512px gauge icon). For a crisper
   result you can replace it with a 1024×1024 PNG.
 - Serial (USB/classic Bluetooth) is browser-only and not part of this desktop
