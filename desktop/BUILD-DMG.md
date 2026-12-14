@@ -20,8 +20,8 @@ npm install
 npm run dist:mac
 ```
 
-The installers appear in **`desktop/dist/`** as `SuraObd2-1.1.2-arm64.dmg` (Apple
-Silicon) and `SuraObd2-1.1.2-x64.dmg` (Intel).
+The installers appear in **`desktop/dist/`** as `SuraObd2-1.1.3-arm64.dmg` (Apple
+Silicon) and `SuraObd2-1.1.3-x64.dmg` (Intel).
 Double-click it, drag SuraObd2 to Applications, done.
 
 To try it without packaging first: `npm start`.
@@ -90,7 +90,7 @@ For a signed **Windows** `.exe`, add `WIN_CSC_LINK` (your code-signing
 certificate as base64 `.p12`) and `WIN_CSC_KEY_PASSWORD`. Linux AppImages are
 not signed this way and need nothing.
 
-After adding the secrets, cut a new release (e.g. tag `v1.1.2`) and the
+After adding the secrets, cut a new release (e.g. tag `v1.1.3`) and the
 installers come out signed — no Gatekeeper or SmartScreen warnings.
 
 ## 5. Hosting the download
@@ -98,7 +98,7 @@ installers come out signed — no Gatekeeper or SmartScreen warnings.
 You normally don't build by hand: pushing a `v*` tag runs
 `.github/workflows/release.yml`, which builds the .dmg, .exe, .AppImage and
 .apk, publishes them on GitHub Releases with a `SHA256SUMS.txt`, and the
-[download page](https://sura-borino.github.io/suraobd2/) links to the
+[download page](https://sura-borino.github.io/SuraObd2/) links to the
 newest files. A hand-built .dmg can be shared from anywhere; there's no store
 or review for a direct download.
 

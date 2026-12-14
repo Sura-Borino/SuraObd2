@@ -1,11 +1,11 @@
 # SuraObd2 — Security & Privacy
 
-Last reviewed: 2026-12-14 (v1.1.2)
+Last reviewed: 2026-12-14 (v1.1.3)
 
 ## Reporting a vulnerability
 
 Please **don't open a public issue** for a security problem. Use
-[private vulnerability reporting](https://github.com/Sura-Borino/suraobd2/security/advisories/new)
+[private vulnerability reporting](https://github.com/Sura-Borino/SuraObd2/security/advisories/new)
 on this repository instead. Fixes go into the newest release, so please
 check that the problem is still there in the latest version first.
 

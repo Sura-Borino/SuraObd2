@@ -19,7 +19,7 @@ npm install
 npm run dist:win
 ```
 
-The installer appears in **`desktop\dist\`** as `SuraObd2 Setup 1.1.2.exe`.
+The installer appears in **`desktop\dist\`** as `SuraObd2 Setup 1.1.3.exe`.
 Run it to install; launch SuraObd2 from the Start menu.
 
 To try it without packaging: `npm start`.
@@ -58,7 +58,7 @@ electron-builder signs the installer automatically when these are set.
 Releases are built automatically: pushing a `v*` tag runs
 `.github/workflows/release.yml`, which publishes the `.exe` (as
 `SuraObd2.Setup.<version>.exe`) on GitHub Releases, and the
-[download page](https://sura-borino.github.io/suraobd2/) links to it.
+[download page](https://sura-borino.github.io/SuraObd2/) links to it.
 A hand-built `.exe` can be shared from anywhere; there's no store or review
 for a direct download.
 

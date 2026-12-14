@@ -117,7 +117,7 @@ then rebuild in Android Studio / Xcode.
 You don't have to build the Android app by hand. Pushing a `v*` tag runs
 `.github/workflows/release.yml`, which builds a signed
 `SuraObd2-<version>.apk` and attaches it to the GitHub Release, and the
-[download page](https://sura-borino.github.io/suraobd2/) links to it.
+[download page](https://sura-borino.github.io/SuraObd2/) links to it.
 The app checks about once a day for a newer version and shows a download
 link when one is out (this can be turned off in Settings).
 
