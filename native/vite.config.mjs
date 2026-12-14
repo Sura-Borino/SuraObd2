@@ -11,5 +11,7 @@ export default defineConfig({
       formats: ['es'],
       fileName: () => 'ble-bridge.js',
     },
+    // One file only: the native web views may not serve split .mjs chunks as JavaScript.
+    rolldownOptions: { output: { codeSplitting: false } },
   },
 });

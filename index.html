@@ -1004,7 +1004,7 @@ function applyHud(){const h=$('#hud');h.style.setProperty('--hc',(HCFG.col&&HCFG
  HCFG.side.forEach((k,i)=>{$('#hsl'+i).textContent=k?meta(hk(k))[0]:'';$('#hs'+i).parentNode.hidden=!k});$('#hudLbl').textContent=meta(hk(HCFG.main))[0]}
 function hudOpts(v,none){const ks=[...new Set(Object.keys(PIDS).filter(sup).concat(['92'],Object.keys(VIRT)))];return(none?`<option value="">Off</option>`:'')+ks.map(k=>`<option value="${k}" ${String(v)===k?'selected':''}>${esc(meta(hk(k))[0])}</option>`).join('')}
 function hudForm(){$('#hcMain').innerHTML=hudOpts(HCFG.main);[0,1,2].forEach(i=>$('#hc'+i).innerHTML=hudOpts(HCFG.side[i]||'',true));$('#hcStyle').value=HCFG.style;$('#hcShift').value=HCFG.shift;$('#hcDim').value=HCFG.dim;$('#hcWarn').checked=HCFG.warn;
- $('#hcCol').innerHTML=HUD_COLS.map(([c,n])=>`<button type="button" data-col="${c}" title="${n}" aria-label="${n}" aria-pressed="${c===(HCFG.col||'auto')}" style="background:${c==='auto'?accentCol():c};${c==='auto'?'outline:2px dashed #fff;outline-offset:-6px':''}"></button>`).join('')}
+ $('#hcCol').replaceChildren(...HUD_COLS.map(([c,n])=>{const b=swatch({type:'button',title:n,ariaLabel:n},{col:c},c===(HCFG.col||'auto'),c==='auto'?accentCol():c);if(c==='auto'){b.style.outline='2px dashed #fff';b.style.outlineOffset='-6px'}return b}))}
 const hudNum=(k,v)=>{const[x,u]=fv(k,v);if(x==='–')return['–',u];return[/rpm|km\/h|mph|%|°C|°F|kPa/.test(u)?String(Math.round(parseFloat(x))):x,u]};
 function renderHud(){raceTick();if(HCFG.style==='race'){renderRace();$('#hudRaceBtn').textContent='Normal mode'}else $('#hudRaceBtn').textContent='Race mode';
  {const w=$('#hudWarn');const al=$('#alert');w.hidden=!(HCFG.warn&&al&&!al.hidden&&al.textContent);w.textContent=w.hidden?'':al.textContent}
@@ -1281,14 +1281,19 @@ if(window.SURA_BUILD){$('#sUpdRow').hidden=false;$('#sUpd').checked=CFG.updates!
 checkUpdate();
 $('#sUnits').value=CFG.units;$('#sFuel').value=CFG.fuel;
 /* Appearance: accent colour (--hot) and background theme, stored in CFG */
+/* Colour buttons are built with DOM properties, never HTML strings, because a colour can come from
+   the colour picker or saved settings. */
+function swatch(props,data,pressed,bg){const b=Object.assign(document.createElement('button'),props);if(props.ariaLabel)b.setAttribute('aria-label',props.ariaLabel);
+ Object.assign(b.dataset,data);b.setAttribute('aria-pressed',String(pressed));if(bg)b.style.background=bg;return b}
 const ACCENTS=[['#ff5a1f','Safety orange'],['#e8202a','Race red'],['#ffc400','Yellow'],['#2fbf4a','Green'],['#14b8c8','Cyan'],['#2f6bff','Blue'],['#8a4dff','Purple'],['#ff3d8b','Pink'],['#c0c6cc','Steel']];
 const BGS=[['graphite','Graphite','#121416'],['black','Black (OLED)','#000'],['carbon','Carbon','repeating-linear-gradient(45deg,#161616 0 4px,#0b0b0b 4px 8px)'],['navy','Midnight blue','#0d1520'],['olive','Olive','#12140f'],['light','Light','#e4e7ea']];
 function lum(h){const n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]}
 function applyLook(){const r=document.documentElement,a=/^#[0-9a-f]{6}$/i.test(CFG.accent||'')?CFG.accent:'#ff5a1f';r.style.setProperty('--hot',a);r.style.setProperty('--blue',a);r.style.setProperty('--onhot',lum(a)>.4?'#111':'#fff');
  const bg=CFG.bg||'graphite';if(bg==='light'){r.dataset.theme='light';delete r.dataset.bg}else{r.dataset.theme='dark';if(bg==='graphite')delete r.dataset.bg;else r.dataset.bg=bg}
  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=a;
- $('#apAcc').innerHTML=ACCENTS.map(([c,n])=>`<button type="button" class="sw" data-free data-acc="${c}" title="${n}" aria-label="${n}" aria-pressed="${c===a}" style="background:${c}"></button>`).join('')+`<input type="color" id="apCustom" value="${a}" aria-label="Custom colour" title="Pick any colour">`;
- $('#apBg').innerHTML=BGS.map(([k,n,c])=>`<button type="button" data-free data-bg="${k}" aria-pressed="${k===bg}"><i style="background:${c}"></i>${n}</button>`).join('');
+ const pick=Object.assign(document.createElement('input'),{type:'color',id:'apCustom',value:a,title:'Pick any colour'});pick.setAttribute('aria-label','Custom colour');
+ $('#apAcc').replaceChildren(...ACCENTS.map(([c,n])=>swatch({type:'button',className:'sw',title:n,ariaLabel:n},{free:'',acc:c},c===a,c)),pick);
+ $('#apBg').replaceChildren(...BGS.map(([k,n,c])=>{const b=swatch({type:'button'},{free:'',bg:k},k===bg,null),i=document.createElement('i');i.style.background=c;b.append(i,n);return b}));
  if(typeof applyHud==='function'){applyHud();if(!$('#hud').hidden)renderHud()}}
 $('#apAcc').onclick=e=>{const c=e.target.dataset.acc;if(!c)return;CFG.accent=c;saveCfg();applyLook()};
 $('#apAcc').oninput=e=>{if(e.target.id!=='apCustom')return;CFG.accent=e.target.value;saveCfg();const r=document.documentElement;r.style.setProperty('--hot',CFG.accent);r.style.setProperty('--blue',CFG.accent);r.style.setProperty('--onhot',lum(CFG.accent)>.4?'#111':'#fff');if(typeof applyHud==='function'){applyHud();if(!$('#hud').hidden)renderHud()}};

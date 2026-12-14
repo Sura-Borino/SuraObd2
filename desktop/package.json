@@ -17,6 +17,7 @@
     "files": ["main.js", "app/**/*"],
     "directories": { "output": "dist", "buildResources": "build" },
     "afterSign": "build/notarize.js",
+    "publish": null,
     "mac": {
       "category": "public.app-category.utilities",
       "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
@@ -35,7 +36,7 @@
   },
   "devDependencies": {
     "@electron/notarize": "^2.3.2",
-    "electron": "^31.3.0",
-    "electron-builder": "^24.13.3"
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.1"
   }
 }
