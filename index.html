@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org https://*.wikimedia.org; font-src 'self' data:; connect-src 'self' https://vpic.nhtsa.dot.gov https://commons.wikimedia.org https://*.wikimedia.org https://theherlevgamer3-afk.github.io; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org https://*.wikimedia.org; font-src 'self' data:; connect-src 'self' https://vpic.nhtsa.dot.gov https://commons.wikimedia.org https://*.wikimedia.org https://sura-borino.github.io; manifest-src 'self'; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'; child-src 'none'; worker-src 'self' blob:; upgrade-insecure-requests">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1294,7 +1294,7 @@ $('#installDismiss').onclick=()=>{$('#installCard').hidden=true;store.set('noins
 showInstall();
 /* Update notice for the downloaded apps (desktop and Android). They carry their own copy of the app,
    so they check the version the website publishes. The web version is always current and skips this. */
-const UPD_URL='https://theherlevgamer3-afk.github.io/suraobd2/';
+const UPD_URL='https://sura-borino.github.io/suraobd2/';
 const verCmp=(a,b)=>{const x=String(a).split(/[.-]/).map(n=>parseInt(n)||0),y=String(b).split(/[.-]/).map(n=>parseInt(n)||0);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return(x[i]||0)>(y[i]||0)?1:-1}return 0};
 function showUpdate(latest){const B=window.SURA_BUILD;if(!B||!latest||verCmp(latest,B.version)<=0||store.get('updSkip','')===latest){$('#updCard').hidden=true;return}
  $('#updTitle').textContent='SuraObd2 '+latest+' is out';$('#updSub').textContent='You have version '+B.version+'. Download the new version and install it over this one.'+(B.kind==='android'?' If Android says "App not installed", uninstall the old app first.':'');
@@ -1641,7 +1641,7 @@ $('#verTxt').textContent=appVer()+' ('+(window.SURA_BUILD?.kind||'web')+')';
 /* ---------- report a problem ----------
    No server and no telemetry: the report is built on this device, shown in full, and only leaves it if
    the user opens it on GitHub (or copies it). The VIN is never included, and file paths are trimmed. */
-const REPO_URL='https://github.com/theherlevgamer3-afk/suraobd2';
+const REPO_URL='https://github.com/Sura-Borino/suraobd2';
 function scrub(t){let s=String(t??'');if(S.vin)s=s.split(S.vin).join('[VIN removed]');
  return s.replace(/\b[A-HJ-NPR-Z0-9]{17}\b/gi,'[VIN removed]').replace(/\b[a-z][\w+.-]*:\/\/[^\s)]*\/([^/\s)]+)/gi,'$1').replace(/(?:\/(?:Users|home|private|var|data)\/|[A-Z]:\\)[^\s)]*[\\/]([^\\/\s)]+)/g,'$1')}
 function fbReport(){const B=window.SURA_BUILD,via=$('#via'),vd=S.conn?veh():null,E=window.__suraErr||[];

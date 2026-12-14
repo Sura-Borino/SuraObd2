@@ -5,7 +5,7 @@ Last reviewed: 2026-12-14 (v1.1.1)
 ## Reporting a vulnerability
 
 Please **don't open a public issue** for a security problem. Use
-[private vulnerability reporting](https://github.com/theherlevgamer3-afk/suraobd2/security/advisories/new)
+[private vulnerability reporting](https://github.com/Sura-Borino/suraobd2/security/advisories/new)
 on this repository instead. Fixes go into the newest release, so please
 check that the problem is still there in the latest version first.
 
@@ -51,7 +51,7 @@ this document lists exactly what is done and what you still need to do.
   and styles are same-origin only (plus the app's own inline code). The only
   permitted outbound connections are the opt-in lookup hosts
   (`vpic.nhtsa.dot.gov`, `*.wikimedia.org`) and the update check
-  (`theherlevgamer3-afk.github.io`). `object-src 'none'`,
+  (`sura-borino.github.io`). `object-src 'none'`,
   `base-uri 'self'`, `form-action 'none'`, `frame-src 'none'`. This blocks
   injected scripts, data exfiltration to unknown hosts, and clickjacking via
   embedded frames.

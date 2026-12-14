@@ -54,7 +54,7 @@ a{color:var(--hot)}
 <div><h1>Get SuraObd2</h1></div>
 </header>
 <p class="sub">Free OBD2 diagnostic software for any car. Plug in a Bluetooth adapter, read and clear check-engine codes, watch live gauges, and drive with a HUD. No ads, no tracking, 12 languages. <span class="tag free">free</span> · no account</p>
-<p class="sub" style="margin-top:-18px;font-size:14px">Latest version: <b id="verLbl">v1.1.1</b> · <a id="relNotes" href="https://github.com/theherlevgamer3-afk/suraobd2/releases/latest" target="_blank" rel="noopener">What's new</a></p>
+<p class="sub" style="margin-top:-18px;font-size:14px">Latest version: <b id="verLbl">v1.1.1</b> · <a id="relNotes" href="https://github.com/Sura-Borino/suraobd2/releases/latest" target="_blank" rel="noopener">What's new</a></p>
 
 <div role="note" style="margin:16px 0;padding:12px 14px;border:1px solid #ff5a1f;border-radius:8px;background:rgba(255,90,31,.08);color:var(--fg);font-size:14px;line-height:1.5">
 <b>⚠️ Test batch (beta).</b> This is an early test release of SuraObd2. Every screen has been checked in Demo mode, but it hasn't been tested on a real car yet, so it may contain bugs. Use it at your own risk, try it on a parked car first, and please use <b>Report a problem</b> in the app if anything looks odd. Not a substitute for professional diagnosis.
@@ -96,7 +96,7 @@ a{color:var(--hot)}
 
 <details>
 <summary>How the installers (.apk / .dmg / .exe / .AppImage) work</summary>
-<p>SuraObd2 is one web app wrapped for each platform. Every installer is built from the public source code by GitHub's own build servers and published on <a href="https://github.com/theherlevgamer3-afk/suraobd2/releases" target="_blank" rel="noopener">GitHub Releases</a>, with a <code>SHA256SUMS.txt</code> so you can check your download. The buttons on this page always point at the newest release.</p>
+<p>SuraObd2 is one web app wrapped for each platform. Every installer is built from the public source code by GitHub's own build servers and published on <a href="https://github.com/Sura-Borino/suraobd2/releases" target="_blank" rel="noopener">GitHub Releases</a>, with a <code>SHA256SUMS.txt</code> so you can check your download. The buttons on this page always point at the newest release.</p>
 <ul>
 <li><b>Android .apk</b>: signed, so each new version installs over the old one. Allow "install unknown apps" for your browser once.</li>
 <li><b>macOS .dmg / Windows .exe / Linux .AppImage</b>: not code-signed yet, so the first launch needs one "Open anyway" (see below).</li>
@@ -122,7 +122,7 @@ a{color:var(--hot)}
 
 <footer>
 <span>Open the web app: <a id="appLink" href="#" target="_blank" rel="noopener">SuraObd2</a></span>
-<span><a href="https://github.com/theherlevgamer3-afk/suraobd2" target="_blank" rel="noopener">Source code</a> · <a href="https://github.com/theherlevgamer3-afk/suraobd2/issues" target="_blank" rel="noopener">Report a problem</a> · <a href="https://github.com/theherlevgamer3-afk/suraobd2/blob/main/LICENSE" target="_blank" rel="noopener">PolyForm Noncommercial licence</a></span>
+<span><a href="https://github.com/Sura-Borino/suraobd2" target="_blank" rel="noopener">Source code</a> · <a href="https://github.com/Sura-Borino/suraobd2/issues" target="_blank" rel="noopener">Report a problem</a> · <a href="https://github.com/Sura-Borino/suraobd2/blob/main/LICENSE" target="_blank" rel="noopener">PolyForm Noncommercial licence</a></span>
 <a class="donate" href="https://paypal.me/Suraobd2" target="_blank" rel="noopener">Donate</a>
 </footer>
 <p class="sub" style="margin-top:14px;font-size:13px">Diagnostic aid, not a substitute for a mechanic. Don't use while driving. Performance tools are for closed roads only.</p>
@@ -136,7 +136,7 @@ const APP_URL = new URL('app/', location.href).href;
 // always match files that exist. The fallbacks are for opening this file locally.
 const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.1.1';
 const APK = /\.apk$/.test('__APK__') ? '__APK__' : 'SuraObd2-' + V + '.apk';
-const REL = 'https://github.com/theherlevgamer3-afk/suraobd2/releases/download/v' + V;
+const REL = 'https://github.com/Sura-Borino/suraobd2/releases/download/v' + V;
 const DL = {
   android:  REL + '/' + APK,
   mac:      REL + '/SuraObd2-' + V + '-arm64.dmg',  // Apple Silicon (M1/M2/M3/M4)
@@ -148,7 +148,7 @@ const DL = {
 
 document.getElementById('appLink').href = APP_URL;
 document.getElementById('verLbl').textContent = 'v' + V;
-document.getElementById('relNotes').href = 'https://github.com/theherlevgamer3-afk/suraobd2/releases/tag/v' + V;
+document.getElementById('relNotes').href = 'https://github.com/Sura-Borino/suraobd2/releases/tag/v' + V;
 
 const ICON = {
   web:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20" fill="none" stroke="currentColor" stroke-width="2"/>',

@@ -58,7 +58,7 @@ electron-builder signs the installer automatically when these are set.
 Releases are built automatically: pushing a `v*` tag runs
 `.github/workflows/release.yml`, which publishes the `.exe` (as
 `SuraObd2.Setup.<version>.exe`) on GitHub Releases, and the
-[download page](https://theherlevgamer3-afk.github.io/suraobd2/) links to it.
+[download page](https://sura-borino.github.io/suraobd2/) links to it.
 A hand-built `.exe` can be shared from anywhere; there's no store or review
 for a direct download.
 
