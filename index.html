@@ -1627,10 +1627,11 @@ document.querySelectorAll('.langSel').forEach(s=>{s.innerHTML='<option value="au
  s.onchange=e=>{CFG.lang=e.target.value;saveCfg();setLang(CFG.lang)}});
 
 /* ---------- version, what's new ---------- */
-const APP_VERSION='1.1.1';
+const APP_VERSION='1.1.2';
 const appVer=()=>window.SURA_BUILD?.version||APP_VERSION;
 /* Newest first. After an update the card lists every version the user hasn't seen yet. */
-const WHATS_NEW=[['1.1.1',['Bug fixes for the dealer tool, the status line and Report a problem.']],
+const WHATS_NEW=[['1.1.2',['The update notice works again. The download page moved to a new address, sura-borino.github.io/suraobd2.']],
+ ['1.1.1',['Bug fixes for the dealer tool, the status line and Report a problem.']],
  ['1.1.0',['Choose your language: 12 languages, picked from your device automatically. Change it in Settings.','Report a problem: a new button on the home screen and in Settings. You check the report first, then send it through GitHub. Nothing is sent automatically.','If something goes wrong, the app notices and offers to report it, without your VIN.']]];
 function showWhatsNew(force){const seen=store.get('seenVer','');if(!force&&(seen===APP_VERSION||window.__suraFresh)){if(seen!==APP_VERSION)store.set('seenVer',APP_VERSION);return}
  $('#wnVer').textContent=APP_VERSION;const ul=$('#wnList');ul.textContent='';for(const t of WHATS_NEW.filter(([v],i)=>force?!i:verCmp(v,seen)>0).flatMap(w=>w[1])){const li=document.createElement('li');li.textContent=t;ul.append(li)}$('#wnCard').hidden=false}

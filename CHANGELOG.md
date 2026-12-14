@@ -3,6 +3,14 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.1.2
+
+- **The update notice works again.** The project moved to a new GitHub address, so the download page is now at
+  [sura-borino.github.io/suraobd2](https://sura-borino.github.io/suraobd2/). Versions 1.0.2 to 1.1.1 look for
+  updates at the old address, which no longer exists, so they won't tell you about this or later versions.
+  Download 1.1.2 from the new page once and the notice works from then on.
+- Links to the source code, releases and Report a problem point at the new address.
+
 ## v1.1.1
 
 - **Bug fixes.** The dealer tool no longer offers "Clear all" when there is nothing to clear (it used to stop

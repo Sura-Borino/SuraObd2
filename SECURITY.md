@@ -1,6 +1,6 @@
 # SuraObd2 — Security & Privacy
 
-Last reviewed: 2026-12-14 (v1.1.1)
+Last reviewed: 2026-12-14 (v1.1.2)
 
 ## Reporting a vulnerability
 
