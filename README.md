@@ -142,6 +142,10 @@ SuraObd2 runs on iPhone, iPad and Mac, and is built for them: it uses `dvh` unit
 
 SuraObd2 is free and has no ads. Donations keep it growing: **https://paypal.me/Suraobd2**
 
+## License
+
+SuraObd2 is open source under the [MIT License](LICENSE). You can use, copy, change and share it, as long as the copyright and licence notice stay with it. The web fonts in `fonts/` keep their own licence (SIL Open Font License 1.1).
+
 ## Disclaimer
 
 Use at your own risk. SuraObd2 is a free diagnostic aid, not a substitute for a qualified mechanic, and its readings and estimates (power/torque, Euro class, fuel use, cost) are for guidance only and may be wrong, especially with low-cost adapters. The developer accepts no liability for any damage to your vehicle, adapter or device, or for any loss, cost or injury arising from use.

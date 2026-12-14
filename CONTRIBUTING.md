@@ -159,6 +159,11 @@ files. `.gitignore` already blocks the common ones (`*.jks`, `*.p12`,
 `*.keystore` and so on). Release signing is done in GitHub Actions with
 repository secrets, so contributors never need them.
 
+## License
+
+By contributing, you agree that your contributions are licensed under the
+project's [MIT License](LICENSE).
+
 ## Questions
 
 Open an issue and ask. There are no silly questions, especially about cars.

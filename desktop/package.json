@@ -2,6 +2,7 @@
   "name": "suraobd2-desktop",
   "version": "1.0.2",
   "private": true,
+  "license": "MIT",
   "description": "SuraObd2 desktop app (.dmg for macOS, also Windows/Linux) via Electron",
   "main": "main.js",
   "scripts": {
