@@ -356,6 +356,10 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <h3>Accent colour</h3><div class="swr" id="apAcc"></div>
 <h3>Background</h3><div class="bgo" id="apBg"></div>
 <div class="row" style="margin-top:12px"><button data-free id="apReset">Reset colours</button></div>
+<h2 style="margin-top:28px">OBD adapter</h2>
+<div class="row" style="align-items:center"><label for="sVia" class="k">Connection type</label><select id="sVia" data-free style="flex:0 1 320px"></select></div>
+<div class="row" style="align-items:center" id="sDevRow"><span class="k">Bluetooth adapter</span><b id="sDev">None chosen</b><button data-free id="sDevPick">Choose adapter</button><button data-free id="sDevForget" hidden>Forget</button></div>
+<p class="mut" id="sDevMsg" style="margin-top:0">Choose your adapter once. After that, Connect goes straight to it. Your adapter must be a Bluetooth LE (BLE) ELM327 type; classic Bluetooth adapters are paired in Windows or Android settings and use "USB or classic Bluetooth" instead.</p>
 <h2 style="margin-top:28px">Settings</h2>
 <div class="row" style="align-items:center"><label for="sLang" class="k">Language</label><select id="sLang" class="langSel" style="flex:0 1 260px"></select></div>
 <p class="tip" style="margin-top:0">Menus, buttons, settings and fault codes are translated. Brand guides and some help texts are still in English.</p>
@@ -473,12 +477,21 @@ function blePick(svcs){let rx=null,tx=null;
   if(n.length&&w.length){const both=n.find(c=>w.includes(c));return{rx:{s,c:n.find(c=>c.props.notify)||n[0]},tx:{s,c:both&&!w.some(c=>c!==both)?both:(w.find(c=>c!==n[0])||w[0])}}}
   if(!rx&&n.length)rx={s,c:n[0]};if(!tx&&w.length)tx={s,c:w[0]}}
  return{rx,tx}}
+/* The adapter chosen in Settings. Chrome can hand back a device it already has permission for without showing
+   the list (getDevices); where it can't, the list is opened filtered to the saved adapter's name. */
+async function bleSaved(){if(!CFG.bleId||!navigator.bluetooth?.getDevices)return null;
+ try{const d=(await navigator.bluetooth.getDevices()).find(x=>x.id===CFG.bleId);if(d){log('Using the saved adapter '+(d.name||CFG.bleName||'')+' without the device list','ev');return d}}catch(e){log('Saved adapter not available ('+e.message+')','ev')}
+ return null}
+function bleRemember(id,name){if(!id)return;CFG.bleId=id;CFG.bleName=name||'';saveCfg();renderDevSet()}
 const BLE_NOCHAR='Could not find the adapter\'s serial characteristics. Classic (non-BLE) Bluetooth adapters must be paired in your computer\'s Bluetooth settings and connected through the "USB cable or classic Bluetooth" button. Wi-Fi adapters are not supported.';
 class BleT{
  async open(){
   if(!navigator.bluetooth)throw new Error(bleHelp());
-  log('Opening the browser\'s Bluetooth device list','ev');
-  this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE_SERVICES});
+  this.dev=await bleSaved();
+  if(!this.dev){log('Opening the browser\'s Bluetooth device list','ev');
+   this.dev=CFG.bleName?await navigator.bluetooth.requestDevice({filters:[{name:CFG.bleName}],optionalServices:BLE_SERVICES}).catch(e=>{if(e.name==='NotFoundError')throw e;return null}):null;
+   this.dev||=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE_SERVICES});
+   bleRemember(this.dev.id,this.dev.name)}
   log('Chosen device: '+(this.dev.name||'(no name)'),'ev');
   this.dev.addEventListener('gattserverdisconnected',()=>{if(!this.closing)log('Bluetooth link dropped (gattserverdisconnected)','ev');this.onClose&&this.onClose()});
   await this._link(true);
@@ -540,7 +553,7 @@ class SerialT{
    In a normal browser window.SuraNativeBLE does not exist, so this class is never used. */
 const hasNativeBLE=()=>!!(window.SuraNativeBLE&&typeof window.SuraNativeBLE.open==='function');
 class NativeBleT{
- async open(){const N=window.SuraNativeBLE;N.onData=d=>this.onData(d);N.onClose=()=>{if(!this.closing)log('Bluetooth link dropped','ev');this.onClose&&this.onClose()};N.onLog=t=>log(t,'ev');log('Opening the Bluetooth device list (app)','ev');const n=await N.open();log('Chosen device: '+n,'ev');return n}
+ async open(){const N=window.SuraNativeBLE;N.onData=d=>this.onData(d);N.onClose=()=>{if(!this.closing)log('Bluetooth link dropped','ev');this.onClose&&this.onClose()};N.onLog=t=>log(t,'ev');log(CFG.bleId?'Connecting to the saved adapter '+(CFG.bleName||''):'Opening the Bluetooth device list (app)','ev');const n=await N.open(CFG.bleId,CFG.bleName);log('Chosen device: '+n,'ev');bleRemember(N.deviceId,n);return n}
  get reopen(){return typeof window.SuraNativeBLE.reopen==='function'?()=>window.SuraNativeBLE.reopen():undefined}
  async write(s){return window.SuraNativeBLE.write(s)}
  async close(){this.closing=true;try{return await window.SuraNativeBLE.close()}catch(e){}}
@@ -876,11 +889,11 @@ $('#btnConn').onclick=async()=>{
  logT0=Date.now();log('--- Connecting via '+($('#via').selectedOptions[0]?.textContent||via)+' · SuraObd2 '+appVer()+' · '+navigator.userAgent,'ev');
  status('Connecting…','busy');
  try{S.name=await t.open();elm.t=t;elm.stale=false;elm.buf='';await init();S.conn=true;$('#connLog').hidden=true;log('Connected in '+((Date.now()-logT0)/1000).toFixed(1)+' s','ev');refreshBtns();if(location.hash==='#home'||!location.hash)show('overview');await fullScan()}
- catch(e){log('Connection failed: '+((e&&(e.name+': '+e.message))||e),'ev');elm.t=null;S.conn=false;t.closing=true;try{await t.close()}catch(_){}let m=((e&&e.message)||String(e||'')||'').trim();if(e&&e.name==='SecurityError')m='The browser blocked Bluetooth/serial access in this embedded preview. Open the standalone OBD scanner file in Chrome or Edge to connect a real adapter; Demo works here.';else if(e&&e.name==='NotFoundError')m='No adapter chosen. Press Connect and pick your ELM327 adapter from the list.';else if(!m||m.length<4||/^[-\d.\s]+$/.test(m))m=via==='serial'?'Couldn\'t open the adapter. Check the cable and that the ignition is on, then try again.':'Couldn\'t connect to the adapter. Make sure Bluetooth is on and the adapter is plugged into the car with the ignition on, then press Connect and choose it from the list.';status(m,'');showConnHelp(e);refreshBtns()}};
+ catch(e){log('Connection failed: '+((e&&(e.name+': '+e.message))||e),'ev');elm.t=null;S.conn=false;t.closing=true;try{await t.close()}catch(_){}let m=((e&&e.message)||String(e||'')||'').trim();if(e&&e.name==='SecurityError')m='The browser blocked Bluetooth/serial access in this embedded preview. Open the standalone OBD scanner file in Chrome or Edge to connect a real adapter; Demo works here.';else if(e&&e.name==='NotFoundError')m='No adapter chosen. Press Connect and pick your ELM327 adapter from the list.';else if(!m||m.length<4||/^[-\d.\s]+$/.test(m)){const raw=[e&&e.name,m].filter(Boolean).join(': ');m=(via==='serial'?'Couldn\'t open the adapter. Check the cable and that the ignition is on, then try again.':'Couldn\'t connect to the adapter. Make sure Bluetooth is on and the adapter is plugged into the car with the ignition on, then press Connect and choose it from the list.')+(raw?' ('+raw+')':'')}status(m,'');showConnHelp(e);refreshBtns()}};
 /* After a failed connection (not a cancelled device list), point to the connection log. */
 function showConnHelp(e){const el=$('#connLog');if(!el)return;el.hidden=!!(e&&/NotFoundError|AbortError/.test(e.name||''))}
 async function disconnect(){liveOn=false;const t=elm.t;if(t)t.closing=true;log('Disconnected by user','ev');try{await t?.close()}catch(e){}elm.abort();elm.t=null;S.conn=false;status('Not connected','');refreshBtns()}
-function refreshBtns(){setTimeout(()=>renderHome?.(),0);document.body.classList.toggle('on',S.conn);S.noMulti=false;$('#btnConn').textContent=S.conn?'Disconnect':'Connect';$('#via').disabled=$('#proto').disabled=S.conn;busy(false);$('#btnLive').disabled=!S.conn;$('#btnLogCopy').disabled=false}
+function refreshBtns(){setTimeout(()=>renderHome?.(),0);document.body.classList.toggle('on',S.conn);S.noMulti=false;$('#btnConn').textContent=S.conn?'Disconnect':'Connect';$('#via').disabled=$('#proto').disabled=S.conn;if($('#sVia'))$('#sVia').disabled=S.conn;busy(false);$('#btnLive').disabled=!S.conn;$('#btnLogCopy').disabled=false}
 
 /* A reply to 0100 (supported PIDs 01-20) that came from the car, not from the adapter. */
 const carAnswered=r=>lines(r).some(l=>!ERR.test(l)&&/41\s?00/i.test(spaced(l,true).replace(/\s+/g,' ')));
@@ -1387,7 +1400,7 @@ function checkAlerts(){const hit=[];CFG.alerts.forEach(([p,o,v])=>{const x=cur[p
  alertOn=new Set(hit.length?[key]:[])}
 /* Spoken alarms via the browser's speech engine. */
 function speak(t){try{const s=window.speechSynthesis;if(!s)return;const u=new SpeechSynthesisUtterance(t);u.rate=1.05;u.volume=1;s.cancel();s.speak(u)}catch(e){}}
-function renderAlerts(){$('#alList').innerHTML=CFG.alerts.length?`<table class="stack"><tbody>${CFG.alerts.map(([p,o,v],i)=>`<tr><td>${esc(PIDS[p]?.[0]||p)}</td><td>${o==='>'?'above':'below'} ${esc(PIDS[p]?fv(p,v).join(' '):v)}</td><td><button data-free data-al="${i}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No alerts set.</div>'}
+function renderAlerts(){$('#alList').innerHTML=CFG.alerts.length?`<table class="stack"><thead><tr><th>Reading</th><th>Alert when</th><th></th></tr></thead><tbody>${CFG.alerts.map(([p,o,v],i)=>`<tr><td>${esc(PIDS[p]?.[0]||p)}</td><td>${o==='>'?'above':'below'} ${esc(PIDS[p]?fv(p,v).join(' '):v)}</td><td><button data-free data-al="${i}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No alerts set.</div>'}
 $('#alList').onclick=e=>{const i=e.target.dataset.al;if(i==null)return;CFG.alerts.splice(+i,1);saveCfg();renderAlerts()};
 $('#alForm').onsubmit=e=>{e.preventDefault();const ap=+$('#alP').value,av=parseFloat($('#alV').value);if(!PIDS[ap]||isNaN(av))return;CFG.alerts.push([ap,$('#alO').value,toMetric(av,PIDS[ap][1])]);saveCfg();renderAlerts();$('#alV').value=''};
 $('#motCountry').onchange=e=>{CFG.country=e.target.value;saveCfg();renderMot();if(S.ready)renderSmog()};
@@ -1654,6 +1667,21 @@ const logText=()=>['SuraObd2 '+appVer()+' ('+(window.SURA_BUILD?.kind||'web')+')
 $('#btnLogCopy').onclick=async()=>{try{await navigator.clipboard.writeText(logText());$('#logMsg').textContent='Log copied.'}catch(e){$('#logMsg').textContent='Copy was blocked by the browser; use Save log.'}};
 $('#btnLogSave').onclick=()=>saveFile('suraobd2-log-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.txt',logText(),$('#logMsg'));
 $('#connLog').onclick=()=>{$('#connLog').hidden=true};
+/* OBD adapter settings: connection type mirrors the menu next to Connect; the chosen Bluetooth adapter is remembered. */
+$('#sVia').innerHTML=$('#via').innerHTML;
+if(CFG.via&&[...$('#via').options].some(o=>o.value===CFG.via))$('#via').value=CFG.via;
+$('#sVia').value=$('#via').value;
+const setVia=v=>{$('#via').value=$('#sVia').value=v;CFG.via=v;saveCfg();renderDevSet()};
+$('#via').addEventListener('change',e=>setVia(e.target.value));$('#sVia').onchange=e=>setVia(e.target.value);
+function renderDevSet(){const ble=$('#via').value==='ble';$('#sDevRow').hidden=!ble;$('#sDevMsg').hidden=!ble;
+ $('#sDev').textContent=CFG.bleName||(CFG.bleId?'Saved adapter':'None chosen');$('#sDevForget').hidden=!CFG.bleId;$('#sVia').disabled=S.conn}
+$('#sDevPick').onclick=async()=>{try{
+  if(hasNativeBLE()&&window.SuraNativeBLE.pick){const d=await window.SuraNativeBLE.pick();bleRemember(d.deviceId,d.name)}
+  else{if(!navigator.bluetooth)throw new Error(bleHelp());const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE_SERVICES});bleRemember(d.id,d.name)}
+  $('#sDevMsg').textContent='Saved. Press Connect at the top to use it.'}
+ catch(e){if(e.name!=='NotFoundError')$('#sDevMsg').textContent=e.message||String(e)}};
+$('#sDevForget').onclick=()=>{delete CFG.bleId;delete CFG.bleName;saveCfg();renderDevSet()};
+renderDevSet();
 
 /* ---------- simulator (demo) ---------- */
 const DEMOS={
