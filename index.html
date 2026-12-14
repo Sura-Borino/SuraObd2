@@ -359,7 +359,16 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <h2 style="margin-top:28px">OBD adapter</h2>
 <div class="row" style="align-items:center"><label for="sVia" class="k">Connection type</label><select id="sVia" data-free style="flex:0 1 320px"></select></div>
 <div class="row" style="align-items:center" id="sDevRow"><span class="k">Bluetooth adapter</span><b id="sDev">None chosen</b><button data-free id="sDevPick">Choose adapter</button><button data-free id="sDevForget" hidden>Forget</button></div>
-<p class="mut" id="sDevMsg" style="margin-top:0">Choose your adapter once. After that, Connect goes straight to it. Your adapter must be a Bluetooth LE (BLE) ELM327 type; classic Bluetooth adapters are paired in Windows or Android settings and use "USB or classic Bluetooth" instead.</p>
+<p class="mut" id="sDevMsg" style="margin-top:0">Choose your adapter once. After that, Connect goes straight to it.</p>
+<p class="tip" id="sPlat" style="margin-top:0"></p>
+<div class="row" style="align-items:center"><label class="k" for="sAuto">Connect on launch</label><input type="checkbox" id="sAuto" data-free style="width:22px;height:22px"><span class="mut" style="font-size:14px">Connects to the saved adapter when the app opens, where the browser allows it.</span></div>
+<div class="row"><button data-free data-tut>Connection guide</button></div>
+<details id="sAdv" style="margin:10px 0"><summary style="cursor:pointer;font-weight:700">Advanced ELM327 settings</summary>
+<div class="row" style="align-items:center;margin-top:8px"><label for="sSpeed" class="k">Adapter speed</label><select id="sSpeed" data-free><option value="normal">Normal</option><option value="fast">Fast (good adapters, e.g. OBDLink, vLinker)</option><option value="slow">Slow (cheap clones, older cars)</option></select></div>
+<div class="row" style="align-items:center"><label class="k" for="sAT">Adaptive timing (ATAT1)</label><input type="checkbox" id="sAT" data-free style="width:22px;height:22px"></div>
+<div class="row" style="align-items:center"><label class="k" for="sZ">Full reset on connect (ATZ)</label><input type="checkbox" id="sZ" data-free style="width:22px;height:22px"><span class="mut" style="font-size:14px">Turn off only if your adapter stops answering after a reset; a lighter reset (ATWS) is used instead.</span></div>
+<div class="row" style="align-items:center"><label for="sInit" class="k">Extra setup commands</label><input id="sInit" data-free placeholder="For example ATSH7E0;ATCAF1" autocomplete="off" style="flex:1 1 220px;text-transform:uppercase"></div>
+<p class="mut" style="margin-top:0;font-size:14px">Sent after setup, separated by semicolons. Only AT commands are allowed. Leave empty unless you know you need them.</p></details>
 <h2 style="margin-top:28px">Settings</h2>
 <div class="row" style="align-items:center"><label for="sLang" class="k">Language</label><select id="sLang" class="langSel" style="flex:0 1 260px"></select></div>
 <p class="tip" style="margin-top:0">Menus, buttons, settings and fault codes are translated. Brand guides and some help texts are still in English.</p>
@@ -523,7 +532,7 @@ class BleT{
 class SerialT{
  async open(){
   if(!navigator.serial)throw new Error(isApple()?'Safari and iPhone/iPad have no Web Serial. On a Mac, use Chrome or Edge. On iPhone or iPad, use the free Bluefy browser with a Bluetooth adapter. You can use Demo mode in any browser.':'This browser has no Web Serial. Use desktop Chrome or Edge.');
-  this.port=await navigator.serial.requestPort();
+  const granted=autoLaunch?await navigator.serial.getPorts().catch(()=>[]):[];this.port=granted.length===1?granted[0]:await navigator.serial.requestPort();
   // Auto-detect baud: USB and OS-paired classic-Bluetooth ELM327 adapters vary (38400 is the
   // most common default, some run at 115200). Probe each until the adapter answers ATZ.
   const bauds=[38400,115200,9600,500000,230400,57600];
@@ -903,29 +912,31 @@ const PROTO_TRY=['6','8','7','9','3','4','5','1','2'];
 async function init(){
  log('Setting up the adapter ('+S.name+')','ev');
  status('Resetting adapter…','busy');
- let z=await elm.send('ATZ',4000);
- if(/TIMEOUT|DISCONNECTED|WRITE FAILED/.test(z)){log('No answer to reset, trying once more','ev');await sleep(500);z=await elm.send('ATZ',6000)}
+ const A=advCfg();const rst=A.reset?'ATZ':'ATWS';
+ let z=await elm.send(rst,4000*A.k);
+ if(/TIMEOUT|DISCONNECTED|WRITE FAILED/.test(z)){log('No answer to reset, trying once more','ev');await sleep(500);z=await elm.send(rst,6000*A.k)}
  if(/DISCONNECTED|WRITE FAILED/.test(z))throw new Error('The adapter connection dropped during setup. Unplug the adapter for a few seconds, plug it back in and press Connect again.');
  await sleep(300);
  const e0=await elm.send('ATE0',2000);
  if(/TIMEOUT/.test(e0)&&/TIMEOUT/.test(z))throw new Error('Connected to the device, but it does not answer like an ELM327 adapter. Check that you chose the OBD adapter in the list (names like OBDII, OBD, ELM327, Vgate, Veepeak), then unplug it for a few seconds and try again.');
- for(const c of['ATL0','ATS1','ATH1','ATAT1','ATST64']){const r=await elm.send(c,2000);if(/\?/.test(r))log(c+' is not supported by this adapter (that is fine)','ev')}
+ for(const c of['ATL0','ATS1','ATH1',A.at?'ATAT1':'ATAT0','ATST'+A.st]){const r=await elm.send(c,2000);if(/\?/.test(r))log(c+' is not supported by this adapter (that is fine)','ev')}
  S.elmVer=lines(await elm.send('ATI',2000)).filter(l=>!ERR.test(l))[0]||'';
  S.volt=lines(await elm.send('ATRV',2000)).filter(l=>!ERR.test(l))[0]||'';
  log('Adapter says: '+(S.elmVer||'(no version)')+', battery '+(S.volt||'unknown'),'ev');
  const v=voltOf(S.volt),lowV=v!==null&&v<11.5;if(lowV)log('Battery voltage is low ('+v+' V): the ignition may be off or the adapter not fully seated','ev');
+ for(const c of A.extra){const r=await elm.send(c,3000);if(/\?/.test(r))log(c+' was not accepted by the adapter','ev')}
  const want=$('#proto').value;
  await elm.send('ATSP'+want,2000);
  status('Searching for the car\'s protocol (ignition must be ON)…','busy');
  log('Asking the car for supported data ('+(want==='0'?'automatic protocol search':'protocol '+(PROTO[+want]||want))+')','ev');
- let r=await elm.send('0100',20000),setP=want;
+ let r=await elm.send('0100',20000*A.k),setP=want;
  if(!carAnswered(r)&&want==='0'){
   log('Automatic search found nothing, trying each protocol in turn','ev');
   for(const[i,pn]of PROTO_TRY.entries()){
    status('Trying protocol '+(i+1)+' of '+PROTO_TRY.length+': '+(PROTO[+pn]||pn)+'…','busy');
    await elm.send('ATSP'+pn,2000);setP=pn;
    // K-line (3-5) needs a slow 5-baud or fast init, so it gets more time
-   r=await elm.send('0100',/[345]/.test(pn)?9000:5000);
+   r=await elm.send('0100',(/[345]/.test(pn)?9000:5000)*A.k);
    if(carAnswered(r)){log('The car answered on '+(PROTO[+pn]||'protocol '+pn),'ev');break}
    if(!elm.t)break}
  }
@@ -1673,13 +1684,30 @@ if(CFG.via&&[...$('#via').options].some(o=>o.value===CFG.via))$('#via').value=CF
 $('#sVia').value=$('#via').value;
 const setVia=v=>{$('#via').value=$('#sVia').value=v;CFG.via=v;saveCfg();renderDevSet()};
 $('#via').addEventListener('change',e=>setVia(e.target.value));$('#sVia').onchange=e=>setVia(e.target.value);
-function renderDevSet(){const ble=$('#via').value==='ble';$('#sDevRow').hidden=!ble;$('#sDevMsg').hidden=!ble;
+let autoLaunch=false;
+/* Advanced ELM327 settings. Speed scales every setup timeout and sets the adapter's own reply wait (ATST, 4 ms steps). */
+function advCfg(){const sp=CFG.elmSpeed||'normal';return{k:sp==='slow'?2:1,st:sp==='slow'?'C8':sp==='fast'?'32':'64',at:CFG.elmAT!==false,reset:CFG.elmZ!==false,
+ extra:String(CFG.elmInit||'').toUpperCase().split(/[;,\s]+/).filter(c=>/^AT[A-Z0-9 ]{1,12}$/.test(c)&&!/^AT(Z|WS|D|PP|MA|BRD|BRT)/.test(c))}}
+function platNote(){const ios=isIOS(),and=/Android/.test(navigator.userAgent),nat=hasNativeBLE();
+ if(nat)return'In the app: Bluetooth LE adapters only. Wi-Fi and classic Bluetooth adapters can\'t be used.';
+ if(ios)return'iPhone and iPad: Bluetooth LE adapters only, and only in the Bluefy browser. Classic Bluetooth and Wi-Fi adapters can\'t be used on iPhone.';
+ if(and)return'Android: Bluetooth LE adapters in Chrome. Classic Bluetooth and Wi-Fi adapters can\'t be used from a browser.';
+ return'Computer (Chrome or Edge): Bluetooth LE adapters, or USB and classic Bluetooth adapters through "USB or classic Bluetooth" (pair a classic adapter in your Bluetooth settings first). Wi-Fi adapters can\'t be used from a browser.'}
+function renderDevSet(){$('#sPlat').textContent=platNote();$('#sAuto').checked=!!CFG.autoConn;$('#sSpeed').value=CFG.elmSpeed||'normal';$('#sAT').checked=CFG.elmAT!==false;$('#sZ').checked=CFG.elmZ!==false;if(document.activeElement!==$('#sInit'))$('#sInit').value=CFG.elmInit||'';const ble=$('#via').value==='ble';$('#sDevRow').hidden=!ble;$('#sDevMsg').hidden=!ble;
  $('#sDev').textContent=CFG.bleName||(CFG.bleId?'Saved adapter':'None chosen');$('#sDevForget').hidden=!CFG.bleId;$('#sVia').disabled=S.conn}
 $('#sDevPick').onclick=async()=>{try{
   if(hasNativeBLE()&&window.SuraNativeBLE.pick){const d=await window.SuraNativeBLE.pick();bleRemember(d.deviceId,d.name)}
   else{if(!navigator.bluetooth)throw new Error(bleHelp());const d=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE_SERVICES});bleRemember(d.id,d.name)}
   $('#sDevMsg').textContent='Saved. Press Connect at the top to use it.'}
  catch(e){if(e.name!=='NotFoundError')$('#sDevMsg').textContent=e.message||String(e)}};
+$('#sAuto').onchange=e=>{CFG.autoConn=e.target.checked;saveCfg()};$('#sSpeed').onchange=e=>{CFG.elmSpeed=e.target.value;saveCfg()};
+$('#sAT').onchange=e=>{CFG.elmAT=e.target.checked;saveCfg()};$('#sZ').onchange=e=>{CFG.elmZ=e.target.checked;saveCfg()};$('#sInit').onchange=e=>{CFG.elmInit=e.target.value.trim();saveCfg()};
+/* Connect on launch: only when it needs no device list (a browser can't open one without a tap). */
+setTimeout(async()=>{if(!CFG.autoConn||S.conn)return;const v=$('#via').value;let ok=false;
+ if(v==='ble')ok=hasNativeBLE()?!!CFG.bleId:!!(CFG.bleId&&navigator.bluetooth?.getDevices&&(await navigator.bluetooth.getDevices().catch(()=>[])).some(d=>d.id===CFG.bleId));
+ else if(v==='serial')ok=!!(navigator.serial&&(await navigator.serial.getPorts().catch(()=>[])).length);
+ else ok=v.startsWith('demo-');
+ if(ok){autoLaunch=true;log('Connect on launch','ev');$('#btnConn').click();setTimeout(()=>autoLaunch=false,3000)}else if(v==='ble'&&CFG.bleId)status('Press Connect to reach your saved adapter','')},800);
 $('#sDevForget').onclick=()=>{delete CFG.bleId;delete CFG.bleName;saveCfg();renderDevSet()};
 renderDevSet();
 
