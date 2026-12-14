@@ -66,10 +66,30 @@ const bridge = {
   onClose: () => {},
   onLog: () => {},
 
-  async open() {
+  // Show the OS device picker and return the chosen adapter, without connecting (Settings > Choose adapter).
+  async pick() {
+    await BleClient.initialize({ androidNeverForLocation: true });
+    const d = await BleClient.requestDevice({ optionalServices: SERVICE_HINTS });
+    return { deviceId: d.deviceId, name: d.name || 'BLE adapter' };
+  },
+
+  async open(savedId, savedName) {
     await BleClient.initialize({ androidNeverForLocation: true });
     // Forget the previous adapter, so a failed reconnect can't reuse stale IDs.
     this.service = this.notifyChar = this.writeChar = null;
+
+    // Go straight to the adapter chosen in Settings; fall back to the picker if it isn't reachable.
+    if (savedId) {
+      try {
+        this.deviceId = savedId;
+        this.name = savedName || 'BLE adapter';
+        await this.link(true);
+        return this.name;
+      } catch (e) {
+        this.onLog('Saved adapter did not connect (' + (e.message || e) + '), opening the device list');
+        try { await BleClient.disconnect(savedId); } catch (_) {}
+      }
+    }
 
     // Show the OS device picker. optionalServices lets us read the serial service after connecting.
     const device = await BleClient.requestDevice({ optionalServices: SERVICE_HINTS });
