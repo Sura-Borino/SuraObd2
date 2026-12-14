@@ -78,7 +78,7 @@ td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pidpick label{font-size:14px;display:flex;gap:8px;align-items:center;min-height:32px}
 .pidpick input{min-height:0;width:18px;height:18px}
 #log{background:#0a0b0c;color:#c9d1d8;font:13px/1.45 ui-monospace,Menlo,monospace;padding:12px;border-radius:4px;height:340px;overflow:auto;white-space:pre-wrap;word-break:break-all}
-#log .tx{color:#ff9a6b}
+#log .tx{color:#ff9a6b}#log .ev{color:#7fc8ff}
 dialog{border:0;border-radius:4px;padding:20px;max-width:440px;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0009}
 #fbDlg{max-width:620px;width:calc(100% - 24px)}#fbDlg textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 10px}
@@ -215,7 +215,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <div class="device"><div class="screen">
 <div class="strip"><div class="wrap">
 <button id="navBack" class="nb" aria-label="Back to home">‹</button><span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="none" stroke="var(--hot)" stroke-width="2.5"/><path d="M16 7a9 9 0 1 0 9 9" fill="none" stroke="var(--hot)" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.6" fill="var(--hot)"/><path d="M16 16l5.5-5.5" stroke="var(--hot)" stroke-width="2.5" stroke-linecap="round"/></svg><b id="ttl">SuraObd2</b></span><a class="donate sm" href="https://paypal.me/Suraobd2" target="_blank" rel="noopener" aria-label="Donate with PayPal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 5 7 5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>Donate</a>
-<span class="dot" id="dot"></span><span id="stat">Not connected</span><span id="alert" class="tag hot" hidden></span>
+<span class="dot" id="dot"></span><span id="stat">Not connected</span><a id="connLog" href="#term" class="tag" hidden>Connection log</a><span id="alert" class="tag hot" hidden></span>
 <select id="via" aria-label="Connection type"><option value="ble">Bluetooth LE adapter</option><option value="serial">USB or classic Bluetooth</option><option value="demo-xc90">Demo: Volvo XC90 2.5T 2006</option><option value="demo-s60k">Demo: Volvo S60 2.4 2003 (older K-line)</option><option value="demo-golf">Demo: VW Golf 1.6 2011</option><option value="demo-s40">Demo: Volvo S40 1.8 mk2 2006 (high idle)</option><option value="demo-v50d">Demo: Volvo V50 2.0D 2008 (diesel, DPF)</option></select>
 <button class="pri" id="btnConn">Connect</button>
 </div></div>
@@ -360,7 +360,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <div class="row" style="align-items:center"><label for="sLang" class="k">Language</label><select id="sLang" class="langSel" style="flex:0 1 260px"></select></div>
 <p class="tip" style="margin-top:0">Menus, buttons and settings are translated. Fault-code descriptions and brand guides are still in English.</p>
 <div class="row"><label for="sUnits" class="k">Units</label><select id="sUnits"><option value="metric">Metric (km/h, °C, L/100km)</option><option value="imperial">Imperial (mph, °F, mpg US)</option></select>
-<label for="proto" class="k">Protocol (leave on Auto unless it fails)</label><select id="proto"><option value="0">Auto protocol</option><option value="6">CAN 11-bit 500k (2005+ Volvo)</option><option value="3">ISO 9141-2 K-line</option><option value="5">KWP2000 fast init</option><option value="4">KWP2000 5-baud</option><option value="7">CAN 29-bit 500k</option><option value="1">J1850 PWM</option><option value="2">J1850 VPW</option></select>
+<label for="proto" class="k">Protocol (leave on Auto unless it fails)</label><select id="proto"><option value="0">Auto protocol</option><option value="6">CAN 11-bit 500k (2005+ Volvo)</option><option value="3">ISO 9141-2 K-line</option><option value="5">KWP2000 fast init</option><option value="4">KWP2000 5-baud</option><option value="7">CAN 29-bit 500k</option><option value="8">CAN 11-bit 250k</option><option value="9">CAN 29-bit 250k</option><option value="1">J1850 PWM</option><option value="2">J1850 VPW</option></select>
 <label for="sFuel" class="k">Fuel</label><select id="sFuel"><option value="petrol">Petrol</option><option value="diesel">Diesel</option></select></div>
 <h3>Vehicle &amp; cost (for the dyno, trip cost and performance)</h3><div class="grid"><label class="k">Kerb weight (kg)<input id="sWeight" type="number" min="400" max="4000" step="10"></label><label class="k">Drivetrain<select id="sDrive"><option value="fwd">Front / rear wheel drive</option><option value="awd">All-wheel drive</option></select></label><label class="k">Fuel price (per litre)<input id="sPrice" type="number" min="0" max="10" step="0.01"></label><label class="k">Currency symbol<input id="sCur" maxlength="3" style="width:90px"></label></div>
 <label class="row" style="gap:10px" id="sUpdRow" hidden><input type="checkbox" id="sUpd" style="min-height:0;width:20px;height:20px"> Check for app updates (asks GitHub about once a day for the latest version number; sends nothing about you or your car)</label>
@@ -403,7 +403,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 </section>
 <section class="view" id="v-term">
 <p class="mut">Raw adapter console. Type AT commands or hex requests (for example <code>ATRV</code>, <code>0105</code>, <code>ATDP</code>). Everything sent and received during the session is logged here.</p>
-<form class="row" id="termForm"><input id="termIn" placeholder="Command" autocomplete="off" style="flex:1 1 200px"><button class="pri">Send</button><button type="button" id="btnLogCopy">Copy log</button></form>
+<form class="row" id="termForm"><input id="termIn" placeholder="Command" autocomplete="off" style="flex:1 1 200px"><button class="pri">Send</button><button type="button" id="btnLogCopy">Copy log</button><button type="button" id="btnLogSave" data-free>Save log</button></form><p class="mut" id="logMsg" style="margin:4px 0;font-size:13px">If the car won't connect, copy or save this log and attach it to Report a problem. Lines marked # explain what the app tried; times are seconds since you pressed Connect.</p>
 <div id="log" aria-live="polite"></div>
 </section>
 </div>
@@ -451,27 +451,61 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    frame, so live data doesn't force a layout for every adapter reply. */
 const logEl=$('#log');const logLines=[];const LOG_MAX=1500,LOG_KEEP=20000;let logQ=[],logRaf=0;
 function logFlush(){logRaf=0;const stick=logEl.scrollHeight-logEl.scrollTop-logEl.clientHeight<40;const f=document.createDocumentFragment();
- for(const[t,tx]of logQ.slice(-LOG_MAX)){const d=document.createElement('div');if(tx)d.className='tx';d.textContent=t;f.append(d)}logQ=[];logEl.append(f);
+ for(const[t,tx]of logQ.slice(-LOG_MAX)){const d=document.createElement('div');if(tx)d.className=tx;d.textContent=t;f.append(d)}logQ=[];logEl.append(f);
  let extra=logEl.childElementCount-LOG_MAX;while(extra-->0)logEl.firstChild.remove();if(stick)logEl.scrollTop=logEl.scrollHeight}
-function log(t,dir){const line=(dir==='tx'?'> ':'')+t;logLines.push(line);if(logLines.length>LOG_KEEP*1.1)logLines.splice(0,logLines.length-LOG_KEEP);logQ.push([line,dir==='tx']);logRaf||=requestAnimationFrame(logFlush)}
+/* Each line carries the time since the connection attempt started, so a slow or silent adapter shows up as a
+   gap. 'tx' = sent to the adapter (orange), 'ev' = what the app did or decided (marked with #). */
+let logT0=Date.now();const logStamp=()=>'['+((Date.now()-logT0)/1000).toFixed(2).padStart(7)+'s] ';
+function log(t,dir){const line=logStamp()+(dir==='tx'?'> ':dir==='ev'?'# ':'')+t;logLines.push(line);if(logLines.length>LOG_KEEP*1.1)logLines.splice(0,logLines.length-LOG_KEEP);logQ.push([line,dir==='tx'||dir==='ev'?dir:'']);logRaf||=requestAnimationFrame(logFlush)}
 
 /* ---------- transports ---------- */
-const BLE_SERVICES=[0xfff0,0xffe0,0x18f0,0xffb0,0xfe00,0xff00,0xffd0,0xfd00,'e7810a71-73ae-499d-8c15-faa9aef0c3f2','0000fff0-0000-1000-8000-00805f9b34fb','6e400001-b5a3-f393-e0a9-e50e24dcca9e','0000ffe0-0000-1000-8000-00805f9b34fb'];
+/* Serial-over-BLE services used by ELM327 adapters. Order matters: when an adapter exposes several services that
+   can notify and write, the first one listed wins. Web Bluetooth only lets us see services named here. */
+const BLE_SERVICES=[0xfff0,0xffe0,0x18f0,'e7810a71-73ae-499d-8c15-faa9aef0c3f2','6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+ '49535343-fe7d-4ae5-8fa9-b3a2f9d1e2c3',0xffe5,0xffb0,0xfe00,0xff00,0xffd0,0xfd00,0xae30,0xbeef];
+const bleShort=u=>{u=String(u).toLowerCase();return/^0000[0-9a-f]{4}-0000-1000-8000-00805f9b34fb$/.test(u)?u.slice(4,8):u};
+const bleProps=p=>['read','write','writeWithoutResponse','notify','indicate'].filter(k=>p&&p[k]).join('+')||'none';
+/* Pick the notify (rx) and write (tx) characteristics. svcs: [{uuid, chars:[{uuid, props, ref}]}] in preference order.
+   Prefer one service with both; otherwise take them from different services (some adapters split them).
+   Inside a service, a characteristic that can both notify and write is a strong hint for the serial channel. */
+function blePick(svcs){let rx=null,tx=null;
+ for(const s of svcs){if(rx&&tx)break;const n=s.chars.filter(c=>c.props.notify||c.props.indicate),w=s.chars.filter(c=>c.props.write||c.props.writeWithoutResponse);
+  if(n.length&&w.length){const both=n.find(c=>w.includes(c));return{rx:{s,c:n.find(c=>c.props.notify)||n[0]},tx:{s,c:both&&!w.some(c=>c!==both)?both:(w.find(c=>c!==n[0])||w[0])}}}
+  if(!rx&&n.length)rx={s,c:n[0]};if(!tx&&w.length)tx={s,c:w[0]}}
+ return{rx,tx}}
+const BLE_NOCHAR='Could not find the adapter\'s serial characteristics. Classic (non-BLE) Bluetooth adapters must be paired in your computer\'s Bluetooth settings and connected through the "USB cable or classic Bluetooth" button. Wi-Fi adapters are not supported.';
 class BleT{
  async open(){
   if(!navigator.bluetooth)throw new Error(bleHelp());
+  log('Opening the browser\'s Bluetooth device list','ev');
   this.dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BLE_SERVICES});
-  this.dev.addEventListener('gattserverdisconnected',()=>this.onClose&&this.onClose());
-  const srv=await this.dev.gatt.connect();let rx,tx;
-  for(const s of await srv.getPrimaryServices()){let r,w;
-   try{for(const c of await s.getCharacteristics()){const p=c.properties;if(!r&&(p.notify||p.indicate))r=c;if(!w&&(p.write||p.writeWithoutResponse))w=c}}catch(e){continue}
-   if(r&&w){rx=r;tx=w;break}if(!rx&&r)rx=r;if(!tx&&w)tx=w}
-  if(!rx||!tx)throw new Error('Could not find the adapter\'s serial characteristics. Classic (non-BLE) Bluetooth adapters must be paired in your computer\'s Bluetooth settings and connected through the "USB cable or classic Bluetooth" button.');
-  this.tx=tx;const dec=new TextDecoder();
-  await rx.startNotifications();rx.addEventListener('characteristicvaluechanged',e=>this.onData(dec.decode(e.target.value)));
+  log('Chosen device: '+(this.dev.name||'(no name)'),'ev');
+  this.dev.addEventListener('gattserverdisconnected',()=>{if(!this.closing)log('Bluetooth link dropped (gattserverdisconnected)','ev');this.onClose&&this.onClose()});
+  await this._link(true);
   return this.dev.name||'BLE adapter'}
- async write(s){const b=new TextEncoder().encode(s);for(let i=0;i<b.length;i+=20){const c=b.slice(i,i+20);if(this.tx.properties.writeWithoutResponse)await this.tx.writeValueWithoutResponse(c);else await this.tx.writeValue(c)}}
- async close(){try{this.dev?.gatt.disconnect()}catch(e){}}
+ async _link(first){
+  const t0=Date.now();const srv=await this.dev.gatt.connect();log('GATT connected in '+(Date.now()-t0)+' ms','ev');
+  const all=await srv.getPrimaryServices().catch(e=>{log('Listing services failed: '+e.message,'ev');return[]});
+  const rank=u=>{const i=BLE_SERVICES.findIndex(x=>bleShort(typeof x==='number'?'0000'+x.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb':x)===bleShort(u));return i<0?99:i};
+  all.sort((a,b)=>rank(a.uuid)-rank(b.uuid));const svcs=[];
+  for(const sv of all){let cs=[];try{cs=await sv.getCharacteristics()}catch(e){log('Service '+bleShort(sv.uuid)+': characteristics unreadable ('+e.message+')','ev');continue}
+   svcs.push({uuid:sv.uuid,chars:cs.map(c=>({uuid:c.uuid,props:c.properties,ref:c}))});
+   if(first)log('Service '+bleShort(sv.uuid)+': '+cs.map(c=>bleShort(c.uuid)+' ('+bleProps(c.properties)+')').join(', '),'ev')}
+  if(!svcs.length&&first)log('No known serial service on this device. It may be a classic-Bluetooth or Wi-Fi adapter, or uses a service SuraObd2 does not know yet.','ev');
+  const{rx,tx}=blePick(svcs);
+  if(!rx||!tx)throw new Error(BLE_NOCHAR);
+  this.rx=rx.c.ref;this.tx=tx.c.ref;this.noResp=!tx.c.props.write&&!!tx.c.props.writeWithoutResponse;this.preferNoResp=!!tx.c.props.writeWithoutResponse;
+  log('Using notify '+bleShort(rx.c.uuid)+' (service '+bleShort(rx.s.uuid)+'), write '+bleShort(tx.c.uuid)+(this.preferNoResp?' without response':' with response'),'ev');
+  const dec=new TextDecoder();this._h&&this.rx.removeEventListener('characteristicvaluechanged',this._h);
+  this._h=e=>this.onData(dec.decode(e.target.value,{stream:true}));
+  await this.rx.startNotifications();this.rx.addEventListener('characteristicvaluechanged',this._h)}
+ /* Re-open the same adapter after the link dropped, without the device list (Web Bluetooth keeps the permission). */
+ async reopen(){if(!this.dev)throw new Error('No adapter');await this._link(false);return this.dev.name||'BLE adapter'}
+ async write(s){const b=new TextEncoder().encode(s);
+  for(let i=0;i<b.length;i+=20){const c=b.slice(i,i+20);
+   if(this.preferNoResp){try{await this.tx.writeValueWithoutResponse(c);continue}catch(e){if(this.noResp)throw e;log('Write without response failed ('+e.message+'), switching to write with response','ev');this.preferNoResp=false}}
+   await (this.tx.writeValueWithResponse?this.tx.writeValueWithResponse(c):this.tx.writeValue(c))}}
+ async close(){this.closing=true;try{this.dev?.gatt.disconnect()}catch(e){}}
 }
 class SerialT{
  async open(){
@@ -483,7 +517,8 @@ class SerialT{
   for(const baud of bauds){
    try{await this.port.open({baudRate:baud})}catch(e){continue}
    status('Trying '+baud+' baud…','busy');
-   if(await this._probe()){this.baud=baud;this._reader();return 'Serial port ('+baud+' baud)'}
+   if(await this._probe()){this.baud=baud;log('Adapter answered at '+baud+' baud','ev');this._reader();return 'Serial port ('+baud+' baud)'}
+   log('No answer at '+baud+' baud','ev');
    try{await this.port.close()}catch(e){}}
   // nothing answered — open at the common default and let the ELM init try anyway
   await this.port.open({baudRate:38400});this.baud=38400;this._reader();
@@ -498,16 +533,17 @@ class SerialT{
  _reader(){this.alive=true;const dec=new TextDecoder();
   (async()=>{while(this.alive&&this.port.readable){this.rd=this.port.readable.getReader();try{for(;;){const{value,done}=await this.rd.read();if(done)break;this.onData(dec.decode(value,{stream:true}))}}catch(e){await sleep(100)}finally{try{this.rd.releaseLock()}catch(e){}}}this.onClose&&this.onClose()})()}
  async write(s){const w=this.port.writable.getWriter();await w.write(new TextEncoder().encode(s));w.releaseLock()}
- async close(){this.alive=false;try{await this.rd?.cancel();await this.port.close()}catch(e){}}
+ async close(){this.closing=true;this.alive=false;try{await this.rd?.cancel();await this.port.close()}catch(e){}}
 }
 /* Native BLE transport for the Capacitor app build: delegates to window.SuraNativeBLE,
    which the native wrapper injects using @capacitor-community/bluetooth-le (works on iOS and Android).
    In a normal browser window.SuraNativeBLE does not exist, so this class is never used. */
 const hasNativeBLE=()=>!!(window.SuraNativeBLE&&typeof window.SuraNativeBLE.open==='function');
 class NativeBleT{
- async open(){const N=window.SuraNativeBLE;N.onData=d=>this.onData(d);N.onClose=()=>this.onClose&&this.onClose();return await N.open()}
+ async open(){const N=window.SuraNativeBLE;N.onData=d=>this.onData(d);N.onClose=()=>{if(!this.closing)log('Bluetooth link dropped','ev');this.onClose&&this.onClose()};N.onLog=t=>log(t,'ev');log('Opening the Bluetooth device list (app)','ev');const n=await N.open();log('Chosen device: '+n,'ev');return n}
+ get reopen(){return typeof window.SuraNativeBLE.reopen==='function'?()=>window.SuraNativeBLE.reopen():undefined}
  async write(s){return window.SuraNativeBLE.write(s)}
- async close(){try{return await window.SuraNativeBLE.close()}catch(e){}}
+ async close(){this.closing=true;try{return await window.SuraNativeBLE.close()}catch(e){}}
 }
 class DemoT{
  constructor(k){this.p=DEMOS[k]||DEMOS.xc90;this.sim=new Sim(this.p)}
@@ -519,19 +555,44 @@ class DemoT{
 }
 
 /* ---------- ELM327 layer ---------- */
-const elm={t:null,buf:'',wait:null,q:Promise.resolve(),proto:0,
- feed(d){this.buf+=d;if(this.wait&&this.buf.includes('>')){const out=this.buf.slice(0,this.buf.indexOf('>'));this.buf='';const w=this.wait;this.wait=null;w(out)}},
- send(cmd,ms=5000){const run=async()=>{if(!this.t)throw new Error('Not connected');this.buf='';log(cmd,'tx');
-   const p=new Promise(res=>{this.wait=res;setTimeout(()=>{if(this.wait===res){this.wait=null;res(this.buf+'\nTIMEOUT')}},ms)});
-   await this.t.write(cmd+'\r');const r=await p;r.split(/[\r\n]+/).filter(Boolean).forEach(l=>log(l.trim()));return r};
+/* One command at a time: write, then collect everything up to the '>' prompt. If a command times out the adapter may
+   still be busy and its late answer would be mixed into the next reply, so the next command first resyncs:
+   it sends a bare CR (which stops a running search) and waits for the prompt. */
+const elm={t:null,buf:'',wait:null,q:Promise.resolve(),proto:0,stale:false,
+ feed(d){this.buf+=d;if(this.wait){const i=this.buf.indexOf('>');if(i>=0){const out=this.buf.slice(0,i);this.buf=this.buf.slice(i+1);const w=this.wait;this.wait=null;w(out)}}
+  else if(this.buf.length>4096)this.buf=this.buf.slice(-1024)},
+ /* the link dropped: answer the waiting command now instead of after its timeout */
+ abort(){const w=this.wait;this.wait=null;this.buf='';w&&w('\nDISCONNECTED')},
+ _x(cmd,ms){return new Promise(res=>{this.wait=res;setTimeout(()=>{if(this.wait===res){this.wait=null;res(this.buf+'\nTIMEOUT');this.buf=''}},ms);
+   this.t.write(cmd+'\r').catch(e=>{if(this.wait===res){this.wait=null;res('\nWRITE FAILED: '+e.message)}})})},
+ async _resync(){log('Previous command did not finish; resyncing with the adapter','ev');this.buf='';const r=await this._x('',1500);
+  const left=r.replace(/TIMEOUT/,'').trim();if(left)log('Discarded late reply: '+left.replace(/[\r\n]+/g,' | '),'ev');this.buf='';this.stale=/TIMEOUT$/.test(r)},
+ send(cmd,ms=5000){const run=async()=>{if(!this.t)throw new Error('Not connected');
+   if(this.stale)await this._resync();
+   if(this.buf.trim())log('Unexpected data from adapter: '+this.buf.trim().replace(/[\r\n]+/g,' | '),'ev');
+   let r,t0;for(let n=0;n<2;n++){this.buf='';log(cmd,'tx');t0=Date.now();r=await this._x(cmd,ms);
+    const L=r.split(/[\r\n]+/).map(l=>l.trim()).filter(Boolean);L.forEach((l,i)=>log(i===L.length-1?l+'   ('+(Date.now()-t0)+' ms)':l));
+    if(!L.length)log('(empty reply, '+(Date.now()-t0)+' ms)');
+    // STOPPED = a stray character interrupted the adapter: send the command once more
+    if(n===0&&/^\s*STOPPED\s*$/i.test(r)){log('Adapter reported STOPPED, sending again','ev');await sleep(150);continue}break}
+   this.stale=/TIMEOUT$/.test(r);if(this.stale)log(cmd+' got no prompt within '+ms+' ms','ev');
+   return r};
   const n=this.q.then(run,run);this.q=n.catch(()=>{});return n}};
 
-function lines(raw){return raw.split(/[\r\n]+/).map(s=>s.trim()).filter(s=>s&&!/^(SEARCHING|BUS INIT|OK$|>)/i.test(s))}
-const ERR=/NO DATA|UNABLE|ERROR|STOPPED|^\?$|BUFFER FULL|BUS BUSY|TIMEOUT|CAN ERROR/i;
+/* Split a raw reply into data lines. Status prefixes (SEARCHING..., BUS INIT: ...OK) can share a line with data on
+   some clones, so they are cut off rather than the whole line dropped. Echoed commands are removed too. */
+function lines(raw){return raw.split(/[\r\n]+/).map(s=>s.trim().replace(/^SEARCHING\.*\s*/i,'').replace(/^BUS INIT:?\s*\.*\s*OK\s*/i,'').trim())
+ .filter(s=>s&&!/^(SEARCHING|BUS INIT\s*:?\s*\.*$|OK$|>)/i.test(s))}
+/* Put spaces back into a hex line from an adapter that ignores ATS1: "7E8064100BE3FA813" -> "7E8 06 41 00 BE 3F A8 13". */
+function spaced(l,can){if(/\s/.test(l)||!/^[0-9A-F]+$/i.test(l))return l;
+ if(can&&l.length%2===1)return l.slice(0,3)+' '+l.slice(3).match(/../g).join(' ');
+ if(can&&l.length>=10)return l.slice(0,8).match(/../g).join(' ')+' '+(l.slice(8).match(/../g)||[]).join(' ');
+ return l.length%2===0?l.match(/../g).join(' '):l}
+const ERR=/NO DATA|UNABLE|ERROR|STOPPED|^\?$|BUFFER FULL|BUS BUSY|TIMEOUT|CAN ERROR|DISCONNECTED|WRITE FAILED|^ACT ALERT|^LV RESET|^LP ALERT/i;
 const isCan=p=>p>=6&&p<=12;
 /* returns {ecu: [payload bytes...]} with ISO-TP reassembled for CAN */
 function parse(raw){const out={};const st={};const can=isCan(elm.proto);
- for(const l of lines(raw)){if(ERR.test(l))continue;const t=l.split(/\s+/);
+ for(const l0 of lines(raw)){if(ERR.test(l0))continue;const t=spaced(l0,can).split(/\s+/);
   if(can){let id,d;if(t[0].length===3){id=t[0];d=t.slice(1)}else if(t.length>5&&t.slice(0,4).every(x=>x.length===2)){id=t.slice(0,4).join('');d=t.slice(4)}else continue;
    const b=d.map(h=>parseInt(h,16));if(!b.length||b.some(isNaN))continue;const k=b[0]>>4;
    if(k===0)(out[id]??=[]).push(b.slice(1,1+(b[0]&15)));
@@ -809,26 +870,79 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-tut]')){e.preve
 $('#btnConn').onclick=async()=>{
  if(S.conn){await disconnect();return}
  const via=$('#via').value;const t=via==='ble'?(hasNativeBLE()?new NativeBleT():new BleT()):via==='serial'?new SerialT():new DemoT(via.slice(5));GAUGES[2]=t.p&&!t.p.turbo?[0x11,0,100]:['boost',-80,150];
- t.onData=d=>elm.feed(d);t.onClose=()=>{if(S.conn){S.conn=false;status('Adapter disconnected','');refreshBtns()}};
+ t.onData=d=>elm.feed(d);
+ t.onClose=async()=>{elm.abort();if(t.closing||elm.t!==t)return;const was=S.conn;S.conn=false;refreshBtns();
+  if(was&&await autoReconnect(t))return;if(elm.t===t&&!S.conn){status('Adapter disconnected','');log('Gave up: the adapter is disconnected. Press Connect to try again.','ev');refreshBtns()}};
+ logT0=Date.now();log('--- Connecting via '+($('#via').selectedOptions[0]?.textContent||via)+' · SuraObd2 '+appVer()+' · '+navigator.userAgent,'ev');
  status('Connecting…','busy');
- try{S.name=await t.open();elm.t=t;await init();S.conn=true;refreshBtns();if(location.hash==='#home'||!location.hash)show('overview');await fullScan()}
- catch(e){elm.t=null;S.conn=false;let m=((e&&e.message)||String(e||'')||'').trim();if(e&&e.name==='SecurityError')m='The browser blocked Bluetooth/serial access in this embedded preview. Open the standalone OBD scanner file in Chrome or Edge to connect a real adapter; Demo works here.';else if(e&&e.name==='NotFoundError')m='No adapter chosen. Press Connect and pick your ELM327 adapter from the list.';else if(!m||m.length<4||/^[-\d.\s]+$/.test(m))m=via==='serial'?'Couldn\'t open the adapter. Check the cable and that the ignition is on, then try again.':'Couldn\'t connect to the adapter. Make sure Bluetooth is on and the adapter is plugged into the car with the ignition on, then press Connect and choose it from the list.';status(m,'');refreshBtns()}};
-async function disconnect(){liveOn=false;try{await elm.t?.close()}catch(e){}elm.t=null;S.conn=false;status('Not connected','');refreshBtns()}
+ try{S.name=await t.open();elm.t=t;elm.stale=false;elm.buf='';await init();S.conn=true;$('#connLog').hidden=true;log('Connected in '+((Date.now()-logT0)/1000).toFixed(1)+' s','ev');refreshBtns();if(location.hash==='#home'||!location.hash)show('overview');await fullScan()}
+ catch(e){log('Connection failed: '+((e&&(e.name+': '+e.message))||e),'ev');elm.t=null;S.conn=false;t.closing=true;try{await t.close()}catch(_){}let m=((e&&e.message)||String(e||'')||'').trim();if(e&&e.name==='SecurityError')m='The browser blocked Bluetooth/serial access in this embedded preview. Open the standalone OBD scanner file in Chrome or Edge to connect a real adapter; Demo works here.';else if(e&&e.name==='NotFoundError')m='No adapter chosen. Press Connect and pick your ELM327 adapter from the list.';else if(!m||m.length<4||/^[-\d.\s]+$/.test(m))m=via==='serial'?'Couldn\'t open the adapter. Check the cable and that the ignition is on, then try again.':'Couldn\'t connect to the adapter. Make sure Bluetooth is on and the adapter is plugged into the car with the ignition on, then press Connect and choose it from the list.';status(m,'');showConnHelp(e);refreshBtns()}};
+/* After a failed connection (not a cancelled device list), point to the connection log. */
+function showConnHelp(e){const el=$('#connLog');if(!el)return;el.hidden=!!(e&&/NotFoundError|AbortError/.test(e.name||''))}
+async function disconnect(){liveOn=false;const t=elm.t;if(t)t.closing=true;log('Disconnected by user','ev');try{await t?.close()}catch(e){}elm.abort();elm.t=null;S.conn=false;status('Not connected','');refreshBtns()}
 function refreshBtns(){setTimeout(()=>renderHome?.(),0);document.body.classList.toggle('on',S.conn);S.noMulti=false;$('#btnConn').textContent=S.conn?'Disconnect':'Connect';$('#via').disabled=$('#proto').disabled=S.conn;busy(false);$('#btnLive').disabled=!S.conn;$('#btnLogCopy').disabled=false}
 
+/* A reply to 0100 (supported PIDs 01-20) that came from the car, not from the adapter. */
+const carAnswered=r=>lines(r).some(l=>!ERR.test(l)&&/41\s?00/i.test(spaced(l,true).replace(/\s+/g,' ')));
+const voltOf=v=>{const m=/(\d+(?:\.\d+)?)\s*V/i.exec(v||'');return m?parseFloat(m[1]):null};
+/* Protocols to try one by one when automatic search fails: CAN first (every car since ~2008), then K-line and J1850. */
+const PROTO_TRY=['6','8','7','9','3','4','5','1','2'];
 async function init(){
+ log('Setting up the adapter ('+S.name+')','ev');
  status('Resetting adapter…','busy');
- await elm.send('ATZ',4000);await sleep(300);
- for(const c of['ATE0','ATL0','ATS1','ATH1','ATAT1','ATST64'])await elm.send(c,2000);
- S.elmVer=lines(await elm.send('ATI',2000))[0]||'';
- S.volt=lines(await elm.send('ATRV',2000))[0]||'';
- await elm.send('ATSP'+$('#proto').value,2000);
+ let z=await elm.send('ATZ',4000);
+ if(/TIMEOUT|DISCONNECTED|WRITE FAILED/.test(z)){log('No answer to reset, trying once more','ev');await sleep(500);z=await elm.send('ATZ',6000)}
+ if(/DISCONNECTED|WRITE FAILED/.test(z))throw new Error('The adapter connection dropped during setup. Unplug the adapter for a few seconds, plug it back in and press Connect again.');
+ await sleep(300);
+ const e0=await elm.send('ATE0',2000);
+ if(/TIMEOUT/.test(e0)&&/TIMEOUT/.test(z))throw new Error('Connected to the device, but it does not answer like an ELM327 adapter. Check that you chose the OBD adapter in the list (names like OBDII, OBD, ELM327, Vgate, Veepeak), then unplug it for a few seconds and try again.');
+ for(const c of['ATL0','ATS1','ATH1','ATAT1','ATST64']){const r=await elm.send(c,2000);if(/\?/.test(r))log(c+' is not supported by this adapter (that is fine)','ev')}
+ S.elmVer=lines(await elm.send('ATI',2000)).filter(l=>!ERR.test(l))[0]||'';
+ S.volt=lines(await elm.send('ATRV',2000)).filter(l=>!ERR.test(l))[0]||'';
+ log('Adapter says: '+(S.elmVer||'(no version)')+', battery '+(S.volt||'unknown'),'ev');
+ const v=voltOf(S.volt),lowV=v!==null&&v<11.5;if(lowV)log('Battery voltage is low ('+v+' V): the ignition may be off or the adapter not fully seated','ev');
+ const want=$('#proto').value;
+ await elm.send('ATSP'+want,2000);
  status('Searching for the car\'s protocol (ignition must be ON)…','busy');
- const r=await elm.send('0100',15000);
- if(/UNABLE|NO DATA|ERROR|TIMEOUT/i.test(r)&&!Object.keys(parse(r)).length)throw new Error('Adapter found, but the car did not answer. Check the ignition is ON (position II) and try a fixed protocol.');
- const dp=lines(await elm.send('ATDPN',2000))[0]||'0';elm.proto=parseInt(dp.replace(/^A/i,''),16)||0;
+ log('Asking the car for supported data ('+(want==='0'?'automatic protocol search':'protocol '+(PROTO[+want]||want))+')','ev');
+ let r=await elm.send('0100',20000),setP=want;
+ if(!carAnswered(r)&&want==='0'){
+  log('Automatic search found nothing, trying each protocol in turn','ev');
+  for(const[i,pn]of PROTO_TRY.entries()){
+   status('Trying protocol '+(i+1)+' of '+PROTO_TRY.length+': '+(PROTO[+pn]||pn)+'…','busy');
+   await elm.send('ATSP'+pn,2000);setP=pn;
+   // K-line (3-5) needs a slow 5-baud or fast init, so it gets more time
+   r=await elm.send('0100',/[345]/.test(pn)?9000:5000);
+   if(carAnswered(r)){log('The car answered on '+(PROTO[+pn]||'protocol '+pn),'ev');break}
+   if(!elm.t)break}
+ }
+ if(!carAnswered(r)){
+  log('The car did not answer. Last reply: '+(lines(r).join(' | ')||'(nothing)'),'ev');
+  throw new Error('Adapter found'+(S.elmVer?' ('+S.elmVer+')':'')+', but the car did not answer. '+(lowV?'The adapter reads only '+v+' V, so the ignition is probably off. ':'')+'Check the ignition is ON (position II, or start the engine), push the adapter firmly into the port and try again. If it still fails, pick a fixed protocol in the menu next to Connect.')}
+ const dp=lines(await elm.send('ATDPN',2000)).filter(l=>!ERR.test(l))[0]||'0';elm.proto=parseInt(dp.replace(/^A/i,''),16)||0;
+ if(!elm.proto)elm.proto=parseInt(setP,16)||0;
+ log('Protocol: '+(PROTO[elm.proto]||'unknown ('+dp+')'),'ev');
+ // 4-pass lock: keep the found protocol for the session, so later commands don't search again
+ if(want==='0'&&elm.proto)await elm.send('ATSP'+hex(elm.proto,1),2000);
  const m=parse(await elm.send('0100',6000));S.ecus=Object.keys(m);
+ log('Control units that answered: '+(S.ecus.length?S.ecus.map(ecuName).join(', '):'none listed'),'ev');
  status('Connected · '+S.name+' · '+(PROTO[elm.proto]||'protocol '+dp),'on')}
+
+/* The Bluetooth link dropped while connected: try to get it back a few times without asking the user to pick the
+   adapter again. The adapter keeps its settings unless it lost power, so only a light setup is repeated. */
+let reconnecting=false;
+async function autoReconnect(t){if(reconnecting||!t.reopen)return false;reconnecting=true;liveOn=false;
+ try{for(let i=1;i<=3;i++){status('Adapter disconnected, reconnecting ('+i+' of 3)…','busy');log('Reconnect attempt '+i+' of 3','ev');
+   await sleep(i*1500);if(t.closing||elm.t!==t)return false;
+   try{await t.reopen();elm.stale=false;elm.buf='';
+    for(const c of['ATE0','ATH1','ATS1'])await elm.send(c,2000);
+    if(elm.proto)await elm.send('ATSP'+hex(elm.proto,1),2000);
+    const r=await elm.send('0100',8000);
+    if(carAnswered(r)){S.conn=true;log('Reconnected','ev');refreshBtns();status(carLabel()+' · reconnected','on');return true}
+    // the adapter may have been reset: run the full setup again
+    await init();S.conn=true;log('Reconnected after a full adapter setup','ev');refreshBtns();status(carLabel()+' · reconnected','on');return true}
+   catch(e){log('Reconnect attempt '+i+' failed: '+(e.message||e),'ev')}}
+  return false}finally{reconnecting=false}}
 
 /* ---------- OBD services ---------- */
 async function mode01(pid,ms){const m=parse(await elm.send('01'+hex(pid),ms||3000));for(const id of Object.keys(m).sort())for(const p of m[id])if(p[0]===0x41&&p[1]===pid)return{id,d:p.slice(2)};return null}
@@ -1536,7 +1650,10 @@ $('#btnReport').onclick=async()=>{try{await navigator.clipboard.writeText(report
 $('#btnDl').setAttribute('data-free','');$('#btnReport').setAttribute('data-free','');$('#btnDl').onclick=()=>saveFile('obd-report.txt',report(),$('#repMsg'));
 $('#btnFull').onclick=fullScan;document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){show(g.dataset.goto);scrollTo({top:0})}});$('#ovEmpty').onclick=e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(!g)return;$('#via').value=g;$('#btnConn').click()};$('#btnClear2').onclick=()=>$('#btnClear').onclick();
 $('#termForm').onsubmit=async e=>{e.preventDefault();const v=$('#termIn').value.trim();if(!v||!S.conn)return;$('#termIn').value='';await elm.send(v.replace(/\s+/g,''),8000)};
-$('#btnLogCopy').onclick=async()=>{try{await navigator.clipboard.writeText(logLines.join('\n'))}catch(e){}};
+const logText=()=>['SuraObd2 '+appVer()+' ('+(window.SURA_BUILD?.kind||'web')+') connection log','Adapter: '+[S.name,S.elmVer,S.volt,PROTO[elm.proto]].filter(Boolean).join(' · '),'',...logLines].join('\n');
+$('#btnLogCopy').onclick=async()=>{try{await navigator.clipboard.writeText(logText());$('#logMsg').textContent='Log copied.'}catch(e){$('#logMsg').textContent='Copy was blocked by the browser; use Save log.'}};
+$('#btnLogSave').onclick=()=>saveFile('suraobd2-log-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.txt',logText(),$('#logMsg'));
+$('#connLog').onclick=()=>{$('#connLog').hidden=true};
 
 /* ---------- simulator (demo) ---------- */
 const DEMOS={
