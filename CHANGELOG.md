@@ -3,6 +3,23 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.2.0
+
+- **Ready for real cars.** Connecting to Bluetooth adapters is much more reliable, including cheap ELM327 clones:
+  the app recognises more adapter types, retries the adapter reset, and if the automatic protocol search finds
+  nothing it tries each protocol in turn (CAN first, then K-line and J1850). Late or interrupted adapter replies
+  no longer get mixed into the next answer, and adapters that leave out spaces or put "SEARCHING..." on the same
+  line as the data are understood.
+- **Reconnects by itself.** If the Bluetooth link drops while you are connected, the app tries to reconnect three
+  times without asking you to pick the adapter again.
+- **Connection log.** The Console now shows every step of connecting with times, and lines marked # explain what
+  the app tried. After a failed connection a Connection log link appears at the top. Save log writes it to a file
+  you can attach to Report a problem. If the car does not answer and the battery reads low, the app tells you the
+  ignition is probably off.
+- **Fault codes in your language.** Fault-code descriptions and the explanations on the Fault codes screen are now
+  translated into all 12 languages. Brand guides and some help texts are still in English.
+- Two more fixed protocols to choose from: CAN 11-bit and 29-bit at 250k.
+
 ## v1.1.3
 
 - **The update notice works again.** The project was renamed to SuraObd2, and web addresses on GitHub Pages
