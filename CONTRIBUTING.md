@@ -162,7 +162,7 @@ repository secrets, so contributors never need them.
 ## License
 
 By contributing, you agree that your contributions are licensed under the
-project's [MIT License](LICENSE).
+project's [PolyForm Noncommercial License 1.0.0](LICENSE).
 
 ## Questions
 

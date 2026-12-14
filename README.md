@@ -144,7 +144,7 @@ SuraObd2 is free and has no ads. Donations keep it growing: **https://paypal.me/
 
 ## License
 
-SuraObd2 is open source under the [MIT License](LICENSE). You can use, copy, change and share it, as long as the copyright and licence notice stay with it. The web fonts in `fonts/` keep their own licence (SIL Open Font License 1.1).
+SuraObd2 is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). You can use, copy, change and share it for any noncommercial purpose (personal use, hobby projects, study, research, charities, schools and the like), as long as the licence and the `Required Notice` line stay with it. **Selling it, or using it for commercial purposes, is not allowed** without separate permission from the developer. The web fonts in `fonts/` keep their own licence (SIL Open Font License 1.1).
 
 ## Disclaimer
 
