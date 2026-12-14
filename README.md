@@ -71,6 +71,8 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 - **Trip computer** and **0–100 km/h** timing
 - **Alerts** that beep when a value crosses your limit
 - **Custom PIDs** for advanced users
+- **12 languages**: English, Danish, German, Spanish, French, Portuguese, Russian, Arabic (right to left), Hindi, Thai, Chinese and Japanese, picked from your device and changeable in Settings. Menus, buttons and settings are translated; fault-code descriptions and brand guides are in English.
+- **Report a problem**: builds a report with the app version, platform and recent errors, shows it to you in full, and lets you send it as a GitHub issue or copy it. Nothing is sent automatically and the VIN is never included.
 
 ### GhostGlass HUD
 A full-screen head-up display. Put your phone on the dashboard and use **mirror mode** to read it as a reflection in the windscreen.
