@@ -1,6 +1,6 @@
 {
   "name": "suraobd2-desktop",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
   "description": "SuraObd2 desktop app (.dmg for macOS, also Windows/Linux) via Electron",
