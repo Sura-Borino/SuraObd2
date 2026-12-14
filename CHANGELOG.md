@@ -3,6 +3,17 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.1.1
+
+- **Bug fixes.** The dealer tool no longer offers "Clear all" when there is nothing to clear (it used to stop
+  with an error), and its per-module buttons ask you to connect first instead of failing. Buttons stay locked
+  while a scan or live data is running. The status line keeps showing your car after a module scan, and says
+  "Not connected" if the adapter dropped out during one. The Auto scan tile counts a code that is both stored
+  and pending once, like the rest of the app.
+- **Report a problem** no longer fails to open GitHub when the description or an error contains an emoji.
+- **What's new** now lists every version you skipped, so updating straight from 1.0 still shows the 1.1.0 news.
+- **Right-to-left layout.** Units inside the round gauges read the right way round in Arabic.
+
 ## v1.1.0
 
 - **Choose your language.** The app now speaks 12 languages: English, Danish, German, Spanish, French,
