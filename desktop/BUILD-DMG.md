@@ -98,7 +98,7 @@ installers come out signed — no Gatekeeper or SmartScreen warnings.
 You normally don't build by hand: pushing a `v*` tag runs
 `.github/workflows/release.yml`, which builds the .dmg, .exe, .AppImage and
 .apk, publishes them on GitHub Releases with a `SHA256SUMS.txt`, and the
-[download page](https://theherlevgamer3-afk.github.io/suraobd2/) links to the
+[download page](https://sura-borino.github.io/suraobd2/) links to the
 newest files. A hand-built .dmg can be shared from anywhere; there's no store
 or review for a direct download.
 
