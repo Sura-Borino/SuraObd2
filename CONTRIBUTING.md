@@ -72,7 +72,7 @@ your change automatically.
 The web app needs no install and no build:
 
 ```bash
-git clone https://github.com/Sura-Borino/suraobd2.git
+git clone https://github.com/Sura-Borino/SuraObd2.git
 cd suraobd2
 python3 -m http.server 8000      # or any static file server
 ```

@@ -4,7 +4,7 @@
 
 SuraObd2 runs in your browser, or as an app on Android, Windows, macOS and Linux. There is no account and nothing to sign up for.
 
-**Current version: [v1.1.2](https://github.com/Sura-Borino/suraobd2/releases/tag/v1.1.2)** · [What's new](CHANGELOG.md) · **[Download page](https://sura-borino.github.io/suraobd2/)** · [Open the web app](https://sura-borino.github.io/suraobd2/app/)
+**Current version: [v1.1.3](https://github.com/Sura-Borino/SuraObd2/releases/tag/v1.1.3)** · [What's new](CHANGELOG.md) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
 
 > **Beta.** SuraObd2 is a test release. Every screen has been checked in Demo mode, but it has **not yet been tested on a real car**. Expect rough edges, try it on a parked car first, and please use **Report a problem** in the app if anything looks wrong. Reports from real cars and adapters help the most.
 
@@ -14,16 +14,16 @@ SuraObd2 is free for everyone. If it saves you a trip to the garage, you can sup
 
 ## Download
 
-Everything is on the **[download page](https://sura-borino.github.io/suraobd2/)**, which picks the right option for your device. Screenshots are further down that page.
+Everything is on the **[download page](https://sura-borino.github.io/SuraObd2/)**, which picks the right option for your device. Screenshots are further down that page.
 
 | Platform | How to get it |
 |---|---|
-| **Any browser** | Open the [web app](https://sura-borino.github.io/suraobd2/app/) and choose **Install** or **Add to Home Screen**. |
-| **Android** | Install from Chrome, or download the signed `.apk` from the [latest release](https://github.com/Sura-Borino/suraobd2/releases/latest). New versions install over the old one. |
+| **Any browser** | Open the [web app](https://sura-borino.github.io/SuraObd2/app/) and choose **Install** or **Add to Home Screen**. |
+| **Android** | Install from Chrome, or download the signed `.apk` from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest). New versions install over the old one. |
 | **iPhone / iPad** | Open the web app in the free **[Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)** browser. Apple doesn't allow Bluetooth in Safari or a direct app download. |
-| **macOS** | `.dmg` for Apple Silicon or Intel from the [latest release](https://github.com/Sura-Borino/suraobd2/releases/latest), or install from Chrome or Edge. |
-| **Windows** | `.exe` installer from the [latest release](https://github.com/Sura-Borino/suraobd2/releases/latest), or install from Chrome or Edge. |
-| **Linux** | `.AppImage` from the [latest release](https://github.com/Sura-Borino/suraobd2/releases/latest), or install from Chrome or Edge. |
+| **macOS** | `.dmg` for Apple Silicon or Intel from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest), or install from Chrome or Edge. |
+| **Windows** | `.exe` installer from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest), or install from Chrome or Edge. |
+| **Linux** | `.AppImage` from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest), or install from Chrome or Edge. |
 
 Each release has a `SHA256SUMS.txt` so you can check your download. The Android `.apk` is signed. The macOS and Windows installers are not signed yet, so the first launch shows a warning; the download page explains how to open them.
 
@@ -149,7 +149,7 @@ SuraObd2 follows EU conventions by default.
 | `index.html` | The whole app (HTML, CSS and JavaScript in one file) |
 | `fonts/` | Oswald and Barlow web fonts (SIL Open Font License 1.1), served with the app |
 | `manifest.webmanifest`, `*.png` | The install manifest and icons |
-| `get/` | The [download page](https://sura-borino.github.io/suraobd2/) |
+| `get/` | The [download page](https://sura-borino.github.io/SuraObd2/) |
 | `screens/` | Screenshots used here and on the download page |
 | `desktop/` | Electron app for macOS, Windows and Linux ([BUILD-DMG.md](desktop/BUILD-DMG.md), [BUILD-WINDOWS.md](desktop/BUILD-WINDOWS.md)) |
 | `native/` | Capacitor app for Android and iOS with a native BLE bridge ([BUILD-NATIVE.md](native/BUILD-NATIVE.md)) |
@@ -177,7 +177,7 @@ SuraObd2 runs on iPhone, iPad and Mac, and is built for them: it uses `dvh` unit
 
 ## Contributing
 
-Bug reports, reports from your car and adapter (even if everything worked), fixes and ideas are all welcome. Use **Report a problem** in the app or open an [issue](https://github.com/Sura-Borino/suraobd2/issues), and see [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Security problems go through [private vulnerability reporting](https://github.com/Sura-Borino/suraobd2/security/advisories/new); see [SECURITY.md](SECURITY.md).
+Bug reports, reports from your car and adapter (even if everything worked), fixes and ideas are all welcome. Use **Report a problem** in the app or open an [issue](https://github.com/Sura-Borino/SuraObd2/issues), and see [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Security problems go through [private vulnerability reporting](https://github.com/Sura-Borino/SuraObd2/security/advisories/new); see [SECURITY.md](SECURITY.md).
 
 ## Support
 
