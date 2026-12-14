@@ -15,7 +15,7 @@ You don't need to change the app's code.
 
 | For | You need | Cost |
 |-----|----------|------|
-| Both | Node.js 18+ | free |
+| Both | Node.js 22+ | free |
 | Android | Android Studio | free |
 | Android | Google Play Developer account | **$25 once** |
 | iOS | A Mac + Xcode | free (needs a Mac) |
@@ -36,8 +36,10 @@ npm run build:www
 ```
 
 This copies `index.html`, the icons, fonts and manifest from the parent folder
-into `www/`, bundles the BLE bridge to `www/ble-bridge.js`, and injects the
-`<script>` tag for it.
+into `www/`, writes `www/build-info.js` with the app version (from
+`APP_VERSION`, or `desktop/package.json`), bundles the BLE bridge to
+`www/ble-bridge.js` with Vite, and injects the `<script>` tags. The version
+file is what makes the app show its version and the update notice.
 
 > **macOS note:** `scripts/build-www.sh` uses GNU `sed`. On macOS either run it
 > with `gsed` (`brew install gnu-sed`), or just add this line yourself right
@@ -111,6 +113,13 @@ then rebuild in Android Studio / Xcode.
   not part of the native app; the native app uses BLE.
 
 ## Signing the Android .apk in GitHub Actions
+
+You don't have to build the Android app by hand. Pushing a `v*` tag runs
+`.github/workflows/release.yml`, which builds a signed
+`SuraObd2-<version>.apk` and attaches it to the GitHub Release, and the
+[download page](https://theherlevgamer3-afk.github.io/suraobd2/) links to it.
+The app checks about once a day for a newer version and shows a download
+link when one is out (this can be turned off in Settings).
 
 The release workflow signs the .apk with a fixed key, so each new version installs
 over the old one. It reads two repository secrets (Settings → Secrets and variables → Actions):

@@ -1,7 +1,7 @@
 {
   "name": "SuraObd2 — OBD2 Car Scanner",
   "short_name": "SuraObd2",
-  "description": "Free OBD2/EOBD car scanner for European and American cars over a Bluetooth ELM327 adapter. Fault codes, live data, GhostGlass HUD, dyno, dealer tool.",
+  "description": "Free OBD2 diagnostic software for any car. Plug in a Bluetooth adapter, read and clear check-engine codes, watch live gauges, and drive with a HUD. No ads, no tracking, 12 languages.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

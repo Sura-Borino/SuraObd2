@@ -1,6 +1,18 @@
 # SuraObd2 — Security & Privacy
 
-Last reviewed: 2026-12-07
+Last reviewed: 2026-12-14 (v1.1.1)
+
+## Reporting a vulnerability
+
+Please **don't open a public issue** for a security problem. Use
+[private vulnerability reporting](https://github.com/theherlevgamer3-afk/suraobd2/security/advisories/new)
+on this repository instead. Fixes go into the newest release, so please
+check that the problem is still there in the latest version first.
+
+| Version | Supported |
+|---|---|
+| 1.1.x (latest) | Yes |
+| Older | No, please update |
 
 ## The honest headline
 
@@ -20,17 +32,26 @@ this document lists exactly what is done and what you still need to do.
   shipped with the app, so there is not even a request to Google Fonts.
 - **Everything stays on the device.** Scan history, settings and your own car
   photos live only in the browser's local storage on your device.
-- **The one optional network feature is off by default.** A VIN/model + photo
-  lookup can be switched on in Settings; only then does the app contact the US
-  NHTSA VIN database and Wikimedia Commons. This is disclosed in the app's
-  Privacy section and the toggle itself.
+- **The VIN/model + photo lookup is off by default.** It can be switched on in
+  Settings; only then does the app contact the US NHTSA VIN database and
+  Wikimedia Commons. This is disclosed in the app's Privacy section and the
+  toggle itself.
+- **The update check only fetches a version number.** The installed apps
+  (desktop and Android) fetch `version.json` from the project's GitHub Pages
+  site about once a day to see if a newer release is out. The request carries
+  nothing about the user or the car, and it can be turned off in Settings. The
+  web app doesn't check, because it always loads the newest version.
+- **Report a problem never sends anything by itself.** It shows the user the
+  whole report (app version, platform, recent errors, never the VIN) and only
+  opens GitHub in the user's own browser when they press **Send on GitHub**.
 
 ## Hardening applied to the web app
 
 - **Strict Content-Security-Policy** (meta tag): `default-src 'self'`. Scripts
   and styles are same-origin only (plus the app's own inline code). The only
   permitted outbound connections are the opt-in lookup hosts
-  (`vpic.nhtsa.dot.gov`, `*.wikimedia.org`). `object-src 'none'`,
+  (`vpic.nhtsa.dot.gov`, `*.wikimedia.org`) and the update check
+  (`theherlevgamer3-afk.github.io`). `object-src 'none'`,
   `base-uri 'self'`, `form-action 'none'`, `frame-src 'none'`. This blocks
   injected scripts, data exfiltration to unknown hosts, and clickjacking via
   embedded frames.
@@ -49,7 +70,10 @@ this document lists exactly what is done and what you still need to do.
 - **Permissions are allow-listed** to Bluetooth and geolocation only; camera,
   microphone, USB, HID, MIDI and notifications are denied.
 - **Network allow-list.** A `webRequest` filter cancels every request that is
-  not the local app file or one of the three permitted lookup hosts.
+  not the local app file, one of the opt-in lookup hosts, or the project's
+  GitHub Pages site (for the update check).
+- **Current Electron.** The desktop app is built on Electron 45, so it gets
+  Chromium's latest security fixes.
 - **No remote navigation.** `will-navigate` and `setWindowOpenHandler` keep the
   window pinned to the local app; external links open in the user's real
   browser instead of inside the app.
@@ -61,9 +85,34 @@ this document lists exactly what is done and what you still need to do.
 - `allowNavigation` limited to the three lookup hosts.
 - iOS `limitsNavigationsToAppBoundDomains: true`.
 - Android remote web-contents debugging disabled in release builds.
+- The update check's `fetch` is limited by the same Content-Security-Policy as
+  the web app.
+
+## Verifying your download
+
+- Every release on GitHub is built by GitHub Actions from the public source,
+  and ships a `SHA256SUMS.txt`. Compare it with `shasum -a 256 <file>` (macOS,
+  Linux) or `Get-FileHash <file>` (Windows).
+- The **Android `.apk` is signed** with the project's own release key, so each
+  new version installs over the old one. If Android ever says the signature
+  doesn't match, don't install it.
+- The **macOS and Windows installers are not code-signed yet**, so the first
+  launch shows a Gatekeeper or SmartScreen warning. The download page explains
+  how to open them. Signing turns on automatically once certificates are added
+  (see `desktop/BUILD-DMG.md`).
+- Signing keys live only in GitHub Actions repository secrets and are never
+  committed.
+
+## Dependencies
+
+The web app has **no third-party code at all**. The wrappers use a small set
+of build tools (Electron 45 and electron-builder for desktop; Capacitor 6, the
+community BLE plugin and Vite 8 for Android/iOS), kept up to date when
+security fixes come out.
 
 ## What this app will never do
 
 It never reads files outside its own folder, never runs commands on your
-machine, never phones home, and never collects personal data. If a future
+machine, never sends anything about you or your car anywhere unless you ask
+it to, and never collects personal data. If a future
 build needs any of that, it belongs in this document first.

@@ -6,7 +6,7 @@ connects in the app, no browser needed.
 
 ## 0. What you need
 
-- A **Windows PC** with **Node.js 18+** (building on Windows is the reliable path;
+- A **Windows PC** with **Node.js 22+** (building on Windows is the reliable path;
   cross-building from Mac/Linux is possible but fiddly).
 - That's all for a personal/unsigned build. To remove the SmartScreen warning for
   other people you need a **code-signing certificate** (see below).
@@ -19,7 +19,7 @@ npm install
 npm run dist:win
 ```
 
-The installer appears in **`desktop\dist\`** as `SuraObd2 Setup 1.0.0.exe`.
+The installer appears in **`desktop\dist\`** as `SuraObd2 Setup 1.1.1.exe`.
 Run it to install; launch SuraObd2 from the Start menu.
 
 To try it without packaging: `npm start`.
@@ -55,8 +55,12 @@ electron-builder signs the installer automatically when these are set.
 
 ## 5. Hosting the download
 
-Put the `.exe` anywhere and share the link — your site, GitHub Releases, Drive,
-Dropbox. No store or review for a direct download.
+Releases are built automatically: pushing a `v*` tag runs
+`.github/workflows/release.yml`, which publishes the `.exe` (as
+`SuraObd2.Setup.<version>.exe`) on GitHub Releases, and the
+[download page](https://theherlevgamer3-afk.github.io/suraobd2/) links to it.
+A hand-built `.exe` can be shared from anywhere; there's no store or review
+for a direct download.
 
 ## Notes
 
