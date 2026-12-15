@@ -54,7 +54,7 @@ a{color:var(--hot)}
 <div><h1>Get SuraObd2</h1></div>
 </header>
 <p class="sub">Free OBD2 diagnostic software for any car. Plug in a Bluetooth adapter, read and clear check-engine codes, watch live gauges, and drive with a HUD. No ads, no tracking, 12 languages. <span class="tag free">free</span> · no account</p>
-<p class="sub" style="margin-top:-18px;font-size:14px">Latest version: <b id="verLbl">v1.2.1</b> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/releases/latest" target="_blank" rel="noopener">What's new</a></p>
+<p class="sub" style="margin-top:-18px;font-size:14px">Latest version: <b id="verLbl">v1.2.2</b> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/releases/latest" target="_blank" rel="noopener">What's new</a></p>
 
 <div role="note" style="margin:16px 0;padding:12px 14px;border:1px solid #ff5a1f;border-radius:8px;background:rgba(255,90,31,.08);color:var(--fg);font-size:14px;line-height:1.5">
 <b>⚠️ Test batch (beta).</b> This is an early test release of SuraObd2. Every screen has been checked in Demo mode, but it hasn't been tested on a real car yet, so it may contain bugs. Use it at your own risk, try it on a parked car first, and please use <b>Report a problem</b> in the app if anything looks odd. Not a substitute for professional diagnosis.
@@ -134,7 +134,7 @@ a{color:var(--hot)}
 const APP_URL = new URL('app/', location.href).href;
 // The Pages workflow fills these in from the newest published release, so the links
 // always match files that exist. The fallbacks are for opening this file locally.
-const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.2.1';
+const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.2.2';
 const APK = /\.apk$/.test('__APK__') ? '__APK__' : 'SuraObd2-' + V + '.apk';
 const REL = 'https://github.com/Sura-Borino/SuraObd2/releases/download/v' + V;
 const DL = {

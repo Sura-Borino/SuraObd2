@@ -3,6 +3,17 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.2.2
+
+- **Exact fault-code descriptions.** 76 more common generic codes now have their own description instead of only the
+  general group, for example P2110 "Throttle actuator control system: forced limited RPM" (throttle limp mode). Limp-mode
+  throttle codes and low oil pressure (P0524) are now marked as urgent.
+- **Health tests (Mode 06) name every monitor.** The full SAE J1979 monitor list is built in, so a monitor shows as
+  "EGR monitor bank 2" rather than "Monitor 32". A test the car has not finished since the codes were cleared reports
+  0 for its value and both limits; it now shows as **Not run yet** instead of a Pass with limits "0 to 0", and is left
+  out of the outside-limits count.
+- The new texts, the Mode 06 table and its results are translated into all 12 languages.
+
 ## v1.2.1
 
 - **Bluetooth on iPhone fixed.** In Bluefy the app was refused before the device list even opened ("Connection failed:

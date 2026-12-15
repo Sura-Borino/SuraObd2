@@ -4,7 +4,7 @@
 
 SuraObd2 runs in your browser, or as an app on Android, Windows, macOS and Linux. There is no account and nothing to sign up for.
 
-**Current version: [v1.2.1](https://github.com/Sura-Borino/SuraObd2/releases/tag/v1.2.1)** · [What's new](CHANGELOG.md) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
+**Current version: [v1.2.2](https://github.com/Sura-Borino/SuraObd2/releases/tag/v1.2.2)** · [What's new](CHANGELOG.md) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
 
 > **Beta.** SuraObd2 is a test release. Every screen has been checked in Demo mode, but it has **not yet been tested on a real car**. Expect rough edges, try it on a parked car first, and please use **Report a problem** in the app if anything looks wrong. Reports from real cars and adapters help the most.
 
