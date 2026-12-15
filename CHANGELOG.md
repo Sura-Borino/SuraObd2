@@ -3,6 +3,18 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.2.1
+
+- **Bluetooth on iPhone fixed.** In Bluefy the app was refused before the device list even opened ("Connection failed:
+  undefined"). The app now asks in the format Bluefy expects, retries with a simpler request if it is still refused,
+  and the connection log shows the real error.
+- **Choose your adapter once.** Settings → OBD adapter, or the new Bluetooth button next to Connect, saves your
+  adapter. Connect then goes straight to it.
+- **Adapter settings.** Connect on launch, a note on what works on your device, a connection guide, and advanced
+  ELM327 options: adapter speed, adaptive timing, full or light reset, and extra setup commands.
+- **Polish.** The new settings are translated into all 12 languages, and the top bar stays on two tidy lines in long
+  languages such as Russian and German.
+
 ## v1.2.0
 
 - **Ready for real cars.** Connecting to Bluetooth adapters is much more reliable, including cheap ELM327 clones:
