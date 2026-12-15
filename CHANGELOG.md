@@ -12,6 +12,11 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
   "EGR monitor bank 2" rather than "Monitor 32". A test the car has not finished since the codes were cleared reports
   0 for its value and both limits; it now shows as **Not run yet** instead of a Pass with limits "0 to 0", and is left
   out of the outside-limits count.
+- **Saved Bluetooth adapter connects more reliably.** In Bluefy the first connection to a saved adapter could fail at
+  once ("Connection failed: number 2"). The app now tries twice more, then opens the device list, and if that is not
+  possible it says what to do instead of showing a bare number.
+- Readings the car says it does not support (such as module voltage and air pressure on older cars) are no longer
+  asked for, and cars without permanent codes (Mode 0A) say so instead of showing 0 permanent codes.
 - The new texts, the Mode 06 table and its results are translated into all 12 languages.
 
 ## v1.2.1
