@@ -646,8 +646,9 @@ function parse(raw){const out={};const st={};const can=isCan(elm.proto);
   if(can){let id,d;if(t[0].length===3){id=t[0];d=t.slice(1)}else if(t.length>5&&t.slice(0,4).every(x=>x.length===2)){id=t.slice(0,4).join('');d=t.slice(4)}else continue;
    const b=d.map(h=>parseInt(h,16));if(!b.length||b.some(isNaN))continue;const k=b[0]>>4;
    if(k===0)(out[id]??=[]).push(b.slice(1,1+(b[0]&15)));
-   else if(k===1)st[id]={len:((b[0]&15)<<8)|b[1],buf:b.slice(2)};
-   else if(k===2&&st[id]){st[id].buf.push(...b.slice(1));if(st[id].buf.length>=st[id].len){(out[id]??=[]).push(st[id].buf.slice(0,st[id].len));delete st[id]}}}
+   else if(k===1)st[id]={len:((b[0]&15)<<8)|b[1],buf:b.slice(2),sn:1};
+   else if(k===2&&st[id]){/* a missing or repeated frame would shift every later byte: keep only what came before the gap */
+    if(st[id].bad)continue;if((b[0]&15)!==st[id].sn){st[id].bad=true;continue}st[id].sn=(st[id].sn+1)&15;st[id].buf.push(...b.slice(1));if(st[id].buf.length>=st[id].len){(out[id]??=[]).push(st[id].buf.slice(0,st[id].len));delete st[id]}}}
   else{const b=t.map(h=>parseInt(h,16));if(b.length<5||b.some(isNaN))continue;const id=hex(b[2]);(out[id]??=[]).push(b.slice(3,-1))}}
  for(const id in st)(out[id]??=[]).push(st[id].buf);return out}
 function ecuName(id){const a=id.length===3?parseInt(id,16)-0x7E8:parseInt(id.slice(-2),16)-0x10;const n=['Engine (ECM)','Transmission (TCM)','Hybrid/other','ECU 4','ECU 5','ECU 6','ECU 7','ECU 8'];return (a>=0&&a<8?n[a]:'ECU')+' · '+id}
@@ -700,7 +701,7 @@ function severity(c){
  if(c==='P0524')return['Stop driving','hot','Engine oil pressure is too low. Stop safely and check the oil level before driving on.'];
  if(/^P210[4-8]$|^P2110$/.test(c))return['Fix soon','hot','Limp mode: the engine computer limits power or engine speed until the throttle fault is fixed. Have it checked soon.'];
  if(/^P030\d$|^P031[0-2]$/.test(c))return['Fix soon','hot','Misfires can overheat and ruin the catalytic converter. Avoid hard acceleration.'];
- if(/^P017[1245]$|^P0335$|^P0340$|^P0234$|^P0299$|^P0101$|^P012[0-3]$|^P2135$|^P0638$|^P210[0-3]$|^P211[1289]$|^P2138$|^P212[2378]$|^P008[78]$|^P0093$/.test(c))return['Fix soon','hot','Can cause poor running, stalling or high fuel use.'];
+ if(/^P017[1245]$|^P0335$|^P0340$|^P0234$|^P0299$|^P0101$|^P012[0-3]$|^P2135$|^P0638$|^P21[0-6][0-9A-F]$|^P217[0-6]$|^P008[78]$|^P0093$/.test(c))return['Fix soon','hot','Can cause poor running, stalling or high fuel use.'];
  if(/^P04\d\d$|^P0128$|^P050[5-7]$|^P01[3-6]\d$|^P003\d$|^P2[12][0-9A-F]{2}$/.test(c))return['Can wait','warn','Safe to drive for now, but it raises fuel use or can fail an emissions test.'];
  return['Get it checked','warn','Have it looked at when convenient.']}
 function dtcStr(a,b){return 'PCBU'[a>>6]+((a>>4)&3)+hex(a&15,1)+hex(b)}
@@ -1115,7 +1116,7 @@ const IMP={'km/h':['mph',v=>v*0.621371],'km':['mi',v=>v*0.621371],'°C':['°F',v
 const IMP_BACK={'km/h':v=>v/0.621371,'km':v=>v/0.621371,'°C':v=>(v-32)*5/9,'kPa':v=>v/0.145038,'L/h':v=>v/0.264172,'L':v=>v/0.264172};
 const toMetric=(v,u)=>CFG.units==='imperial'&&IMP_BACK[u]?IMP_BACK[u](v):v;
 function conv(v,u,sys){if((sys||CFG.units)==='imperial'){if(u==='L/100km')return[v>0?235.215/v:0,'mpg'];if(IMP[u])return[IMP[u][1](v),IMP[u][0]]}return[v,u]}
-const VIRT={boost:['Turbo boost','kPa'],fuel:['Fuel flow','L/h'],econ:['Instant economy','L/100km']};
+const VIRT={boost:['Boost / vacuum','kPa'],fuel:['Fuel flow','L/h'],econ:['Instant economy','L/100km']};
 const meta=k=>PIDS[k]?PIDS[k]:VIRT[k]||['?',''];
 function fv(k,v,sys){if(v==null||isNaN(v))return['–',conv(0,meta(k)[1],sys)[1]];const[x,u]=conv(v,meta(k)[1],sys);return[fmt(x,u),u]}
 // A quantity can switch units only if it has an imperial equivalent.
@@ -1147,9 +1148,14 @@ function livePids(){if(perfMode)return[0x0D].filter(sup);if(dynoMode)return[0x0D
 let audio=null;
 async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};$('#btnLive').textContent='Stop live data';liveGrid();busy(true);
  try{audio??=new AudioContext()}catch(e){}
- let last=performance.now(),n=0,tr=performance.now();
+ let last=performance.now(),n=0,tr=performance.now(),dead=0;const seen={},miss={};
  try{while(liveOn&&S.conn){const pids=livePids();if(!pids.length)break;const raw=await readMany(pids);const now=performance.now();const dt=(now-last)/1000;last=now;
-  for(const p in raw)cur[p]=PIDS[p][2](raw[p]);n+=Object.keys(raw).length;
+  for(const p in raw){cur[p]=PIDS[p][2](raw[p]);seen[p]=now;miss[p]=0}n+=Object.keys(raw).length;
+  /* A reading the car stopped answering must not keep showing (and recording) its last value. If a PID keeps
+     missing from the combined request, ask for it on its own; if that works, switch to one PID per request. */
+  for(const p of pids){if(p in raw)continue;miss[p]=(miss[p]||0)+1;if(seen[p]&&now-seen[p]>3000&&cur[p]!=null){cur[p]=null;log('Live data: no answer for '+PIDS[p][0]+' for 3 s','ev')}}
+  const lost=pids.filter(p=>miss[p]>=3);if(lost.length&&isCan(elm.proto)&&!S.noMulti){const r=await mode01(lost[0],1500);if(r){S.noMulti=true;log('Live data: the car drops readings from combined requests; asking for one reading at a time','ev')}}
+  if(!Object.keys(raw).length){if(++dead===3)log('Live data: the car has not answered for 3 rounds; still trying','ev')}else{if(dead>=3)log('Live data: answers are back','ev');dead=0}
   if(cur[0x0B]!=null)cur.boost=cur[0x0B]-(S.baro||100);
   const rate=S.supported.has(0x5E)&&cur[0x5E]!=null?cur[0x5E]:(CFG.fuel==='petrol'&&cur[0x10]!=null?cur[0x10]*3600/(14.7*745):null);
   cur.fuel=rate;cur.econ=rate!=null&&cur[0x0D]>3?rate/cur[0x0D]*100:null;
