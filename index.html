@@ -78,7 +78,8 @@ td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pidpick label{font-size:14px;display:flex;gap:8px;align-items:center;min-height:32px}
 .pidpick input{min-height:0;width:18px;height:18px}
 #log{background:#0a0b0c;color:#c9d1d8;font:13px/1.45 ui-monospace,Menlo,monospace;padding:12px;border-radius:4px;height:340px;overflow:auto;white-space:pre-wrap;word-break:break-all}
-#connLog[hidden]{display:none}#connLog{text-decoration:none;cursor:pointer}#log .tx{color:#ff9a6b}#log .ev{color:#7fc8ff}
+#connLog[hidden]{display:none}
+#barDev{display:inline-flex;align-items:center;gap:5px;max-width:9.5em;padding:0 10px;white-space:nowrap;overflow:hidden}#barDev span{overflow:hidden;text-overflow:ellipsis}#barDev[hidden]{display:none}#connLog{text-decoration:none;cursor:pointer}#log .tx{color:#ff9a6b}#log .ev{color:#7fc8ff}
 dialog{border:0;border-radius:4px;padding:20px;max-width:440px;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0009}
 #fbDlg{max-width:620px;width:calc(100% - 24px)}#fbDlg textarea{width:100%;box-sizing:border-box;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);padding:8px 10px}
@@ -217,6 +218,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <button id="navBack" class="nb" aria-label="Back to home">‹</button><span class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="none" stroke="var(--hot)" stroke-width="2.5"/><path d="M16 7a9 9 0 1 0 9 9" fill="none" stroke="var(--hot)" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.6" fill="var(--hot)"/><path d="M16 16l5.5-5.5" stroke="var(--hot)" stroke-width="2.5" stroke-linecap="round"/></svg><b id="ttl">SuraObd2</b></span><a class="donate sm" href="https://paypal.me/Suraobd2" target="_blank" rel="noopener" aria-label="Donate with PayPal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 5 7 5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>Donate</a>
 <span class="dot" id="dot"></span><span id="stat">Not connected</span><a id="connLog" href="#term" class="tag" hidden>Connection log</a><span id="alert" class="tag hot" hidden></span>
 <select id="via" aria-label="Connection type"><option value="ble">Bluetooth LE adapter</option><option value="serial">USB or classic Bluetooth</option><option value="demo-xc90">Demo: Volvo XC90 2.5T 2006</option><option value="demo-s60k">Demo: Volvo S60 2.4 2003 (older K-line)</option><option value="demo-golf">Demo: VW Golf 1.6 2011</option><option value="demo-s40">Demo: Volvo S40 1.8 mk2 2006 (high idle)</option><option value="demo-v50d">Demo: Volvo V50 2.0D 2008 (diesel, DPF)</option></select>
+<button id="barDev" aria-label="Choose Bluetooth adapter" title="Choose Bluetooth adapter"><svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14"><path d="M7 7l10 10-5 4V3l5 4L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span id="barDevN">Adapter</span></button>
 <button class="pri" id="btnConn">Connect</button>
 </div></div>
 <div class="wrap">
@@ -911,7 +913,7 @@ $('#btnConn').onclick=async()=>{
 /* After a failed connection (not a cancelled device list), point to the connection log. */
 function showConnHelp(e){const el=$('#connLog');if(!el)return;el.hidden=!!(e&&/NotFoundError|AbortError/.test(e.name||''))}
 async function disconnect(){liveOn=false;const t=elm.t;if(t)t.closing=true;log('Disconnected by user','ev');try{await t?.close()}catch(e){}elm.abort();elm.t=null;S.conn=false;status('Not connected','');refreshBtns()}
-function refreshBtns(){setTimeout(()=>renderHome?.(),0);document.body.classList.toggle('on',S.conn);S.noMulti=false;$('#btnConn').textContent=S.conn?'Disconnect':'Connect';$('#via').disabled=$('#proto').disabled=S.conn;if($('#sVia'))$('#sVia').disabled=S.conn;busy(false);$('#btnLive').disabled=!S.conn;$('#btnLogCopy').disabled=false}
+function refreshBtns(){setTimeout(()=>{renderHome?.();renderDevSet()},0);document.body.classList.toggle('on',S.conn);S.noMulti=false;$('#btnConn').textContent=S.conn?'Disconnect':'Connect';$('#via').disabled=$('#proto').disabled=S.conn;if($('#sVia'))$('#sVia').disabled=S.conn;busy(false);$('#btnLive').disabled=!S.conn;$('#btnLogCopy').disabled=false}
 
 /* A reply to 0100 (supported PIDs 01-20) that came from the car, not from the adapter. */
 const carAnswered=r=>lines(r).some(l=>!ERR.test(l)&&/41\s?00/i.test(spaced(l,true).replace(/\s+/g,' ')));
@@ -1703,11 +1705,12 @@ function platNote(){const ios=isIOS(),and=/Android/.test(navigator.userAgent),na
  if(and)return'Android: Bluetooth LE adapters in Chrome. Classic Bluetooth and Wi-Fi adapters can\'t be used from a browser.';
  return'Computer (Chrome or Edge): Bluetooth LE adapters, or USB and classic Bluetooth adapters through "USB or classic Bluetooth" (pair a classic adapter in your Bluetooth settings first). Wi-Fi adapters can\'t be used from a browser.'}
 function renderDevSet(){$('#sPlat').textContent=platNote();$('#sAuto').checked=!!CFG.autoConn;$('#sSpeed').value=CFG.elmSpeed||'normal';$('#sAT').checked=CFG.elmAT!==false;$('#sZ').checked=CFG.elmZ!==false;if(document.activeElement!==$('#sInit'))$('#sInit').value=CFG.elmInit||'';const ble=$('#via').value==='ble';$('#sDevRow').hidden=!ble;$('#sDevMsg').hidden=!ble;
- $('#sDev').textContent=CFG.bleName||(CFG.bleId?'Saved adapter':'None chosen');$('#sDevForget').hidden=!CFG.bleId;$('#sVia').disabled=S.conn}
+ $('#sDev').textContent=CFG.bleName||(CFG.bleId?'Saved adapter':'None chosen');$('#sDevForget').hidden=!CFG.bleId;$('#sVia').disabled=S.conn;
+ $('#barDev').hidden=!ble||S.conn;$('#barDevN').textContent=CFG.bleName||(CFG.bleId?'Saved adapter':'Adapter')}
 $('#sDevPick').onclick=async()=>{try{
   if(hasNativeBLE()&&window.SuraNativeBLE.pick){const d=await window.SuraNativeBLE.pick();bleRemember(d.deviceId,d.name)}
   else{if(!navigator.bluetooth)throw new Error(bleHelp());const d=await bleRequest({acceptAllDevices:true,optionalServices:BLE_OPT});bleRemember(d.id,d.name)}
-  $('#sDevMsg').textContent='Saved. Press Connect at the top to use it.'}
+  $('#sDevMsg').textContent='Saved. Press Connect at the top to use it.';status('Adapter saved: '+(CFG.bleName||'Bluetooth adapter')+'. Press Connect.','')}
  catch(e){if(!e||e.name!=='NotFoundError')$('#sDevMsg').textContent='Could not choose an adapter: '+errText(e)}};
 $('#sAuto').onchange=e=>{CFG.autoConn=e.target.checked;saveCfg()};$('#sSpeed').onchange=e=>{CFG.elmSpeed=e.target.value;saveCfg()};
 $('#sAT').onchange=e=>{CFG.elmAT=e.target.checked;saveCfg()};$('#sZ').onchange=e=>{CFG.elmZ=e.target.checked;saveCfg()};$('#sInit').onchange=e=>{CFG.elmInit=e.target.value.trim();saveCfg()};
@@ -1717,6 +1720,7 @@ setTimeout(async()=>{if(!CFG.autoConn||S.conn)return;const v=$('#via').value;let
  else if(v==='serial')ok=!!(navigator.serial&&(await navigator.serial.getPorts().catch(()=>[])).length);
  else ok=v.startsWith('demo-');
  if(ok){autoLaunch=true;log('Connect on launch','ev');$('#btnConn').click();setTimeout(()=>autoLaunch=false,3000)}else if(v==='ble'&&CFG.bleId)status('Press Connect to reach your saved adapter','')},800);
+$('#barDev').onclick=()=>$('#sDevPick').click();$('#via').addEventListener('change',renderDevSet);
 $('#sDevForget').onclick=()=>{delete CFG.bleId;delete CFG.bleName;saveCfg();renderDevSet()};
 renderDevSet();
 
