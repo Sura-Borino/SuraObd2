@@ -19,7 +19,7 @@ npm install
 npm run dist:win
 ```
 
-The installer appears in **`desktop\dist\`** as `SuraObd2 Setup 1.2.1.exe`.
+The installer appears in **`desktop\dist\`** as `SuraObd2 Setup 1.2.2.exe`.
 Run it to install; launch SuraObd2 from the Start menu.
 
 To try it without packaging: `npm start`.
