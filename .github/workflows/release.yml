@@ -182,7 +182,7 @@ jobs:
           cat notes.md
           gh release create "$TAG" release/* $TARGET \
             --repo "$GITHUB_REPOSITORY" \
-            --title "SuraObd2 $TAG — Test Batch (Beta)" \
+            --title "SuraObd2 $TAG" \
             --prerelease \
             --notes-file notes.md \
             || gh release upload "$TAG" release/* --repo "$GITHUB_REPOSITORY" --clobber
