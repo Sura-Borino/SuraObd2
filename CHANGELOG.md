@@ -22,6 +22,25 @@ Fixes from the first real-car test on a 2006 Volvo S40 1.8 (CAN 29-bit) with a S
   Delete where it applies.
 - The demo Volvo S40 now behaves like the real car (engine on 29-bit, other modules on 11-bit).
 
+From a review of the logs from that drive:
+
+- **Mark labels.** Quick buttons Limp, Jerk, Spray hit and Other, plus an optional short note, written into the event
+  column of the data log. If live data was off, the mark waits for the first reading, so the log starts with data and
+  `time_s` counts from the start of the log, not from the first mark.
+- **Clock column** is 24-hour with colons (15:18:48) in every language; `time_iso` stays in every CSV.
+- **No repeated readings.** A log row holds only the readings the car answered in that round; a missed answer is an
+  empty cell instead of the last value again (the screen still shows the last value for up to 3 seconds).
+- **No turbo, no boost.** Engines that show no sign of a turbo (no boost PIDs, manifold pressure never above outside
+  air pressure) show "Intake vacuum" and a throttle gauge instead of turbo boost. It switches back automatically if
+  boost is seen.
+- **Mode 06 counters.** Misfire counters and other results with both limits at 0 show "No limit (counter)" instead of
+  Pass or Fail.
+- **Downloads on iPhone and iPad.** iOS browsers such as Bluefy ignore download links, so nothing was saved. Downloads
+  now open the share sheet (Save to Files) where the browser has one, or open the file in a new tab to share from;
+  every item on the Saved files page also has a Copy button.
+- Checked and already correct: P2110 is "Throttle actuator control system: forced limited RPM" with "Fix soon" (not
+  "safe to drive"), and PIDs 06/07 are short and long fuel trim bank 1.
+
 ## v1.4.1
 
 - **Expert write mode** in the dealer tool's expert console, for DIY repairs. Turn it on to send your own requests that
