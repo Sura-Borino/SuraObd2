@@ -155,7 +155,7 @@ SuraObd2 follows EU conventions by default.
 | `native/` | Capacitor app for Android and iOS with a native BLE bridge ([BUILD-NATIVE.md](native/BUILD-NATIVE.md)) |
 | `.github/workflows/` | `pages.yml` publishes the download page and web app; `release.yml` builds and publishes the installers when a `v*` tag is pushed |
 | `CHANGELOG.md` | What's new in each version (also shown in the app and in the release notes) |
-| `CONTRIBUTING.md`, `SECURITY.md`, `LICENSE` | How to help, how the app stays safe, and the licence |
+| `CONTRIBUTING.md`, `SECURITY.md`, `ACCESSIBILITY.md`, `LICENSE` | How to help, how the app stays safe, what works for accessibility, and the licence |
 
 To host it yourself, put `index.html`, the `fonts/` folder and the icon PNGs on any HTTPS web server. Web Bluetooth only works over HTTPS or on `localhost`.
 
