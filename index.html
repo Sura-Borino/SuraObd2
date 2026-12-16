@@ -972,7 +972,7 @@ $('#btnConn').onclick=async()=>{
 /* After a failed connection (not a cancelled device list), point to the connection log. */
 function showConnHelp(e){const el=$('#connLog');if(!el)return;el.hidden=!!(e&&/NotFoundError|AbortError/.test(e.name||''))}
 async function disconnect(){liveOn=false;const t=elm.t;if(t)t.closing=true;log('Disconnected by user','ev');try{await t?.close()}catch(e){}elm.abort();elm.t=null;S.conn=false;status('Not connected','');refreshBtns()}
-function refreshBtns(){setTimeout(()=>{renderHome?.();renderDevSet()},0);document.body.classList.toggle('on',S.conn);S.noMulti=false;$('#btnConn').textContent=S.conn?'Disconnect':'Connect';$('#via').disabled=$('#proto').disabled=S.conn;if($('#sVia'))$('#sVia').disabled=S.conn;busy(false);$('#btnLive').disabled=!S.conn;$('#btnLogCopy').disabled=false}
+function refreshBtns(){setTimeout(()=>{renderHome?.();renderDevSet()},0);document.body.classList.toggle('on',S.conn);S.noMulti=false;S.solo=new Set();$('#btnConn').textContent=S.conn?'Disconnect':'Connect';$('#via').disabled=$('#proto').disabled=S.conn;if($('#sVia'))$('#sVia').disabled=S.conn;busy(false);$('#btnLive').disabled=!S.conn;$('#btnLogCopy').disabled=false}
 
 /* A reply to 0100 (supported PIDs 01-20) that came from the car, not from the adapter. */
 const carAnswered=r=>lines(r).some(l=>!ERR.test(l)&&/41\s?00/i.test(spaced(l,true).replace(/\s+/g,' ')));
@@ -1189,20 +1189,22 @@ function addMark(text){const row={t:Date.now(),event:text};if(liveOn){const last
 let markN=0;
 const cur={};const ring=[];let rec=false,recRows=[],liveOn=false,perfMode=false,gHold={};
 async function readMany(pids){const out={};
- if(isCan(elm.proto)&&!S.noMulti){for(let i=0;i<pids.length;i+=6){const ch=pids.slice(i,i+6);const m=parse(await elm.send('01'+ch.map(p=>hex(p)).join(''),2000));let got=false;
+ if(isCan(elm.proto)&&!S.noMulti){const solo=pids.filter(p=>S.solo?.has(p));for(const p of solo){const r=await mode01(p,1500);if(r)out[p]=r.d}pids=pids.filter(p=>!S.solo?.has(p));for(let i=0;i<pids.length;i+=6){const ch=pids.slice(i,i+6);const m=parse(await elm.send('01'+ch.map(p=>hex(p)).join(''),2000));let got=false;
    for(const id of Object.keys(m).sort())for(const p of m[id]){if(p[0]!==0x41)continue;let j=1;while(j<p.length){const pid=p[j],L=LEN[pid];if(!L||!ch.includes(pid))break;if(!(pid in out))out[pid]=p.slice(j+1,j+1+L);j+=1+L;got=true}}
-   if(!got&&ch.length>1){S.noMulti=true;return readMany(pids)}}return out}
+   if(!got&&ch.length>1){S.noMulti=true;return Object.assign(out,await readMany(pids))}}return out}
  for(const p of pids){if(!liveOn)break;const r=await mode01(p,1500);if(r)out[p]=r.d}return out}
 function livePids(){if(sprayMode)return[0x0C,0x06,0x07,0x11,0x10,0x0B,0x0F].filter(sup);if(ihcMode)return[0x0C,0x0B,0x0F,0x05,0x06,0x07,0x0E,0x11,0x10].filter(sup);if(idleMode)return[0x0C,0x0E,0x05,0x11].filter(sup);if(perfMode)return[0x0D].filter(sup);if(dynoMode)return[0x0D,0x0C,0x11].filter(sup);return[...new Set([...sel,...(!$('#hud').hidden?hudKeys().filter(k=>typeof k==='number').concat(HCFG.style==='race'?HCFG.panels.map(hk).filter(k=>typeof k==='number').concat([0x11,0x04,0x0B]):[]):[]),0x5C,0x0D,0x0C,0x0B,0x10,0x5E,0x05,0x04,0x42])].filter(p=>PIDS[p]&&sup(p))}
 const SANE={0x04:[0,100],0x05:[-40,140],0x0B:[5,255],0x0C:[0,9000],0x0D:[0,280],0x0F:[-40,90],0x11:[0,100],0x42:[6,18],0x5C:[-40,170]};
 let audio=null,liveLock=null;const badLogged={};
 const lockScreen=()=>{if(liveOn&&navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(l=>liveLock=l).catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&liveOn&&(!liveLock||liveLock.released))lockScreen()});
-async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};$('#btnLive').textContent='Stop live data';liveGrid();busy(true);
+/* A plain event row (no readings) marks where a log starts and stops, so a gap between two logs is visible. */
+function logEvent(text){const row={t:Date.now(),event:text};ring.push(row);if(rec)recRows.push(row);slogRow(row)}
+async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};logEvent('Logging started');$('#btnLive').textContent='Stop live data';liveGrid();busy(true);
  try{audio??=new AudioContext()}catch(e){}
  /* Keep the screen on while logging, so the phone doesn't sleep and stop the log. */
  lockScreen();
- let last=performance.now(),n=0,tr=performance.now(),dead=0,vAt=0;const seen={},miss={},limpW=[];S.limp=false;
+ let last=performance.now(),n=0,tr=performance.now(),dead=0,vAt=0;const seen={},miss={},retryAt={},noAns={},limpW=[];S.solo??=new Set();S.limp=false;
  try{while(liveOn&&S.conn){const pids=livePids();if(!pids.length)break;const raw=await readMany(pids);const now=performance.now();const dt=(now-last)/1000;last=now;
   for(const p in raw){const v=PIDS[p][2](raw[p]),lim=SANE[p];
    /* A value outside what the sensor can physically report is a garbled answer: treat it as missing. */
@@ -1211,7 +1213,12 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};$('#bt
   /* A reading the car stopped answering must not keep showing (and recording) its last value. If a PID keeps
      missing from the combined request, ask for it on its own; if that works, switch to one PID per request. */
   for(const p of pids){if(p in raw)continue;miss[p]=(miss[p]||0)+1;if(seen[p]&&now-seen[p]>3000&&cur[p]!=null){cur[p]=null;log('Live data: no answer for '+PIDS[p][0]+' for 3 s','ev')}}
-  const lost=pids.filter(p=>miss[p]>=3);if(lost.length&&isCan(elm.proto)&&!S.noMulti){const r=await mode01(lost[0],1500);if(r){S.noMulti=true;log('Live data: the car drops readings from combined requests; asking for one reading at a time','ev')}}
+  /* A reading that keeps missing is never given up: every 3 s it is asked for on its own. If it answers alone but not in
+     a combined request, it is read on its own from then on; the other readings stay combined, so the log stays fast. */
+  const lost=pids.filter(p=>miss[p]>=3&&now-(retryAt[p]||0)>3000);
+  for(const p of lost.slice(0,2)){retryAt[p]=now;const r=await mode01(p,1500);const v=r?PIDS[p][2](r.d):null,lim=SANE[p];
+   if(v!=null&&!(lim&&!(v>=lim[0]&&v<=lim[1]))){raw[p]=r.d;cur[p]=v;seen[p]=now;miss[p]=0;noAns[p]=0;if(isCan(elm.proto)&&!S.noMulti&&!S.solo.has(p)){S.solo.add(p);log('Live data: the car stopped answering '+PIDS[p][0]+' in combined requests; asking for it on its own','ev')}}
+   else if(!noAns[p]){noAns[p]=1;log('Live data: no answer for '+PIDS[p][0]+(r===null?'':' ('+String(r).slice(0,40)+')')+'; still asking every 3 s','ev')}}
   if(!Object.keys(raw).length){if(++dead===3)log('Live data: the car has not answered for 3 rounds; still trying','ev')}else{if(dead>=3)log('Live data: answers are back','ev');dead=0}
   if(cur[0x0B]!=null){cur.boost=cur[0x0B]-(S.baro||100);if(!S.turbo&&cur.boost>10&&0x0B in raw){S.turbo=true;setBoostGauge();log('Live data: manifold pressure above outside air pressure, so this engine has a turbo or supercharger','ev')}}
   /* Petrol without a MAF sensor: estimate air flow from MAP, RPM and intake temperature (speed density, 85 % volumetric
@@ -1231,7 +1238,7 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};$('#bt
   const fresh=k=>PIDS[k]?k in raw:k==='boost'?0x0B in raw:k==='air'?(0x10 in raw||0x0B in raw):k==='volt'?vNew:k==='econ'?(0x0D in raw&&cur.fuel!=null):k==='fuel'?(0x5E in raw||0x10 in raw||0x0B in raw):true;
   const row={t:Date.now()};for(const k in cur)if(cur[k]!=null&&fresh(k))row[k]=cur[k];ring.push(row);if(ring.length>6600)ring.splice(0,ring.length-6000);if(rec)recRows.push(row);slogRow(row);
   try{checkAlerts();renderLive()}catch(err){console.error('render frame skipped',err)}if(now-tr>1000){$('#liveRate').textContent=`${(n*1000/(now-tr)).toFixed(1)} readings per second`;n=0;tr=now}}}
- finally{liveOn=false;perfMode=false;if(sprayMode){sprayMode=false;$('#btnSpray').textContent=tx('Start spray test')}idleMode=false;if(ihcMode)ihcDone();slogFlush(true);try{liveLock?.release()}catch(e){}liveLock=null;$('#btnLive').textContent='Start live data';$('#btnPerf').textContent='Start performance mode';busy(false)}}
+ finally{logEvent(S.conn?'Logging stopped':'Logging stopped: adapter disconnected');liveOn=false;perfMode=false;if(sprayMode){sprayMode=false;$('#btnSpray').textContent=tx('Start spray test')}idleMode=false;if(ihcMode)ihcDone();slogFlush(true);try{liveLock?.release()}catch(e){}liveLock=null;$('#btnLive').textContent='Start live data';$('#btnPerf').textContent='Start performance mode';busy(false)}}
 $('#btnLive').onclick=()=>liveOn?(liveOn=false):startLive();
 $('#btnGHold').onclick=()=>{gHold={};renderLive()};
 $('#gauges').onclick=e=>{const g=e.target.closest('.gauge.tap');if(!g)return;const i=+g.dataset.g;const k=GAUGES[i][0];if(!convertible(meta(k)[1]))return;CFG.gUnit??={};CFG.gUnit[i]=((CFG.gUnit||{})[i]||CFG.units)==='imperial'?'metric':'imperial';saveCfg();renderLive()};
@@ -1412,10 +1419,18 @@ function doMark(label){const note=$('#markNote').value.trim().slice(0,60);$('#ma
  if(!liveOn)$('#recMsg').textContent=tx('Not connected: this mark has no readings.');addMark(text)}
 $('#btnMark').onclick=()=>doMark();
 document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>doMark(b.dataset.mk));
-$('#btnRec').onclick=()=>{rec=!rec;if(rec){recRows=[];recRows.t0=Date.now();if(!liveOn&&S.conn)startLive();$('#recMsg').textContent=liveOn?'Recording…':'Recording will start when live data runs.'}else $('#recMsg').textContent=recRows.length+' rows recorded.';$('#btnRec').textContent=rec?'Stop recording':'Start recording'};
-function csv(rows){rows=rows||(recRows.length?recRows:ring);if(!rows.length)return'';const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))].filter(k=>k!=='t'&&k!=='event'&&rows.some(r=>r[k]!=null));const t0=Math.min(rows.t0||Infinity,rows[0].t);
+$('#btnRec').onclick=()=>{rec=!rec;if(rec){recRows=[];if(!liveOn&&S.conn)startLive();$('#recMsg').textContent=liveOn?'Recording…':'Recording will start when live data runs.'}else $('#recMsg').textContent=recRows.length+' rows recorded.';$('#btnRec').textContent=rec?'Stop recording':'Start recording'};
+/* Every log has the same core columns in the same order (empty where the car gave nothing), plus any extra readings
+   that log has. time_s always counts from the log's first row, so exporting the same log twice gives the same times. */
+const CSV_CORE=[0x04,0x05,0x06,0x07,0x0B,0x0C,0x0D,0x0E,0x0F,0x10,0x11,'boost','air','volt','fuel'],CSV_VIRT=['boost','air','volt','fuel','econ'];
+const csvOrder=k=>isNaN(+k)?1000+(CSV_VIRT.indexOf(k)+1||99):+k;
+function csvLabel(k,rows){if(k==='air')return'Air flow (estimate from manifold pressure, 85 % volumetric efficiency)';
+ if(k==='fuel')return rows.some(r=>r[0x5E]!=null)?'Fuel flow (from the car)':'Fuel flow (estimate from air flow, air/fuel 14.7, 745 g/L petrol)';return meta(k)[0]}
+function csv(rows){rows=rows||(recRows.length?recRows:ring);if(!rows.length)return'';
+ const keys=[...new Set([...CSV_CORE.map(String),...rows.flatMap(r=>Object.keys(r))])].filter(k=>k!=='t'&&k!=='event'&&(CSV_CORE.map(String).includes(k)||rows.some(r=>r[k]!=null))).sort((a,b)=>csvOrder(a)-csvOrder(b));
+ const t0=rows[0].t;
  const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
- return[['time_s','time_iso','clock',...keys.map(k=>`${meta(k)[0]} (${conv(0,meta(k)[1])[1]})`),'event'].map(q).join(','),
+ return[['time_s','time_iso','clock',...keys.map(k=>`${csvLabel(k,rows)} (${conv(0,meta(k)[1])[1]})`),'event'].map(q).join(','),
   ...rows.map(r=>[((r.t-t0)/1000).toFixed(2),new Date(r.t).toISOString(),clk(r.t),...keys.map(k=>r[k]==null?'':fv(k,r[k])[0]),r.event?q(r.event):''].join(','))].join('\n')}
 /* Local date and time for file names: 20261216-0942 (with seconds: 20261216-094213). */
 /* 24-hour clock with colons (15:18:48), the same in every language. */
@@ -2278,7 +2293,7 @@ document.querySelectorAll('.langSel').forEach(s=>{s.innerHTML='<option value="au
 const APP_VERSION='1.4.2';
 const appVer=()=>window.SURA_BUILD?.version||APP_VERSION;
 /* Newest first. After an update the card lists every version the user hasn't seen yet. */
-const WHATS_NEW=[['1.4.2',["New Saved files page (More, and a tile on the home screen): every drive log, recording, scan, report and log the app keeps, with a Download button for each.", "Dealer tool: engine computers that refuse the UDS fault code request now show their codes through standard OBD, and on 29-bit CAN cars the tool also searches 11-bit addresses, where many other modules answer.", "Health tests: a test that only has a minimum is shown as \"at least\" and judged on that, instead of failing with limits like \"500 to 0\".", "Marks in the log now carry the readings at that moment, and pressing Mark event or Start recording starts live data if it is off.", "Logging: marks can be labelled Limp, Jerk, Spray hit or Other, with a short note. The CSV clock is 24-hour (15:18:48), time counts from the start of the log, and a reading the car did not answer is left empty instead of repeating the last value.", "Live data: engines without a turbo show intake vacuum and throttle instead of turbo boost. Health tests: misfire counters without limits show as counters, not Pass or Fail.", "Downloads work on iPhone and iPad: they open the share sheet, where you choose Save to Files. Every saved file also has a Copy button.", "Scan history: repeated scans within 2 minutes are merged, and each scan shows the distance since the codes were cleared and the distance driven since the previous scan.", "Fault codes: descriptions for the whole P2100-P2199 range.", "About 70 more buttons, labels and settings are translated."]],
+const WHATS_NEW=[['1.4.2',["New Saved files page (More, and a tile on the home screen): every drive log, recording, scan, report and log the app keeps, with a Download button for each.", "Dealer tool: engine computers that refuse the UDS fault code request now show their codes through standard OBD, and on 29-bit CAN cars the tool also searches 11-bit addresses, where many other modules answer.", "Health tests: a test that only has a minimum is shown as \"at least\" and judged on that, instead of failing with limits like \"500 to 0\".", "Marks in the log now carry the readings at that moment, and pressing Mark event or Start recording starts live data if it is off.", "Logging: marks can be labelled Limp, Jerk, Spray hit or Other, with a short note. The CSV clock is 24-hour (15:18:48), time counts from the start of the log, and a reading the car did not answer is left empty instead of repeating the last value.", "Live data: engines without a turbo show intake vacuum and throttle instead of turbo boost. Health tests: misfire counters without limits show as counters, not Pass or Fail.", "Downloads work on iPhone and iPad: they open the share sheet, where you choose Save to Files. Every saved file also has a Copy button.", "Scan history: repeated scans within 2 minutes are merged, and each scan shows the distance since the codes were cleared and the distance driven since the previous scan.", "Fault codes: descriptions for the whole P2100-P2199 range.", "About 70 more buttons, labels and settings are translated.", "Logging: a reading the car stops answering in combined requests is now asked for on its own, so engine load and speed no longer drop out of a log. Every log has the same columns, time_s is the same on every export, logs mark where they start and stop, and estimated air flow and fuel flow say how they are estimated."]],
  ['1.4.1',["Dealer tool: Expert write mode in the expert console. Turn it on to send your own write, actuator test, routine, reset and security access requests from your car's service information. Every request is confirmed twice, and flashing stays blocked.", "Health tests: the misfire counter shows one card per cylinder, so it fits on a phone screen.", "The SERMI notices are removed."]],
  ['1.4.0',["Dealer tool: cars on 29-bit CAN (such as many Volvo, GM and Ford models) now get the full all-module scan too. Before, only 11-bit cars were searched.", "Dealer tool: Fault details for each module code shows all 8 status flags, the snapshot taken when the fault was set (mileage, where the car reports it) and the occurrence counter, like a workshop scan tool.", "Dealer tool: Repair report. Save a scan before a repair and build a report afterwards that lists fixed, remaining and new codes across all modules. Print it, save it as PDF or save it as a file.", "Health tests: a live misfire counter for each cylinder, refreshed every few seconds while the engine runs."]],
  ['1.3.1',['Report a problem can now include the connection log, and when connecting fails you are offered a report right away. Save report keeps the whole report, with the full log and optionally your last drive log, as a file on your device. Your VIN is left out unless you choose to include it.']],

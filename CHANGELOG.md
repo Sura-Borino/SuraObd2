@@ -45,6 +45,14 @@ From a review of the logs from that drive:
 - **Blank screen fixed.** The app could stop during start-up when scan history was saved; if start-up ever fails, the
   error is now shown instead of a blank page.
 - About 70 more buttons, labels and settings are translated into all 11 languages.
+- **Readings dropping out.** On the real S40, engine load and speed stopped coming back in combined requests and stayed
+  empty. A reading that keeps missing is now asked for on its own every 3 seconds, and if it answers alone it is read
+  alone from then on, while the rest stay combined.
+- **Same columns in every log**, in the same order, empty where the car gave nothing. `time_s` counts from the log's
+  first row, so exporting the same log twice gives the same times. Logs get "Logging started" and "Logging stopped"
+  rows, so gaps between logs show.
+- Estimated air flow and fuel flow columns say how they are estimated (85 % volumetric efficiency; air/fuel 14.7 and
+  745 g/L petrol).
 - Checked and already correct: P2110 is "Throttle actuator control system: forced limited RPM" with "Fix soon" (not
   "safe to drive"), and PIDs 06/07 are short and long fuel trim bank 1.
 
