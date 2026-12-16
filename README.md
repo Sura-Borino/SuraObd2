@@ -4,7 +4,7 @@
 
 SuraObd2 runs in your browser, or as an app on Android, Windows, macOS and Linux. There is no account and nothing to sign up for.
 
-**Current version: [v1.3.1](https://github.com/Sura-Borino/SuraObd2/releases/tag/v1.3.1)** · [What's new](CHANGELOG.md) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
+**Current version: [v1.4.0](https://github.com/Sura-Borino/SuraObd2/releases/tag/v1.4.0)** · [What's new](CHANGELOG.md) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
 
 > **Tested on a real car.** SuraObd2 has been tested on a 2006 Volvo S40 1.8 (CAN, 29-bit) with a Sparco SPT503 Bluetooth LE adapter, on an iPhone in Bluefy. Other cars and adapters can still show rough edges, so try it on a parked car first, and please use **Report a problem** in the app if anything looks wrong. Reports from more cars and adapters help the most.
 
@@ -46,6 +46,10 @@ Each release has a `SHA256SUMS.txt` so you can check your download. The Android 
 | Dealer tool | Report a problem |
 |---|---|
 | ![Dealer tool](screens/dealer-tool.png) | ![Report a problem](screens/report.png) |
+
+| Repair report (before and after) | Misfire counter per cylinder |
+|---|---|
+| ![Repair report](screens/repair-report.png) | ![Misfire counter per cylinder](screens/misfire.png) |
 
 **GhostGlass HUD — landscape**
 
@@ -157,7 +161,8 @@ SuraObd2 follows EU conventions by default.
 
 ## Limits
 
-- The built-in **dealer tool** reads and clears faults in other modules (ABS, airbags, body and so on) on CAN cars, but **coding, adaptations, key/immobiliser programming and software flashing** still need the maker's own locked software (VIDA, ODIS, XENTRY, Techstream and the like) and, in the EU, a SERMI-approved workshop for security work. That software is copyrighted and licence-locked, so it cannot be built into this app. The brand guide names the right tool for each brand.
+- The built-in **dealer tool** reads and clears faults in other modules (ABS, airbags, body and so on) on CAN cars, but **coding, adaptations, key/immobiliser programming and software flashing** still need the maker's own locked software (VIDA, ODIS, XENTRY, Techstream and the like). That software is copyrighted and licence-locked, so it cannot be built into this app. The brand guide names the right tool for each brand.
+- The **29-bit module scan**, **fault details** and **repair report** are new in v1.4.0 and so far tested in demo mode only. Which modules answer on 29-bit addresses depends on the make; some cars only answer for the engine there.
 - **Manufacturer-specific codes** (P1xxx and similar) get a general description, because their exact meaning differs by brand.
 - Many cars don't report every sensor. For example, **oil temperature** is missing on most Volvos from 2000 to 2010, and the app shows **N/A** instead of guessing.
 - **Gear** in the race dash is estimated from speed and rpm. Use **Learn** for each gear to make it accurate for your car.
