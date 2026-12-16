@@ -3,6 +3,25 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.4.2
+
+Fixes from the first real-car test on a 2006 Volvo S40 1.8 (CAN 29-bit) with a Sparco SPT503:
+
+- **Dealer tool found only the engine, with "Service not supported".** Engine and gearbox computers that refuse the UDS
+  and KWP2000 fault code requests are now read with the standard OBD requests 03 and 07 sent to that computer, and
+  cleared with 04. On 29-bit CAN cars the tool now also searches 11-bit addresses (7xx), where many other modules
+  answer on cars of this age; the adapter switches protocol for those modules and back afterwards. On Volvos with few
+  modules found, the tool points to the D2 identification in the Volvo brand guide.
+- **Mode 06 showed limits like "500 to 0" and a Fail.** Some makes send 0 as the maximum when a test only has a
+  minimum. A maximum below the minimum is now read as "no upper limit": the limits show as "at least 500" and the test
+  passes when the value is at or above it.
+- **Marks had no sensor data.** A mark now carries the readings at that moment, and Mark event and Start recording
+  start live data if it is not running, so the log has readings around each mark.
+- **Saved files page** (More, and a tile on the home screen): drive logs, the current recording, limp-home recordings,
+  scan history, the pre-repair scan, the repair and dealer tool reports and the connection log, each with Download, and
+  Delete where it applies.
+- The demo Volvo S40 now behaves like the real car (engine on 29-bit, other modules on 11-bit).
+
 ## v1.4.1
 
 - **Expert write mode** in the dealer tool's expert console, for DIY repairs. Turn it on to send your own requests that
