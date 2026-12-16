@@ -81,9 +81,11 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 - **Fault codes**: stored, pending and permanent codes with plain-language meaning, severity, and likely causes for your brand
 - **Clear codes** and turn off the engine warning light, with a check that it worked
 - **Freeze frame**: what the engine was doing when the fault happened
-- **Health tests**: Mode 06 test results, battery and charging test, and an **EU roadworthiness test readiness** check
+- **Health tests**: Mode 06 test results, a live **misfire counter per cylinder**, battery and charging test, and an **EU roadworthiness test readiness** check
 - **Car info**: VIN, calibration IDs (CALID), CVN, ECU names, and the minimum **Euro emission class**
-- **Dealer tool**: an all-module scanner that reads and clears fault codes in *every* computer (ABS, airbags, gearbox, body, climate, cluster and more) over UDS (ISO 14229) and KWP2000, reads each module's part, software and hardware numbers, and includes a read-only expert UDS console. CAN cars only.
+- **Dealer tool**: an all-module scanner that reads and clears fault codes in *every* computer (ABS, airbags, gearbox, body, climate, cluster and more) over UDS (ISO 14229) and KWP2000, reads each module's part, software and hardware numbers, and includes a read-only expert UDS console. Works on 11-bit and 29-bit CAN cars.
+- **Fault details** for every module code: all 8 status flags, the snapshot from when the fault was set and the occurrence counter, decoded where the layout is known and shown raw where it isn't
+- **Repair report**: save a scan before a repair, scan again afterwards, and print or save a report of fixed, remaining and new codes across all modules
 - **Module scan** to find which computers in the car answer, plus extra Volvo D2 scanning
 - **Brand guides** for VW Group, BMW/Mini, Mercedes, Ford, GM, Stellantis, Renault, Fiat/Alfa, Jaguar Land Rover, Porsche, electric cars, exotics and every Volvo, with known weak spots, fix tips and module names
 - **Vehicle coverage**: over 50 European and American brands decoded from the VIN
@@ -111,6 +113,27 @@ A full-screen head-up display. Put your phone on the dashboard and use **mirror 
 - 9 accent colours plus a **custom colour picker**
 - 6 backgrounds: Graphite, Black (OLED), Carbon, Midnight blue, Olive and Light
 - Works on **phones, tablets and computers**
+
+## Compared with professional scan tools
+
+How SuraObd2 with a generic ELM327 adapter compares with workshop tools such as Snap-on, Autel MaxiSys, Launch X-431 and VCDS.
+
+| Feature | Pro scan tools | SuraObd2 |
+|---|---|---|
+| Engine codes, freeze frame, readiness, Mode 06, VIN/CALID/CVN | Yes | Yes |
+| All-module scan and clear (ABS, airbag, body, gearbox and more) | Yes | Yes, on 11-bit and 29-bit CAN cars (UDS and KWP2000) |
+| Module part, software and hardware numbers | Yes | Yes |
+| Fault status flags, snapshot and occurrence counter per module code | Yes, fully decoded | Yes; maker-specific values shown raw where the layout is unknown |
+| Pre-repair and post-repair scan report | Yes | Yes, print, PDF or file |
+| Live misfire counts per cylinder | Yes | Yes, from Mode 06 on CAN cars |
+| Live data graphs, logging and CSV export | Yes | Yes |
+| Maker-specific live data from other modules | Yes | No: needs the maker's data definitions (the expert console can read raw values) |
+| Actuator tests, coding, adaptations | Yes | No: needs the maker's routines and security access |
+| Service resets (oil, EPB, steering angle, battery registration, DPF regeneration) | Yes | No, for the same reason; listed under Service functions |
+| Key programming, immobiliser, module programming | Yes, with licensed access | No |
+| Security gateway cars, CAN FD, DoIP | Yes, with licences and special hardware | No: an ELM327 can't reach them |
+| Oscilloscope, compression and electrical measurements | Some tools, with extra hardware | No |
+| Repair data, wiring diagrams, service bulletins | Yes, by subscription | No |
 
 ## EU standard
 
