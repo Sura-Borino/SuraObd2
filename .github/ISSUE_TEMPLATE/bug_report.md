@@ -27,7 +27,7 @@ Yes / No / Didn't try
 
 **Where you ran it**
 - App or browser: <!-- e.g. Android app, desktop app on Windows, Chrome on Android, Bluefy on iPhone -->
-- SuraObd2 version: <!-- Settings & tools, next to "Version", e.g. 1.2.2 (android) -->
+- SuraObd2 version: <!-- Settings & tools, next to "Version", e.g. 1.3.0 (android) -->
 - Device and OS: <!-- e.g. Pixel 8, Android 15 -->
 - Language set in the app:
 
