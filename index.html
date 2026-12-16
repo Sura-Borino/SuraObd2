@@ -1429,15 +1429,15 @@ $('#btnPerf').onclick=()=>{if(!S.conn){$('#perfState').textContent='Connect firs
 
 /* Air flow in g/s: the MAF sensor when there is one, else a speed-density estimate from MAP, RPM and intake temperature. */
 function airflow(){return cur[0x10]!=null?cur[0x10]:(!sup(0x10)&&cur[0x0B]!=null&&cur[0x0C]!=null?cur[0x0B]*1000/(287.05*((cur[0x0F]??25)+273.15))*(CFG.disp||2)*cur[0x0C]/120*0.85:null)}
-function airHint(){const d=CFG.disp||2;return trf('Typical warm idle: about {a} g/s for a {d} L engine (rule of thumb, roughly 1 g/s per litre).',{a:d.toFixed(1),d:d.toFixed(1)})+(sup(0x10)?'':' '+tr('Estimated from manifold pressure, so set the engine size in Settings.'))}
+function airHint(){const d=CFG.disp||2;return txf('Typical warm idle: about {a} g/s for a {d} L engine (rule of thumb, roughly 1 g/s per litre).',{a:d.toFixed(1),d:d.toFixed(1)})+(sup(0x10)?'':' '+tx('Estimated from manifold pressure, so set the engine size in Settings.'))}
 /* ---------- vacuum leak spray test ---------- */
-let sprayMode=false,sprayH=[],sprayLast=0,sprayN=0;
+let sprayMode=false,sprayH=[],sprayLast=0;
 function tone(f,ms,n=1){try{audio??=new AudioContext();for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.18;o.connect(g).connect(audio.destination);const t=audio.currentTime+i*(ms/1000+.08);o.start(t);o.stop(t+ms/1000)}}catch(e){}}
 $('#btnSpray').onclick=()=>{if(!S.conn){$('#sprayMsg').textContent=tx('Connect first.');return}sprayMode=!sprayMode;perfMode=dynoMode=idleMode=ihcMode=false;
  $('#btnSpray').textContent=tx(sprayMode?'Stop spray test':'Start spray test');
- if(sprayMode){sprayH=[];sprayN=0;$('#sprayHits').innerHTML='';$('#sprayAirHint').textContent=airHint();$('#sprayMsg').textContent=tx('Watching. Spray now.');tone(660,120);liveOn?0:startLive()}else{liveOn=false;$('#sprayMsg').textContent=''}};
+ if(sprayMode){sprayH=[];$('#sprayHits').innerHTML='';$('#sprayAirHint').textContent=airHint();$('#sprayMsg').textContent=tx('Watching. Spray now.');tone(660,120);liveOn?0:startLive()}else{liveOn=false;$('#sprayMsg').textContent=''}};
 $('#btnSprayMark').onclick=()=>{addMark('Spray spot '+(++markN));sprayHit(tx('Your mark'))};
-function sprayHit(why){sprayN++;const r=cur[0x0C],st=cur[0x06];
+function sprayHit(why){const r=cur[0x0C],st=cur[0x06];
  $('#sprayHits').insertAdjacentHTML('afterbegin',`<div class="note" style="margin:6px 0">${new Date().toLocaleTimeString()} · ${esc(why)} · ${r!=null?Math.round(r)+' rpm':''} ${st!=null?'· STFT '+st.toFixed(1)+' %':''}</div>`)}
 /* A leak reaction: short fuel trim falls 4 points or more, or the idle rises 80 rpm or more, within 1.5 s. */
 function sprayTick(now){const r=cur[0x0C],st=cur[0x06];if(r==null&&st==null)return;sprayH.push([now,r,st]);while(sprayH.length&&now-sprayH[0][0]>30000)sprayH.shift();
