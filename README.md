@@ -161,7 +161,7 @@ SuraObd2 follows EU conventions by default.
 
 ## Limits
 
-- The built-in **dealer tool** reads and clears faults in other modules (ABS, airbags, body and so on) on CAN cars, but **coding, adaptations, key/immobiliser programming and software flashing** still need the maker's own locked software (VIDA, ODIS, XENTRY, Techstream and the like) and, in the EU, a SERMI-approved workshop for security work. That software is copyrighted and licence-locked, so it cannot be built into this app. The brand guide names the right tool for each brand.
+- The built-in **dealer tool** reads and clears faults in other modules (ABS, airbags, body and so on) on CAN cars, but **coding, adaptations, key/immobiliser programming and software flashing** still need the maker's own locked software (VIDA, ODIS, XENTRY, Techstream and the like). That software is copyrighted and licence-locked, so it cannot be built into this app. The brand guide names the right tool for each brand.
 - The **29-bit module scan**, **fault details** and **repair report** are new in v1.4.0 and so far tested in demo mode only. Which modules answer on 29-bit addresses depends on the make; some cars only answer for the engine there.
 - **Manufacturer-specific codes** (P1xxx and similar) get a general description, because their exact meaning differs by brand.
 - Many cars don't report every sensor. For example, **oil temperature** is missing on most Volvos from 2000 to 2010, and the app shows **N/A** instead of guessing.

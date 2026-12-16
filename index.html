@@ -428,7 +428,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 
 <section class="view" id="v-dealer">
 <p class="mut">Talks to every computer in the car, not just the engine: ABS, airbags, gearbox, body, climate, instruments and more. It uses the open UDS (ISO 14229) and KWP2000 diagnostic standards on CAN cars, which most cars from about 2008 support. Older and non-CAN cars only show engine data.</p>
-<div class="note">Included: find all modules, read and clear their fault codes, and read part, software and hardware numbers. Not included: coding, adaptations, key and immobiliser programming, and software updates. Those need the maker's locked dealer software, and in the EU security work needs a SERMI-approved workshop.</div>
+<div class="note">Included: find all modules, read and clear their fault codes, and read part, software and hardware numbers. Not included: coding, adaptations, key and immobiliser programming, and software updates. Those need the maker's own dealer software.</div>
 <div class="row"><button class="pri" id="dlScan">Scan all modules</button><button id="dlClearAll" disabled>Clear codes in all modules</button><button id="dlExport" data-free disabled>Save report</button><span class="mut" id="dlMsg" aria-live="polite"></span></div>
 <div id="dlSum"></div><div id="dlList" class="dl"></div>
 <h2 style="margin-top:28px">Repair report</h2><p class="mut">Like a workshop's pre-scan and post-scan. Save a scan before the repair, then scan again afterwards: the report shows which codes were fixed, which are still there and which are new, in the engine and in every module the dealer tool found.</p>
