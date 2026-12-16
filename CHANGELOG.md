@@ -3,6 +3,12 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.4.3
+
+- **Idle health check said the car was driving while parked.** It treated any idle above 1,500 rpm as "not at idle",
+  which is exactly the S40 high-idle fault it should find. It now uses vehicle speed to tell a moving car, only refuses
+  above 2,500 rpm (a pressed pedal), and reports an idle above 1,100 rpm as a finding with its common causes.
+
 ## v1.4.2
 
 Fixes from the first real-car test on a 2006 Volvo S40 1.8 (CAN 29-bit) with a Sparco SPT503:

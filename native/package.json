@@ -1,6 +1,6 @@
 {
   "name": "suraobd2-native",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
   "description": "Native (iOS/Android) build of SuraObd2 using Capacitor + a native BLE plugin",
