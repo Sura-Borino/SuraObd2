@@ -20,8 +20,8 @@ npm install
 npm run dist:mac
 ```
 
-The installers appear in **`desktop/dist/`** as `SuraObd2-1.2.2-arm64.dmg` (Apple
-Silicon) and `SuraObd2-1.2.2-x64.dmg` (Intel).
+The installers appear in **`desktop/dist/`** as `SuraObd2-1.3.0-arm64.dmg` (Apple
+Silicon) and `SuraObd2-1.3.0-x64.dmg` (Intel).
 Double-click it, drag SuraObd2 to Applications, done.
 
 To try it without packaging first: `npm start`.
@@ -90,7 +90,7 @@ For a signed **Windows** `.exe`, add `WIN_CSC_LINK` (your code-signing
 certificate as base64 `.p12`) and `WIN_CSC_KEY_PASSWORD`. Linux AppImages are
 not signed this way and need nothing.
 
-After adding the secrets, cut a new release (e.g. tag `v1.2.2`) and the
+After adding the secrets, cut a new release (e.g. tag `v1.3.0`) and the
 installers come out signed — no Gatekeeper or SmartScreen warnings.
 
 ## 5. Hosting the download

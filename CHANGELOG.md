@@ -3,6 +3,27 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.3.0
+
+- **Vacuum leak spray test** (Health tests). Spray around the intake at idle; the app beeps and marks the log when the
+  short fuel trim drops or the idle jumps, and shows live air flow next to a typical warm-idle value.
+- **Idle health check.** 30 seconds of warm idle (speed, manifold pressure, air flow, fuel trims, timing, throttle)
+  compared with a baseline you save when the car runs well, or with typical values. The verdict is guidance only.
+- **MAP and intake temperature sensor check** with the engine off and ignition on.
+- **Idle relearn guide** with timers. These are typical steps, not the official procedure for any make.
+- **Saved logs.** Every live data session is saved on the device (newest 20) and can be downloaded as CSV later, even
+  after closing the app. Nothing is uploaded.
+- **Limp-home recorder.** When live data sees the throttle parked in its limp-home position, the app sounds an alarm and
+  keeps the 20 seconds before and the 10 seconds after.
+- **Logging.** Mark event button, markers when the adapter drops and reconnects, real date and time in the CSV, the
+  screen stays on while logging, and readings outside the sensor's range are ignored. The adapter's protocol is
+  remembered for a faster connection.
+- **Cars without a MAF sensor** get an estimated air flow and fuel flow from manifold pressure (set the engine size in
+  Settings), and the adapter voltage is shown when the car does not report module voltage.
+- **More robust live data.** Readings the car stops sending are blanked after 3 seconds, and cars that drop readings
+  from combined requests are switched to one reading at a time.
+- New texts are translated into all 12 languages.
+
 ## v1.2.2
 
 - **Exact fault-code descriptions.** 76 more common generic codes now have their own description instead of only the
