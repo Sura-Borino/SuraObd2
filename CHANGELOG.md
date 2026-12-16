@@ -3,6 +3,22 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.4.0
+
+- **All-module scan on 29-bit CAN cars.** The dealer tool now also searches 29-bit addresses (ISO 15765-4, 18DAxxF1),
+  so cars like the 2006 Volvo S40 that speak CAN 29-bit get the same scan, fault codes, part numbers, clearing and expert
+  console as 11-bit cars. Which modules answer depends on the car; some makes only answer for the engine here.
+- **Fault details per module code.** Every UDS fault code has a Fault details button that reads the snapshot and
+  extended data (UDS 19 04 and 19 06) and shows all 8 status flags in plain words. The odometer and time when the fault
+  was set are decoded where the car uses the Ford/Volvo layout, the occurrence and aging counters where the car uses the
+  common one-byte layout. Anything else is shown as raw bytes rather than guessed.
+- **Repair report (pre-scan and post-scan).** Save a scan before a repair, scan again afterwards and build a report that
+  lists fixed, remaining and new codes across the engine and every module, with VIN, distances since clearing and
+  readiness. Print it, save it as PDF, or save it as an HTML file.
+- **Live misfire counter per cylinder** (Health tests), from the engine computer's misfire monitor (Mode 06), refreshed
+  every few seconds.
+- The demo Volvo S40 now uses CAN 29-bit like the real car. New texts are translated into all 12 languages.
+
 ## v1.3.1
 
 - **Problem reports with logs.** Report a problem can include the connection log (on by default), and a failed
