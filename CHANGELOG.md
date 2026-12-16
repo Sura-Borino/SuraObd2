@@ -3,6 +3,13 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.3.1
+
+- **Problem reports with logs.** Report a problem can include the connection log (on by default), and a failed
+  connection or a lost adapter link now offers a report right away. **Save report** keeps the whole report on the
+  device as a text file, with the full connection log and, if you choose, your last drive log as CSV. Your VIN is left
+  out unless you tick the box; VIN replies are also removed from the log. Nothing is sent until you choose to send it.
+
 ## v1.3.0
 
 - **Vacuum leak spray test** (Health tests). Spray around the intake at idle; the app beeps and marks the log when the
