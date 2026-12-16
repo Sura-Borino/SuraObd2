@@ -42,6 +42,9 @@ From a review of the logs from that drive:
   the distance since codes were cleared (0131) and the odometer (01A6) where the car reports it, and the history and
   its CSV show them, with the distance driven since the previous scan.
 - **P2100-P2199.** Descriptions for the rest of the generic range (73 more codes). They show in English until translated.
+- **Blank screen fixed.** The app could stop during start-up when scan history was saved; if start-up ever fails, the
+  error is now shown instead of a blank page.
+- About 70 more buttons, labels and settings are translated into all 11 languages.
 - Checked and already correct: P2110 is "Throttle actuator control system: forced limited RPM" with "Fix soon" (not
   "safe to drive"), and PIDs 06/07 are short and long fuel trim bank 1.
 
