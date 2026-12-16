@@ -3,6 +3,17 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.4.1
+
+- **Expert write mode** in the dealer tool's expert console, for DIY repairs. Turn it on to send your own requests that
+  change a module: write data (2E), actuator tests (2F), routines such as relearns (31), module reset (11), security
+  access (27), communication control (28) and fault code setting (85), optionally after starting an extended session.
+  Every request has to be confirmed twice and is noted in the connection log. Flashing (34 to 37, 3D) and the
+  programming session (10 02) stay blocked: an interrupted Bluetooth transfer can leave a module dead. The app has no
+  maker key algorithms, so security access shows the seed only.
+- **Misfire counter** shows one card per cylinder, so it no longer overlaps on phone screens.
+- The SERMI notices are removed from the dealer tool, the README and the EU rules section.
+
 ## v1.4.0
 
 - **All-module scan on 29-bit CAN cars.** The dealer tool now also searches 29-bit addresses (ISO 15765-4, 18DAxxF1),

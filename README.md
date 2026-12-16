@@ -87,7 +87,7 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 - **Freeze frame**: what the engine was doing when the fault happened
 - **Health tests**: Mode 06 test results, a live **misfire counter per cylinder**, battery and charging test, and an **EU roadworthiness test readiness** check
 - **Car info**: VIN, calibration IDs (CALID), CVN, ECU names, and the minimum **Euro emission class**
-- **Dealer tool**: an all-module scanner that reads and clears fault codes in *every* computer (ABS, airbags, gearbox, body, climate, cluster and more) over UDS (ISO 14229) and KWP2000, reads each module's part, software and hardware numbers, and includes a read-only expert UDS console. Works on 11-bit and 29-bit CAN cars.
+- **Dealer tool**: an all-module scanner that reads and clears fault codes in *every* computer (ABS, airbags, gearbox, body, climate, cluster and more) over UDS (ISO 14229) and KWP2000, reads each module's part, software and hardware numbers, and includes an expert UDS console. Reading is always allowed; with **Expert write mode** on, DIY users can send their own write, actuator test, routine and reset requests, each confirmed twice. Flashing stays blocked. Works on 11-bit and 29-bit CAN cars.
 - **Fault details** for every module code: all 8 status flags, the snapshot from when the fault was set and the occurrence counter, decoded where the layout is known and shown raw where it isn't
 - **Repair report**: save a scan before a repair, scan again afterwards, and print or save a report of fixed, remaining and new codes across all modules
 - **Module scan** to find which computers in the car answer, plus extra Volvo D2 scanning
@@ -132,8 +132,8 @@ How SuraObd2 with a generic ELM327 adapter compares with workshop tools such as 
 | Live misfire counts per cylinder | Yes | Yes, from Mode 06 on CAN cars |
 | Live data graphs, logging and CSV export | Yes | Yes |
 | Maker-specific live data from other modules | Yes | No: needs the maker's data definitions (the expert console can read raw values) |
-| Actuator tests, coding, adaptations | Yes | No: needs the maker's routines and security access |
-| Service resets (oil, EPB, steering angle, battery registration, DPF regeneration) | Yes | No, for the same reason; listed under Service functions |
+| Actuator tests, coding, adaptations | Yes, built in | Partly: send your own requests in Expert write mode (each confirmed twice). No built-in maker routines, and security access needs the maker's key algorithm |
+| Service resets (oil, EPB, steering angle, battery registration, DPF regeneration) | Yes, built in | Only if you know your car's request and send it in Expert write mode; no built-in routines |
 | Key programming, immobiliser, module programming | Yes, with licensed access | No |
 | Security gateway cars, CAN FD, DoIP | Yes, with licences and special hardware | No: an ELM327 can't reach them |
 | Oscilloscope, compression and electrical measurements | Some tools, with extra hardware | No |
@@ -148,7 +148,6 @@ SuraObd2 follows EU conventions by default.
   - EOBD (Directive 98/69/EC)
   - Euro 7: new car types from 29 November 2026, Regulation (EU) 2024/1257
   - On-board fuel consumption monitoring (OBFCM), Regulation (EU) 2021/392
-  - SERMI security access, Delegated Regulation (EU) 2021/1244
   - The EU Data Act, applying since 12 September 2025
 
 ### Privacy (GDPR)
