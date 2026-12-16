@@ -103,6 +103,7 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 
 ### Everyday use
 - **12 languages**: English, Danish, German, Spanish, French, Portuguese, Russian, Arabic (right to left), Hindi, Thai, Chinese and Japanese, picked from your device and changeable in Settings. Menus, buttons, settings and fault-code descriptions are translated; brand guides and some help texts are in English.
+- **Saved files**: one page with every drive log, recording, scan, report and log the app keeps on the device, each with a Download button
 - **Report a problem**: a button on the home screen and in Settings builds a report with the app version, platform and recent errors, shows it to you in full, and lets you send it as a GitHub issue or copy it. If something goes wrong, the app notices and offers to report it. Nothing is sent automatically and the VIN is never included.
 - **What's new**: after an update, the home screen lists what changed in every version you skipped. You can open it again from Settings.
 - **Update notice** in the Android, Windows, macOS and Linux apps: about once a day the app asks GitHub for the latest version number and shows a card with a download link when a newer one is out. It sends nothing about you or your car, and you can turn it off in Settings. The web app always loads the newest version, so it doesn't need this.
