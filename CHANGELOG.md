@@ -3,6 +3,14 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.4.4
+
+- **False limp-home alarms while coasting.** Two drives on the S40 logged "Limp-home suspected" six times, every one while
+  coasting off the pedal (throttle closed at about 14 %, load about 10 %, fuel cut). A closed throttle with falling engine
+  speed looked like a stuck throttle. Limp-home now needs the engine to be pulling (average load 20 % or more), or, on
+  cars that report the accelerator pedal (0149), the pedal to move by more than 10 % while the throttle stays put. The
+  pedal position is now logged when the car reports it.
+
 ## v1.4.3
 
 - **Idle health check said the car was driving while parked.** It treated any idle above 1,500 rpm as "not at idle",
