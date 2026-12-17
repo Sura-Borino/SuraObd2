@@ -10,6 +10,13 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
   speed looked like a stuck throttle. Limp-home now needs the engine to be pulling (average load 20 % or more), or, on
   cars that report the accelerator pedal (0149), the pedal to move by more than 10 % while the throttle stays put. The
   pedal position is now logged when the car reports it.
+  The throttle must also sit at 16-22 % (the S40's coasting position is about 14 %) with the car moving.
+- **Engine off.** Once the engine has run, 3 seconds at 0 rpm adds an "Engine off" row and stops logging cleanly. With
+  the key still on, the manifold pressure is compared with the outside air pressure (within 3 kPa, or 98-103 kPa when
+  the car doesn't report it), a free MAP sensor check.
+- **Marks no longer repeat a sample.** While live data runs, a mark goes on the next real reading instead of a new row
+  that copied the previous one.
+- The Mass air flow column only appears when the car has the sensor, and instant economy is shown from 10 km/h.
 
 ## v1.4.3
 
