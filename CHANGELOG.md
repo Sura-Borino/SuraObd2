@@ -3,6 +3,24 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.4.5
+
+- **Logging stayed slow after a stall.** On the S40 the engine stalled during a limp-home episode and was restarted.
+  While it cranked, the engine computer answered nothing, and the app took that as "this car can't answer combined
+  requests" and switched to one reading per request for the rest of the drive: about 1.4 s between rows instead of
+  0.3 s. Now the app only switches when the car answers a single reading but not the combined request, and even then
+  combined requests are tried again after 30 s (then 1, 2, 4 ... up to 10 min). Readings that were moved to their own
+  request get the same second chance.
+- **One limp-home episode, one start and one end.** The 59 s episode was logged as four separate "Limp-home suspected"
+  events. Now there is "Limp-home started (throttle locked at X %)" and "Limp-home ended after N s", which also ends when
+  the engine stops. It is flagged after 2 s with the throttle reading unchanged (within 0.5 %) while the engine speed
+  sags by 300 rpm or more, instead of after 4-6 s. A steady pedal while accelerating only raises the rpm, so it does not
+  count; replaying the three S40 logs gives only the real episode.
+- **Engine stopped / Engine restarted after N s** events mark stalls and key-offs. When the engine has stopped and the
+  engine computer goes quiet (ignition off), logging ends with "Engine off" instead of writing empty rows until the
+  adapter disconnects. Rounds with no answer from the car no longer make a row.
+- **Distance with MIL on** is read in live data again, so the log shows whether the warning light came on.
+
 ## v1.4.4
 
 - **False limp-home alarms while coasting.** Two drives on the S40 logged "Limp-home suspected" six times, every one while
