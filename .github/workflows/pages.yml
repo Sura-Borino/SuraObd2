@@ -52,6 +52,14 @@ jobs:
           APK=$(echo "$REL" | jq -r '[.assets[].name | select(endswith(".apk"))][0] // "SuraObd2-debug.apk"')
           VER="${TAG#v}"
           echo "Latest release: $TAG ($APK)"
+          # For each installer, the newest release that has it. If a build is missing from the newest release
+          # (for example no Mac runner was free), the button falls back to the previous one instead of a 404.
+          RELS=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" --jq '[.[] | select(.draft | not)]')
+          pick() { echo "$RELS" | jq -r --arg re "$1" '[.[].assets[] | select(.name | test($re)) | .browser_download_url][0] // ""'; }
+          DL_MAC=$(pick 'arm64\.dmg$'); DL_MACINTEL=$(pick 'x64\.dmg$'); DL_WIN=$(pick '\.exe$')
+          DL_LINUX=$(pick '\.AppImage$'); DL_APK=$(pick '\.apk$')
+          printf 'mac %s\nmacIntel %s\nwindows %s\nlinux %s\nandroid %s\n' "$DL_MAC" "$DL_MACINTEL" "$DL_WIN" "$DL_LINUX" "$DL_APK"
+          sed -i "s|__DL_MAC__|$DL_MAC|g; s|__DL_MACINTEL__|$DL_MACINTEL|g; s|__DL_WIN__|$DL_WIN|g; s|__DL_LINUX__|$DL_LINUX|g; s|__DL_APK__|$DL_APK|g" site/index.html
           # The web app's own version, so the page can say when it is ahead of the installers.
           APPVER=$(grep -oE "const APP_VERSION='[0-9]+\.[0-9]+\.[0-9]+'" index.html | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || true)
           echo "Web app version: ${APPVER:-unknown}"
