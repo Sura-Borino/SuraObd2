@@ -4,7 +4,7 @@
 
 SuraObd2 runs in your browser, or as an app on Android, Windows, macOS and Linux. There is no account and nothing to sign up for.
 
-**Current version: 1.5.1** · [What's new](CHANGELOG.md) · [Installers](https://github.com/Sura-Borino/SuraObd2/releases) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
+**Current version: 1.5.2** · [What's new](CHANGELOG.md) · [Installers](https://github.com/Sura-Borino/SuraObd2/releases) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
 
 > **Tested on a real car.** SuraObd2 has been tested on a 2006 Volvo S40 1.8 (CAN, 29-bit) with a Sparco SPT503 Bluetooth LE adapter, on an iPhone in Bluefy. Other cars and adapters can still show rough edges, so try it on a parked car first, and please use **Report a problem** in the app if anything looks wrong. Reports from more cars and adapters help the most.
 
@@ -85,7 +85,7 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 - **Fault codes**: stored, pending and permanent codes with plain-language meaning, severity, and likely causes for your brand
 - **Clear codes** and turn off the engine warning light, with a check that it worked
 - **Freeze frame**: what the engine was doing when the fault happened
-- **Health tests**: Mode 06 test results, a live **misfire counter per cylinder**, battery and charging test, and an **EU roadworthiness test readiness** check
+- **Health tests**: Mode 06 test results, a live **misfire counter per cylinder**, battery and charging test, an **EU roadworthiness test readiness** check, and an **idle relearn guide** with its own steps for the 2004–2012 Volvo S40 that checks each step as you go (battery, throttle codes, idle speed, timing and coolant) without writing to the engine computer
 - **Car info**: VIN, calibration IDs (CALID), CVN, ECU names, and the minimum **Euro emission class**
 - **Dealer tool**: a module scanner that reads and clears fault codes in every computer the adapter can reach (ABS, airbags, gearbox, body, climate, cluster and more) over UDS (ISO 14229) and KWP2000, reads each module's part, software and hardware numbers, and includes an expert UDS console. Reading is always allowed; with **Expert write mode** on, DIY users can send their own write, actuator test, routine and reset requests, each confirmed twice. Safety checks: a request that changes a module is only sent when the battery reads at least 12.5 V right before sending, the airbag (SRS) module is never sent one, and every request and adapter answer is kept in an **expert log** you can save. Flashing stays blocked. Works on 11-bit and 29-bit CAN cars. See [Which modules a standard adapter reaches](#which-modules-a-standard-adapter-reaches).
 - **Fault details** for every module code: all 8 status flags, the snapshot from when the fault was set and the occurrence counter, decoded where the layout is known and shown raw where it isn't

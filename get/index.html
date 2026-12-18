@@ -54,7 +54,7 @@ a{color:var(--hot)}
 <div><h1>Get SuraObd2</h1></div>
 </header>
 <p class="sub">Free OBD2 diagnostic software for any car. Plug in a Bluetooth adapter, read and clear check-engine codes, watch live gauges, and drive with a HUD. No ads, no tracking, 12 languages. <span class="tag free">free</span> · no account</p>
-<p class="sub" style="margin-top:-18px;font-size:14px"><span id="verTxt">Latest version: <b id="verLbl">v1.5.1</b></span> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
+<p class="sub" style="margin-top:-18px;font-size:14px"><span id="verTxt">Latest version: <b id="verLbl">v1.5.2</b></span> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
 
 <div role="note" style="margin:16px 0;padding:12px 14px;border:1px solid #2fbf71;border-radius:8px;background:rgba(47,191,113,.08);color:var(--fg);font-size:14px;line-height:1.5">
 <b>✅ Tested on a real car.</b> SuraObd2 has been tested on a 2006 Volvo S40 1.8 with a Sparco SPT503 Bluetooth LE adapter, on an iPhone in Bluefy. Other cars and adapters may still show rough edges, so try it on a parked car first, and please use <b>Report a problem</b> in the app if anything looks odd. Not a substitute for professional diagnosis.
@@ -71,6 +71,8 @@ a{color:var(--hot)}
 <div class="grid">
 <div class="card"><b>Volvo ABS codes</b><div class="d">Reads the ABS (brake) module on 2004–2014 CAN Volvos in Volvo's own protocol and on 2007+ cars over UDS. Older K-line Volvos (1996–2004) are experimental and not yet tested on a real car. Clearing asks first.</div></div>
 <div class="card"><b>Volvo module scan</b><div class="d">For 2004–2014 Volvos on CAN: fault codes and part numbers from the modules a standard adapter reaches (engine, gearbox, ABS, CEM, steering angle and more), clear one or all, and save a report. Body modules on the slower MS-CAN network (pins 3 and 11), such as the cluster and climate, need a different adapter.</div></div>
+<div class="card"><b>Idle relearn for the Volvo S40</b><div class="d">New in 1.5.2. Guided steps for the 2004–2012 S40 after cleaning the throttle body, and the app checks each one itself: battery, throttle codes, idle speed, timing and coolant. It never writes to the engine computer.</div></div>
+<div class="card"><b>Safer expert mode</b><div class="d">New in 1.5.2. Requests that change a module are only sent with at least 12.5 V at the adapter, the airbag module is never written to, and every request goes into an expert log you can save.</div></div>
 <div class="card"><b>Throttle and pedal check</b><div class="d">For limp-home mode. Press the pedal slowly with the engine off: the app shows whether the pedal sensors, the throttle or the battery is the weak link.</div></div>
 <div class="card"><b>Drive logs you can replay</b><div class="d">Replay any saved log as if it were the car, compare two logs before and after a repair, and see fault codes, limp-home episodes and timing swings as events in the log.</div></div>
 <div class="card"><b>Update with one button</b><div class="d">The Windows, Mac and Linux apps download the new version, check it and install it by themselves. On Android the button downloads the new app directly.</div></div>
@@ -145,7 +147,7 @@ a{color:var(--hot)}
 const APP_URL = new URL('app/', location.href).href;
 // The Pages workflow fills these in from the newest published release, so the links
 // always match files that exist. The fallbacks are for opening this file locally.
-const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.5.1';
+const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.5.2';
 // Version of the web app at app/ (from APP_VERSION in index.html). It can be newer than the installers.
 const APPV = /^\d/.test('__APPVERSION__') ? '__APPVERSION__' : V;
 const APK = /\.apk$/.test('__APK__') ? '__APK__' : 'SuraObd2-' + V + '.apk';
