@@ -111,6 +111,15 @@ or review for a direct download.
   app shows its version and knows when to show the update notice, which
   checks the GitHub Pages site about once a day and can be turned off in
   Settings.
+- **Self-update** lives in `updater.js` (main process) and `preload.js`. It
+  reads the newest release from the GitHub API, downloads the `.dmg` for this
+  Mac's chip (or the Windows `.exe`, or the Linux `.AppImage`), verifies it
+  against `SHA256SUMS.txt`, and installs it. So keep the release asset names
+  (`SuraObd2-<ver>-arm64.dmg`, `-x64.dmg`, `SuraObd2 Setup <ver>.exe`,
+  `SuraObd2-<ver>.AppImage`) and the checksum file as they are. On macOS the
+  swap is done by a small script after the app quits: it mounts the `.dmg`,
+  copies the new `SuraObd2.app` over the old one and opens it. Without write
+  access to the app's folder it opens the `.dmg` instead.
 - The icon comes from `build/icon.png` (the 512px gauge icon). For a crisper
   result you can replace it with a 1024×1024 PNG.
 - Serial (USB/classic Bluetooth) is browser-only and not part of this desktop
