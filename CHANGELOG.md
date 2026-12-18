@@ -3,6 +3,36 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.5.0
+
+From an 18-point wish list after the S40 drives. Already in the app before this version: the sample rate fix after a
+restart, one limp-home start and end with duration, the limp alarm after 2 s, Distance with MIL on, no instant economy
+below 10 km/h, reading only the PIDs the car supports (0100/0120/0140...), up to 6 PIDs per request on CAN, module voltage
+(0142), accelerator pedal D (0149), the idle health check, the vacuum leak spray test, the automatic MAP check at engine
+off, Engine stopped events, mark labels with a note, keeping the screen awake and reconnecting when Bluetooth drops.
+
+New:
+- **Replay.** Every saved log has a Replay button: the simulator plays the drive back as if it were the car, so live data,
+  the graph, limp-home detection and every event run on it again. A new demo car, "S40 real drive with limp-home",
+  replays the 17 Dec 15:12 drive, starting 20 s before the limp-home episode.
+- **Fault codes while logging.** Stored (03) and pending (07) codes are read every 30 s during normal live data. The codes
+  at the start are an event, and a new code is an event the moment it appears, with a beep.
+- **Timing swing events.** A jump of more than 25° in ignition timing between two readings with the throttle under 20 %
+  is logged (at most every 5 s). This is the engine computer yanking spark, which is felt as a jerk.
+- **Engine started** event when logging began with the engine off. Engine off now needs 5 s at 0 rpm (a stall and restart
+  within 5 s no longer ends the log), and the MAP check is skipped while the pressure is still moving (cranking).
+- **Manual marks** say "(manual)". The spray test has a field to name each mark (for example "oil cap off") and shows
+  manifold pressure.
+- **Summary line** at the top of every export: length, highest rpm and speed, limp-home episodes with durations, timing
+  swings, engine stops and codes seen.
+- **Before/after comparison.** Tick two saved logs and press Compare: warm idle speed, manifold pressure, timing, air
+  flow, fuel trims and throttle side by side, plus log length, top rpm, limp-home episodes and timing swings.
+- **Idle health check** flags a possible air leak when the throttle is closed and the timing is pulled back to 0° or less
+  but the idle stays above 1,100 rpm.
+- Live data also reads accelerator pedal E (014A), commanded throttle (014C) and absolute load (0143) when supported.
+- Event labels on the graph no longer run into each other: three rows, the important events first, long ones shortened
+  (full text on hover).
+
 ## v1.4.5
 
 - **Mac: "SuraObd2 is damaged and can't be opened" is fixed.** Without a paid Apple certificate the Mac app was left
