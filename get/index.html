@@ -159,6 +159,11 @@ const DL = {
   windows:  REL + '/SuraObd2.Setup.' + V + '.exe',
   linux:    REL + '/SuraObd2-' + V + '.AppImage'
 };
+// The Pages workflow also fills in, for each installer, the newest release that has it. A build that failed in
+// the newest release (for example no Mac runner) then falls back to the previous version instead of a broken link.
+const FOUND = {android:'__DL_APK__', mac:'__DL_MAC__', macIntel:'__DL_MACINTEL__', windows:'__DL_WIN__', linux:'__DL_LINUX__'};
+for (const k in FOUND) if (/^https:\/\/github\.com\//.test(FOUND[k])) DL[k] = FOUND[k];
+const dlVer = k => (/\/download\/v([^/]+)\//.exec(DL[k]) || [])[1] || V;
 // =============================================================================
 
 document.getElementById('appLink').href = APP_URL;
@@ -191,7 +196,7 @@ const cards = [
   {icon:ICON.web, name:'Install from the web', tag:'Works now', desc:'Open in the browser and tap Install (or Add to Home Screen). Its own icon, full-screen, offline. The quickest for everyone.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Open &amp; install →</a>'},
   {icon:ICON.android, name:'Android', desc:'Install from Chrome, or download the signed .apk and install it directly (no Play Store needed). It tells you when an update is out.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a>'+(DL.android?' · <a href="'+DL.android+'" download>Download .apk</a>':' · '+dl('android','Download .apk'))},
   {icon:ICON.apple, name:'iPhone / iPad', desc:'Open the web app in the free Bluefy browser (Safari can’t use Bluetooth), then Add to Home Screen. Apple has no direct download link.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Open to install →</a>'},
-  {icon:ICON.apple, name:'macOS', desc:'Install from Chrome/Edge as an app, or download the .dmg installer. Pick your chip (Apple menu → About This Mac).', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a> · '+dl('mac','Apple Silicon .dmg')+' · '+dl('macIntel','Intel .dmg')},
+  {icon:ICON.apple, name:'macOS', desc:'Install from Chrome/Edge as an app, or download the .dmg installer. Pick your chip (Apple menu → About This Mac).'+(dlVer('mac')!==V?' The .dmg is still version '+dlVer('mac')+'; the '+V+' Mac build follows soon.':''), act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a> · '+dl('mac','Apple Silicon .dmg')+' · '+dl('macIntel','Intel .dmg')},
   {icon:ICON.windows, name:'Windows', desc:'Install from Chrome/Edge as an app, or download the .exe installer.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a> · '+dl('windows','Download .exe')},
   {icon:ICON.linux, name:'Linux', desc:'Install from Chrome/Edge as an app, or download the AppImage.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a> · '+dl('linux','Download AppImage')}
 ];
