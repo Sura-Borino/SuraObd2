@@ -20,8 +20,8 @@ npm install
 npm run dist:mac
 ```
 
-The installers appear in **`desktop/dist/`** as `SuraObd2-1.4.0-arm64.dmg`. The Mac app
-is built for Apple Silicon (M1 and later) only; Intel Macs can use the web app.
+The installers appear in **`desktop/dist/`** as `SuraObd2-1.4.0-arm64.dmg` (Apple
+Silicon) and `SuraObd2-1.4.0-x64.dmg` (Intel).
 Double-click it, drag SuraObd2 to Applications, done.
 
 To try it without packaging first: `npm start`.
@@ -119,7 +119,7 @@ or review for a direct download.
   reads the newest release from the GitHub API, downloads the `.dmg` for this
   Mac's chip (or the Windows `.exe`, or the Linux `.AppImage`), verifies it
   against `SHA256SUMS.txt`, and installs it. So keep the release asset names
-  (`SuraObd2-<ver>-arm64.dmg`, `SuraObd2 Setup <ver>.exe`,
+  (`SuraObd2-<ver>-arm64.dmg`, `-x64.dmg`, `SuraObd2 Setup <ver>.exe`,
   `SuraObd2-<ver>.AppImage`) and the checksum file as they are. On macOS the
   app mounts the `.dmg`, copies the new `SuraObd2.app` next to the old one with
   `ditto`, swaps the two and restarts (no shell script is involved). Without write

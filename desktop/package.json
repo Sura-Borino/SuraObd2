@@ -8,7 +8,7 @@
   "scripts": {
     "copy:app": "bash scripts/copy-app.sh",
     "start": "npm run copy:app && electron .",
-    "dist:mac": "npm run copy:app && electron-builder --mac dmg --arm64",
+    "dist:mac": "npm run copy:app && electron-builder --mac dmg --arm64 --publish never && electron-builder --mac dmg --x64",
     "dist:win": "npm run copy:app && electron-builder --win nsis",
     "dist:linux": "npm run copy:app && electron-builder --linux AppImage"
   },
@@ -21,7 +21,7 @@
     "publish": null,
     "mac": {
       "category": "public.app-category.utilities",
-      "target": [{ "target": "dmg", "arch": ["arm64"] }],
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
       "icon": "build/icon.png",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,

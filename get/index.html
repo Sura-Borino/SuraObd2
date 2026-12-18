@@ -142,6 +142,7 @@ const REL = 'https://github.com/Sura-Borino/SuraObd2/releases/download/v' + V;
 const DL = {
   android:  REL + '/' + APK,
   mac:      REL + '/SuraObd2-' + V + '-arm64.dmg',  // Apple Silicon (M1/M2/M3/M4)
+  macIntel: REL + '/SuraObd2-' + V + '-x64.dmg',    // Intel Macs
   windows:  REL + '/SuraObd2.Setup.' + V + '.exe',
   linux:    REL + '/SuraObd2-' + V + '.AppImage'
 };
@@ -173,7 +174,7 @@ const cards = [
   {icon:ICON.web, name:'Install from the web', tag:'Works now', desc:'Open in the browser and tap Install (or Add to Home Screen). Its own icon, full-screen, offline. The quickest for everyone.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Open &amp; install →</a>'},
   {icon:ICON.android, name:'Android', desc:'Install from Chrome, or download the signed .apk and install it directly (no Play Store needed). It tells you when an update is out.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a>'+(DL.android?' · <a href="'+DL.android+'" download>Download .apk</a>':' · '+dl('android','Download .apk'))},
   {icon:ICON.apple, name:'iPhone / iPad', desc:'Open the web app in the free Bluefy browser (Safari can’t use Bluetooth), then Add to Home Screen. Apple has no direct download link.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Open to install →</a>'},
-  {icon:ICON.apple, name:'macOS', desc:'Install from Chrome/Edge as an app, or download the .dmg installer for Apple Silicon Macs (M1 and later). On an Intel Mac, install from the web.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a> · '+dl('mac','Apple Silicon .dmg')},
+  {icon:ICON.apple, name:'macOS', desc:'Install from Chrome/Edge as an app, or download the .dmg installer. Pick your chip (Apple menu → About This Mac).', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a> · '+dl('mac','Apple Silicon .dmg')+' · '+dl('macIntel','Intel .dmg')},
   {icon:ICON.windows, name:'Windows', desc:'Install from Chrome/Edge as an app, or download the .exe installer.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a> · '+dl('windows','Download .exe')},
   {icon:ICON.linux, name:'Linux', desc:'Install from Chrome/Edge as an app, or download the AppImage.', act:'<a href="'+APP_URL+'" target="_blank" rel="noopener">Install from web</a> · '+dl('linux','Download AppImage')}
 ];
