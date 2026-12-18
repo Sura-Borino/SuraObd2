@@ -5,6 +5,14 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Volvo module scan tries harder on cheap adapters.** If the adapter refuses the commands that pick out Volvo's
+  answers, the scan carries on without them and asks the main modules (ABS, central electronics, airbag, steering
+  angle, engine, gearbox) again with the filter off. When nothing answers, it says which adapter commands were refused.
+- **Dealer tool reads the engine on the 2004–2012 Volvo S40 with the Ford Duratec engine.** That engine refuses
+  Volvo's newer protocol; the standard OBD fallback now also asks the way a generic scan tool does (functional
+  addressing), so its codes come through.
+- The S40 demo car now behaves like the real one: only the engine answers in the dealer tool.
+
 - **Check for updates works when the website can't be reached.** On a Mac the check could end with "No answer. Check
   the internet connection." even though the internet worked, when the download site did not answer in time (for
   example behind a VPN or a DNS filter). The desktop apps now ask GitHub's release list directly when the site doesn't
