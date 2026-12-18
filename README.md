@@ -87,12 +87,12 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 - **Freeze frame**: what the engine was doing when the fault happened
 - **Health tests**: Mode 06 test results, a live **misfire counter per cylinder**, battery and charging test, and an **EU roadworthiness test readiness** check
 - **Car info**: VIN, calibration IDs (CALID), CVN, ECU names, and the minimum **Euro emission class**
-- **Dealer tool**: an all-module scanner that reads and clears fault codes in *every* computer (ABS, airbags, gearbox, body, climate, cluster and more) over UDS (ISO 14229) and KWP2000, reads each module's part, software and hardware numbers, and includes an expert UDS console. Reading is always allowed; with **Expert write mode** on, DIY users can send their own write, actuator test, routine and reset requests, each confirmed twice. Flashing stays blocked. Works on 11-bit and 29-bit CAN cars.
+- **Dealer tool**: a module scanner that reads and clears fault codes in every computer the adapter can reach (ABS, airbags, gearbox, body, climate, cluster and more) over UDS (ISO 14229) and KWP2000, reads each module's part, software and hardware numbers, and includes an expert UDS console. Reading is always allowed; with **Expert write mode** on, DIY users can send their own write, actuator test, routine and reset requests, each confirmed twice. Safety checks: a request that changes a module is only sent when the battery reads at least 12.5 V right before sending, the airbag (SRS) module is never sent one, and every request and adapter answer is kept in an **expert log** you can save. Flashing stays blocked. Works on 11-bit and 29-bit CAN cars. See [Which modules a standard adapter reaches](#which-modules-a-standard-adapter-reaches).
 - **Fault details** for every module code: all 8 status flags, the snapshot from when the fault was set and the occurrence counter, decoded where the layout is known and shown raw where it isn't
 - **Repair report**: save a scan before a repair, scan again afterwards, and print or save a report of fixed, remaining and new codes across all modules
 - **Module scan** to find which computers in the car answer
-- **Volvo ABS codes for every Volvo from 1996**: K-line (5-baud) on the 850, S70, V70, C70 and first S40/V40; Volvo's own protocol on 29-bit CAN for 2004–2014 cars, with Volvo's code names; UDS on 2007+ cars. The method is picked from the VIN and how the car answers, and the generation can be picked by hand. Clearing asks first.
-- **Volvo module scan** for 2004–2014 Volvos on CAN: fault codes and part numbers from every Volvo module (engine, gearbox, ABS, CEM, airbag, steering angle, climate, instrument cluster and more), clear one module or all, and save a text report
+- **Volvo ABS codes**: Volvo's own protocol on 29-bit CAN for 2004–2014 cars, with Volvo's code names; UDS on 2007+ cars. On 1996–2004 K-line cars (850, S70, V70, C70, first S40/V40, and 2000–2004 P2 cars) it is **experimental and not yet tested on a real car**, and many cheap Bluetooth adapters handle the K-line badly. The method is picked from the VIN and how the car answers, and the generation can be picked by hand. Clearing asks first.
+- **Volvo module scan** for 2004–2014 Volvos on CAN: fault codes and part numbers from the Volvo modules a standard adapter reaches (engine, gearbox, ABS, CEM, steering angle and others on the fast network), clear one module or all, and save a text report. Body and comfort modules on the slower MS-CAN network are listed as not reachable with this adapter.
 - **Throttle and pedal check** for limp-home mode: with the ignition on and the engine off, press the pedal slowly and the app shows which of the two pedal sensors, the throttle or what the engine computer commands does not follow, plus battery voltage and stored throttle or pedal codes
 - **Brand guides** for VW Group, BMW/Mini, Mercedes, Ford, GM, Stellantis, Renault, Fiat/Alfa, Jaguar Land Rover, Porsche, electric cars, exotics and every Volvo, with known weak spots, fix tips and module names
 - **Vehicle coverage**: over 50 European and American brands decoded from the VIN
@@ -137,7 +137,7 @@ How SuraObd2 with a generic ELM327 adapter compares with workshop tools such as 
 | Feature | Pro scan tools | SuraObd2 |
 |---|---|---|
 | Engine codes, freeze frame, readiness, Mode 06, VIN/CALID/CVN | Yes | Yes |
-| All-module scan and clear (ABS, airbag, body, gearbox and more) | Yes | Yes, on 11-bit and 29-bit CAN cars (UDS and KWP2000) |
+| All-module scan and clear (ABS, airbag, body, gearbox and more) | Yes | Yes, on 11-bit and 29-bit CAN cars (UDS and KWP2000), for the modules on the main CAN network (OBD pins 6 and 14). Not modules on MS-CAN (pins 3 and 11) |
 | Module part, software and hardware numbers | Yes | Yes |
 | Fault status flags, snapshot and occurrence counter per module code | Yes, fully decoded | Yes; maker-specific values shown raw where the layout is unknown |
 | Pre-repair and post-repair scan report | Yes | Yes, print, PDF or file |
@@ -181,6 +181,12 @@ SuraObd2 follows EU conventions by default.
 - **Lap timing** uses the LAP button or the space bar, or the phone's GPS crossing a start line you set. GPS lap timing depends on the phone's GPS accuracy.
 - On many Fiat, Chrysler, Jeep and Dodge cars from 2018 onwards, a **security gateway** blocks clearing codes. Reading codes still works.
 - Only read live data or use the HUD while driving if it is safe and legal where you are. Keep your eyes on the road.
+
+### Which modules a standard adapter reaches
+
+A standard ELM327 adapter connects to the main CAN network on OBD pins 6 and 14 (HS-CAN), where the engine, gearbox and ABS sit. Many **Ford, Mazda and 2004–2016 Volvo** cars put body and comfort modules on a second, slower network, **MS-CAN, on pins 3 and 11**. A standard adapter isn't wired to those pins, so those modules can't be reached, and this app doesn't switch networks yet.
+
+On 2004–2014 Volvos (S40, V50, C30, C70, and 2005+ S60, V70, XC70, S80, XC90), these modules usually sit on MS-CAN and need a different adapter (one wired to pins 3 and 11, such as an HS/MS-CAN switched adapter) and software that supports it: instrument cluster (DIM), climate (CCM), driver and passenger doors (DDM, PDM), power seat (PSM), accessory module (AEM), rear and upper electronic modules (REM, UEM), audio and infotainment (AUM, ICM), phone (PHM, BPM) and traffic information (RTI). Not every car has all of them. The Volvo module scan lists the ones that didn't answer as **not reachable with this adapter**, not as fault-free.
 
 ## Files
 
