@@ -4,7 +4,7 @@
 
 SuraObd2 runs in your browser, or as an app on Android, Windows, macOS and Linux. There is no account and nothing to sign up for.
 
-**Current version: [v1.4.0](https://github.com/Sura-Borino/SuraObd2/releases/tag/v1.4.0)** · [What's new](CHANGELOG.md) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
+**Current version: 1.5.1** · [What's new](CHANGELOG.md) · [Installers](https://github.com/Sura-Borino/SuraObd2/releases) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
 
 > **Tested on a real car.** SuraObd2 has been tested on a 2006 Volvo S40 1.8 (CAN, 29-bit) with a Sparco SPT503 Bluetooth LE adapter, on an iPhone in Bluefy. Other cars and adapters can still show rough edges, so try it on a parked car first, and please use **Report a problem** in the app if anything looks wrong. Reports from more cars and adapters help the most.
 
@@ -19,13 +19,13 @@ Everything is on the **[download page](https://sura-borino.github.io/SuraObd2/)*
 | Platform | How to get it |
 |---|---|
 | **Any browser** | Open the [web app](https://sura-borino.github.io/SuraObd2/app/) and choose **Install** or **Add to Home Screen**. |
-| **Android** | Install from Chrome, or download the signed `.apk` from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest). New versions install over the old one. |
+| **Android** | Install from Chrome, or download the signed `.apk` from the [releases page](https://github.com/Sura-Borino/SuraObd2/releases). New versions install over the old one. |
 | **iPhone / iPad** | Open the web app in the free **[Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)** browser. Apple doesn't allow Bluetooth in Safari or a direct app download. |
-| **macOS** | `.dmg` for Apple Silicon or Intel from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest), or install from Chrome or Edge. |
-| **Windows** | `.exe` installer from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest), or install from Chrome or Edge. |
-| **Linux** | `.AppImage` from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest), or install from Chrome or Edge. |
+| **macOS** | `.dmg` for Apple Silicon or Intel from the [releases page](https://github.com/Sura-Borino/SuraObd2/releases), or install from Chrome or Edge. |
+| **Windows** | `.exe` installer from the [releases page](https://github.com/Sura-Borino/SuraObd2/releases), or install from Chrome or Edge. |
+| **Linux** | `.AppImage` from the [releases page](https://github.com/Sura-Borino/SuraObd2/releases), or install from Chrome or Edge. |
 
-Each release has a `SHA256SUMS.txt` so you can check your download. The Android `.apk` is signed. The macOS and Windows installers are not signed yet, so the first launch shows a warning; the download page explains how to open them.
+Each release has a `SHA256SUMS.txt` so you can check your download. The Android `.apk` is signed. The macOS and Windows installers are not signed with a paid certificate, so the first launch shows a warning once (**Open Anyway** on a Mac, **More info → Run anyway** on Windows); the download page explains how. From version 1.4.5 the Mac app is signed ad-hoc, so macOS no longer reports it as damaged. The installed apps update themselves with one button from then on.
 
 ---
 
@@ -90,13 +90,21 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 - **Dealer tool**: an all-module scanner that reads and clears fault codes in *every* computer (ABS, airbags, gearbox, body, climate, cluster and more) over UDS (ISO 14229) and KWP2000, reads each module's part, software and hardware numbers, and includes an expert UDS console. Reading is always allowed; with **Expert write mode** on, DIY users can send their own write, actuator test, routine and reset requests, each confirmed twice. Flashing stays blocked. Works on 11-bit and 29-bit CAN cars.
 - **Fault details** for every module code: all 8 status flags, the snapshot from when the fault was set and the occurrence counter, decoded where the layout is known and shown raw where it isn't
 - **Repair report**: save a scan before a repair, scan again afterwards, and print or save a report of fixed, remaining and new codes across all modules
-- **Module scan** to find which computers in the car answer, plus extra Volvo D2 scanning
+- **Module scan** to find which computers in the car answer
+- **Volvo ABS codes for every Volvo from 1996**: K-line (5-baud) on the 850, S70, V70, C70 and first S40/V40; Volvo's own protocol on 29-bit CAN for 2004–2014 cars, with Volvo's code names; UDS on 2007+ cars. The method is picked from the VIN and how the car answers, and the generation can be picked by hand. Clearing asks first.
+- **Volvo module scan** for 2004–2014 Volvos on CAN: fault codes and part numbers from every Volvo module (engine, gearbox, ABS, CEM, airbag, steering angle, climate, instrument cluster and more), clear one module or all, and save a text report
+- **Throttle and pedal check** for limp-home mode: with the ignition on and the engine off, press the pedal slowly and the app shows which of the two pedal sensors, the throttle or what the engine computer commands does not follow, plus battery voltage and stored throttle or pedal codes
 - **Brand guides** for VW Group, BMW/Mini, Mercedes, Ford, GM, Stellantis, Renault, Fiat/Alfa, Jaguar Land Rover, Porsche, electric cars, exotics and every Volvo, with known weak spots, fix tips and module names
 - **Vehicle coverage**: over 50 European and American brands decoded from the VIN
 
 ### Live data
 - Gauges, a live sensor grid and graphs for any supported sensor, including **oil temperature**, boost, fuel flow and economy
-- **Recording and CSV export**
+- **Drive logging and CSV export**, reading only the sensors your car supports, up to 6 per request on CAN, and reconnecting when Bluetooth drops
+- **Events in the log**: limp-home start and end with duration, timing swings (the engine computer pulling spark), engine started, stopped and off, new fault codes the moment they appear (stored and pending codes are read every 30 s), and your own marks with a note
+- **Replay**: every saved log can be played back in the simulator as if it were the car, so live data, graphs and every check run on it again
+- **Before and after**: tick two saved logs and compare warm idle, manifold pressure, timing, air flow, fuel trims and throttle side by side
+- **Summary line** at the top of every export: length, top rpm and speed, limp-home episodes, timing swings, engine stops and codes seen
+- **Idle health check** and **vacuum leak spray test**, and an automatic MAP sensor check when the engine is switched off
 - **Trip computer** and **0–100 km/h** timing
 - **Alerts** that beep when a value crosses your limit
 - **Custom PIDs** for advanced users
@@ -165,11 +173,12 @@ SuraObd2 follows EU conventions by default.
 ## Limits
 
 - The built-in **dealer tool** reads and clears faults in other modules (ABS, airbags, body and so on) on CAN cars, but **coding, adaptations, key/immobiliser programming and software flashing** still need the maker's own locked software (VIDA, ODIS, XENTRY, Techstream and the like). That software is copyrighted and licence-locked, so it cannot be built into this app. The brand guide names the right tool for each brand.
-- The **29-bit module scan**, **fault details** and **repair report** are new in v1.4.0 and so far tested in demo mode only. Which modules answer on 29-bit addresses depends on the make; some cars only answer for the engine there.
+- The **29-bit module scan**, **fault details** and **repair report** (from v1.4.0) are so far tested in demo mode only. Which modules answer on 29-bit addresses depends on the make; some cars only answer for the engine there.
+- **Volvo ABS and module codes** on 2004–2014 CAN cars are shown with Volvo's own code names. Volvo has not published what they mean, so the app does not guess. On most 2000–2004 S60, V70, XC70, S80 and XC90 the ABS sits behind the central electronic module and needs VIDA; the app tries the K-line and marks it experimental.
 - **Manufacturer-specific codes** (P1xxx and similar) get a general description, because their exact meaning differs by brand.
 - Many cars don't report every sensor. For example, **oil temperature** is missing on most Volvos from 2000 to 2010, and the app shows **N/A** instead of guessing.
 - **Gear** in the race dash is estimated from speed and rpm. Use **Learn** for each gear to make it accurate for your car.
-- **Lap timing** is manual, with the LAP button or the space bar, because the app has no GPS lap trigger.
+- **Lap timing** uses the LAP button or the space bar, or the phone's GPS crossing a start line you set. GPS lap timing depends on the phone's GPS accuracy.
 - On many Fiat, Chrysler, Jeep and Dodge cars from 2018 onwards, a **security gateway** blocks clearing codes. Reading codes still works.
 - Only read live data or use the HUD while driving if it is safe and legal where you are. Keep your eyes on the road.
 
