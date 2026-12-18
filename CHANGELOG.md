@@ -3,6 +3,32 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## v1.5.1
+
+- **ABS fault codes for every Volvo from 1996.** A new section in the Volvo brand guide reads the ABS (brake) module.
+  The app picks the method from the VIN and from how the car answers, and the generation can be picked by hand:
+  - 1996–2000 850, S70, V70, C70 and 1996–2004 S40/V40: Volvo's K-line protocol (5-baud wake-up of module 01), with
+    the Volvo blink code and its meaning (for example ABS-211, left front wheel sensor).
+  - 2004–2014 S40, V50, C30, C70 and 2005+ S60, V70, XC70, S80, XC90: Volvo's own protocol on 29-bit CAN (module 01,
+    service AE 1B). Codes are shown as Volvo shows them (BCM-xxxx on the P2 cars); Volvo has not published their
+    meaning, so the app does not guess. Falls back to UDS when the module does not answer.
+  - 2007 and newer: UDS at address 760, with status bits and fault types.
+  - 2000–2004 S60/V70/XC70/S80/XC90: tried on the K-line but marked experimental. On most of these cars the ABS sits
+    behind the central electronic module and needs VIDA; the app says so when it gets no answer.
+  Reading changes nothing; clearing asks first. The car must stand still.
+- **Volvo module scan** for 2004–2014 Volvos on CAN: asks every Volvo module for its fault codes and part number
+  (engine, gearbox, ABS, CEM, airbag, steering angle, climate, instrument cluster and more), clears one module or all,
+  and saves a text report. Replaces the old part-number-only D2 read. Module 28 is now named the steering angle sensor
+  and module 01 the brakes (ABS/BCM), as captures from real cars show; the old list called module 28 the brakes.
+- **Throttle and pedal check (limp-home mode).** With the engine off and the ignition on, press the pedal slowly a
+  few times: the app records both pedal sensors, the throttle and what the engine computer commands, and says which
+  one does not follow, plus battery voltage and any stored throttle or pedal codes.
+- New demo car: 1998 Volvo V70 on the K-line, with two ABS faults. The XC90 and S40 demo cars answer the Volvo module
+  scan; the S40 demo has a lagging throttle for the new check.
+
+Sources for the Volvo protocol are public community work (jonesrh.info, freediag, hackingvolvo, MarvinParanoid's
+VolvoDiagToolkit, waal70). No Volvo software or database content is included.
+
 ## v1.5.0
 
 From an 18-point wish list after the S40 drives. Already in the app before this version: the sample rate fix after a
