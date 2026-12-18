@@ -1928,12 +1928,16 @@ function showUpdate(latest,force){const B=window.SURA_BUILD;if(!B||!latest||verC
 /* Returns 'new', 'current', or an error message. force: ignore the once-a-day limit and a "Later". */
 async function checkUpdate(force){const B=window.SURA_BUILD;if(!B||(!force&&CFG.updates===false))return;const last=store.get('updAt',0),known=store.get('updLatest','');
  if(!force&&Date.now()-last<20*3600e3){showUpdate(known);return}
- const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
+ const got=(v,tag,apk)=>{store.set('updLatest',v);store.set('updAt',Date.now());store.set('updTag',tag);store.set('updApk',apk);showUpdate(v,force);return verCmp(v,B.version)>0?'new':'current'};
  try{const res=await fetch(UPD_URL+'version.json',{cache:'no-store',signal:c.signal});if(!res.ok)throw new Error('HTTP '+res.status);const d=await res.json();
   if(!(d&&/^\d+\.\d+\.\d+$/.test(d.version||'')))throw new Error('bad version.json');
-  store.set('updLatest',d.version);store.set('updAt',Date.now());store.set('updTag',typeof d.tag==='string'?d.tag:'');store.set('updApk',typeof d.apk==='string'?d.apk:'');
-  showUpdate(d.version,force);return verCmp(d.version,B.version)>0?'new':'current'}
- catch(e){showUpdate(known);return e.name==='AbortError'?trf('No answer. Check the internet connection.'):(e.message||'?')}finally{clearTimeout(t)}}
+  return got(d.version,typeof d.tag==='string'?d.tag:'',typeof d.apk==='string'?d.apk:'')}
+ catch(e){clearTimeout(t);
+  /* Desktop: the website can be out of reach (a VPN, a filter or a slow DNS) while GitHub itself answers. The app's own
+     updater asks the GitHub releases API on its own connection, so try that before giving up. */
+  if(UPD_DESK){try{const r=await UPD_DESK.check('');if(r&&r.ok&&/^\d+\.\d+\.\d+$/.test(r.latest||''))return got(r.latest,'v'+r.latest,'');if(r&&r.error){showUpdate(known);return r.error}}catch(e2){}}
+  showUpdate(known);return e.name==='AbortError'?trf('No answer. Check the internet connection.'):e instanceof TypeError?trf('No answer. Check the internet connection.'):(e.message||'?')}finally{clearTimeout(t)}}
 $('#updGet').onclick=e=>{if(UPD_DESK){e.preventDefault();updDesktopClick()}};
 $('#updCancel').onclick=()=>{if(UPD_DESK)UPD_DESK.cancel()};
 $('#updLater').onclick=()=>{store.set('updSkip',store.get('updLatest',''));$('#updCard').hidden=true};
