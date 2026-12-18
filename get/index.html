@@ -54,7 +54,7 @@ a{color:var(--hot)}
 <div><h1>Get SuraObd2</h1></div>
 </header>
 <p class="sub">Free OBD2 diagnostic software for any car. Plug in a Bluetooth adapter, read and clear check-engine codes, watch live gauges, and drive with a HUD. No ads, no tracking, 12 languages. <span class="tag free">free</span> · no account</p>
-<p class="sub" style="margin-top:-18px;font-size:14px">Latest version: <b id="verLbl">v1.4.0</b> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/releases/latest" target="_blank" rel="noopener">What's new</a></p>
+<p class="sub" style="margin-top:-18px;font-size:14px"><span id="verTxt">Latest version: <b id="verLbl">v1.5.1</b></span> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
 
 <div role="note" style="margin:16px 0;padding:12px 14px;border:1px solid #2fbf71;border-radius:8px;background:rgba(47,191,113,.08);color:var(--fg);font-size:14px;line-height:1.5">
 <b>✅ Tested on a real car.</b> SuraObd2 has been tested on a 2006 Volvo S40 1.8 with a Sparco SPT503 Bluetooth LE adapter, on an iPhone in Bluefy. Other cars and adapters may still show rough edges, so try it on a parked car first, and please use <b>Report a problem</b> in the app if anything looks odd. Not a substitute for professional diagnosis.
@@ -65,6 +65,15 @@ a{color:var(--hot)}
  <h2 id="recoH">Install SuraObd2</h2>
  <p id="recoP"></p>
  <a class="btn" id="recoBtn" href="#">Install now</a>
+</div>
+
+<h3>New in 1.5</h3>
+<div class="grid">
+<div class="card"><b>Volvo ABS codes from 1996</b><div class="d">Reads the ABS (brake) module on K-line Volvos (850, S70, V70, C70, first S40/V40), on 2004–2014 CAN Volvos in Volvo's own protocol, and on 2007+ cars over UDS. Clearing asks first.</div></div>
+<div class="card"><b>Volvo module scan</b><div class="d">For 2004–2014 Volvos on CAN: fault codes and part numbers from every module (engine, gearbox, ABS, CEM, airbag, climate, cluster and more), clear one or all, and save a report.</div></div>
+<div class="card"><b>Throttle and pedal check</b><div class="d">For limp-home mode. Press the pedal slowly with the engine off: the app shows whether the pedal sensors, the throttle or the battery is the weak link.</div></div>
+<div class="card"><b>Drive logs you can replay</b><div class="d">Replay any saved log as if it were the car, compare two logs before and after a repair, and see fault codes, limp-home episodes and timing swings as events in the log.</div></div>
+<div class="card"><b>Update with one button</b><div class="d">The Windows, Mac and Linux apps download the new version, check it and install it by themselves. On Android the button downloads the new app directly.</div></div>
 </div>
 
 <h3>All the ways to get it</h3>
@@ -101,18 +110,18 @@ a{color:var(--hot)}
 <p>SuraObd2 is one web app wrapped for each platform. Every installer is built from the public source code by GitHub's own build servers and published on <a href="https://github.com/Sura-Borino/SuraObd2/releases" target="_blank" rel="noopener">GitHub Releases</a>, with a <code>SHA256SUMS.txt</code> so you can check your download. The buttons on this page always point at the newest release.</p>
 <ul>
 <li><b>Android .apk</b>: signed, so each new version installs over the old one. Allow "install unknown apps" for your browser once.</li>
-<li><b>macOS .dmg / Windows .exe / Linux .AppImage</b>: not code-signed yet, so the first launch needs one "Open anyway" (see below).</li>
-<li><b>Updates</b>: the Android and desktop apps check about once a day and show a download link when a new version is out. You can turn this off in Settings. The web app always opens the newest version.</li>
+<li><b>macOS .dmg / Windows .exe / Linux .AppImage</b>: not signed with a paid certificate yet, so the first launch needs one "Open Anyway" on a Mac or "Run anyway" on Windows (see below). From version 1.4.5 the Mac app is signed ad-hoc, so macOS no longer calls it damaged.</li>
+<li><b>Updates</b>: the Android and desktop apps check about once a day. On Windows, Mac and Linux, <b>Download and install</b> fetches the new version, checks it against <code>SHA256SUMS.txt</code>, installs it and restarts; settings, logs and scans are kept. On Android the button downloads the new .apk. This works from the version after 1.4.2, because the app you update from needs the new code; from 1.4.2 or older, download the new installer once from this page. You can turn the check off in Settings. The web app always opens the newest version.</li>
 <li><b>iPhone</b>: Apple allows no direct download link. Open the web app in the free Bluefy browser and use <b>Add to Home Screen</b>.</li>
 </ul>
 </details>
 
 <details>
 <summary>⚠️ "SuraObd2 can't be opened" / "has malware"? Read this</summary>
-<p>This is a <b>false alarm from the operating system</b>, not a real virus. macOS and Windows warn about any app that isn't signed with a paid developer certificate — and this free build isn't signed yet. The file is exactly what was built from the public source code on GitHub, in GitHub's own build servers. Here's how to open it:</p>
+<p>This is a <b>false alarm from the operating system</b>, not a real virus. macOS and Windows warn about any app that isn't signed with a paid developer certificate, and this free build isn't. The file is exactly what was built from the public source code on GitHub, in GitHub's own build servers. Here's how to open it:</p>
 <p><b>macOS — "cannot be opened because Apple cannot check it" / "blocked":</b></p>
 <ol>
-<li>Drag <b>SuraObd2</b> into your Applications folder and try to open it once (it gets blocked — that's expected).</li>
+<li>Drag <b>SuraObd2</b> into your Applications folder and try to open it once (it gets blocked; that's expected).</li>
 <li>Open <b>System Settings → Privacy &amp; Security</b>.</li>
 <li>Scroll down to <i>"SuraObd2 was blocked…"</i> and click <b>Open Anyway</b>, then confirm.</li>
 </ol>
@@ -136,7 +145,9 @@ a{color:var(--hot)}
 const APP_URL = new URL('app/', location.href).href;
 // The Pages workflow fills these in from the newest published release, so the links
 // always match files that exist. The fallbacks are for opening this file locally.
-const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.4.0';
+const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.5.1';
+// Version of the web app at app/ (from APP_VERSION in index.html). It can be newer than the installers.
+const APPV = /^\d/.test('__APPVERSION__') ? '__APPVERSION__' : V;
 const APK = /\.apk$/.test('__APK__') ? '__APK__' : 'SuraObd2-' + V + '.apk';
 const REL = 'https://github.com/Sura-Borino/SuraObd2/releases/download/v' + V;
 const DL = {
@@ -149,8 +160,12 @@ const DL = {
 // =============================================================================
 
 document.getElementById('appLink').href = APP_URL;
-document.getElementById('verLbl').textContent = 'v' + V;
-document.getElementById('relNotes').href = 'https://github.com/Sura-Borino/SuraObd2/releases/tag/v' + V;
+if (APPV === V) {
+  document.getElementById('verLbl').textContent = 'v' + V;
+} else {
+  // The web app is ahead of the newest installers: say which is which.
+  document.getElementById('verTxt').innerHTML = 'Web app: <b>v' + APPV + '</b> · Installers: <b>v' + V + '</b> (the installed apps offer the update when a new release is out)';
+}
 
 const ICON = {
   web:'<path d="M12 2a10 10 0 100 20 10 10 0 000-20zM2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20" fill="none" stroke="currentColor" stroke-width="2"/>',
