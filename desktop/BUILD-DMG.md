@@ -117,8 +117,8 @@ or review for a direct download.
   against `SHA256SUMS.txt`, and installs it. So keep the release asset names
   (`SuraObd2-<ver>-arm64.dmg`, `-x64.dmg`, `SuraObd2 Setup <ver>.exe`,
   `SuraObd2-<ver>.AppImage`) and the checksum file as they are. On macOS the
-  swap is done by a small script after the app quits: it mounts the `.dmg`,
-  copies the new `SuraObd2.app` over the old one and opens it. Without write
+  app mounts the `.dmg`, copies the new `SuraObd2.app` next to the old one with
+  `ditto`, swaps the two and restarts (no shell script is involved). Without write
   access to the app's folder it opens the `.dmg` instead.
 - The icon comes from `build/icon.png` (the 512px gauge icon). For a crisper
   result you can replace it with a 1024×1024 PNG.
