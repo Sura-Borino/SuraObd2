@@ -21,7 +21,7 @@ Everything is on the **[download page](https://sura-borino.github.io/SuraObd2/)*
 | **Any browser** | Open the [web app](https://sura-borino.github.io/SuraObd2/app/) and choose **Install** or **Add to Home Screen**. |
 | **Android** | Install from Chrome, or download the signed `.apk` from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest). New versions install over the old one. |
 | **iPhone / iPad** | Open the web app in the free **[Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)** browser. Apple doesn't allow Bluetooth in Safari or a direct app download. |
-| **macOS** | `.dmg` for Apple Silicon or Intel from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest), or install from Chrome or Edge. |
+| **macOS** | `.dmg` for Apple Silicon (M1 and later) from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest), or install from Chrome or Edge. |
 | **Windows** | `.exe` installer from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest), or install from Chrome or Edge. |
 | **Linux** | `.AppImage` from the [latest release](https://github.com/Sura-Borino/SuraObd2/releases/latest), or install from Chrome or Edge. |
 

@@ -28,7 +28,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15-intel
+          # Apple Silicon runner: the Mac app is built for Apple Silicon only, on Apple Silicon.
+          - os: macos-latest
             script: dist:mac
             glob: desktop/dist/*.dmg
           - os: windows-latest
@@ -62,8 +63,8 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           # Signing certificate, per-OS (base64-encoded .p12 + its password)
-          CSC_LINK: ${{ matrix.os == 'macos-15-intel' && secrets.MAC_CSC_LINK || (matrix.os == 'windows-latest' && secrets.WIN_CSC_LINK || '') }}
-          CSC_KEY_PASSWORD: ${{ matrix.os == 'macos-15-intel' && secrets.MAC_CSC_KEY_PASSWORD || (matrix.os == 'windows-latest' && secrets.WIN_CSC_KEY_PASSWORD || '') }}
+          CSC_LINK: ${{ matrix.os == 'macos-latest' && secrets.MAC_CSC_LINK || (matrix.os == 'windows-latest' && secrets.WIN_CSC_LINK || '') }}
+          CSC_KEY_PASSWORD: ${{ matrix.os == 'macos-latest' && secrets.MAC_CSC_KEY_PASSWORD || (matrix.os == 'windows-latest' && secrets.WIN_CSC_KEY_PASSWORD || '') }}
         run: |
           # An empty CSC_LINK makes electron-builder treat the folder as a cert
           # file and fail. Without a certificate, build unsigned.
@@ -198,7 +199,7 @@ jobs:
           # Release notes: this version's "What's new" section from CHANGELOG.md, then the download notes.
           awk -v h="## $TAG" '$0==h{f=1;next} /^## /{f=0} f' src/CHANGELOG.md > notes.md || true
           if [ -s notes.md ]; then sed -i '1i ## What'"'"'s new\n' notes.md; echo >> notes.md; fi
-          echo "Installers for macOS (Apple Silicon + Intel .dmg), Windows (.exe), Linux (.AppImage) and Android (.apk). Verify your download against SHA256SUMS.txt. iPhone users: install from the web (PWA). Unsigned build — see the download page for how to open past Gatekeeper/SmartScreen." >> notes.md
+          echo "Installers for macOS (Apple Silicon .dmg), Windows (.exe), Linux (.AppImage) and Android (.apk). Verify your download against SHA256SUMS.txt. iPhone users: install from the web (PWA). Unsigned build — see the download page for how to open past Gatekeeper/SmartScreen." >> notes.md
           cat notes.md
           gh release create "$TAG" release/* $TARGET \
             --repo "$GITHUB_REPOSITORY" \

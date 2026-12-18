@@ -9,6 +9,8 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
   with a broken signature, which macOS reports as damaged, with no way to open it. It is now signed ad-hoc, and the
   release build checks the signature. The first launch still needs **Open Anyway** in System Settings > Privacy &
   Security, once.
+- **The Mac app is now for Apple Silicon only** (M1 and later), built on GitHub's Apple Silicon Macs. Intel Macs can
+  use the web app in Chrome or Edge.
 - **Update with one button.** When a new version is out, the desktop apps (Windows, macOS, Linux AppImage) now
   download it by themselves with a progress bar, check it against the release's SHA-256 checksums, install it and
   restart. Settings, logs and scans are kept. On Android the button downloads the new `.apk` directly instead of
