@@ -335,7 +335,8 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <p class="mut">When live data sees the throttle stuck in its limp-home position, the app keeps the 20 seconds before it and the 10 seconds after. The last 3 are kept on this device.</p>
 <div id="limpList"></div>
 <h2 style="margin-top:28px">Idle relearn guide</h2>
-<p class="mut">A typical idle relearn for petrol cars with an electronic throttle, after cleaning the throttle body, fixing a vacuum leak or disconnecting the battery. These are the usual steps, not the official procedure for your car: the exact steps are in the maker's service information (for Volvo, VIDA), and some cars need a scan tool to reset the adaptation.</p>
+<p class="mut">An idle relearn for petrol cars with an electronic throttle, after cleaning the throttle body, fixing a vacuum leak or disconnecting the battery. You do it with the key and by idling; the app guides each step and, when connected, checks the battery, the throttle fault codes and the idle with live data. It never writes to the engine computer. The 2004–2012 Volvo S40 has its own steps. This is guidance, not the maker's official procedure: that is in the service information (for Volvo, VIDA), and some cars need a workshop tool to reset the adaptation.</p>
+<div class="row"><label for="relCar" class="k">Steps for</label><select id="relCar"><option value="auto">The connected car</option><option value="gen">Most petrol cars with an electronic throttle</option><option value="s40">Volvo S40 2004–2012 (P1)</option></select><span class="mut" id="relShow"></span></div>
 <div class="card" id="relCard"></div>
 <h2 style="margin-top:28px">On-board monitor test results (Mode 06)</h2><p class="mut">The raw results of the engine computer's own self-tests (catalyst, O2 sensors, misfire counts per cylinder, EVAP and more) with their pass limits. These often show a problem before a fault code is set.</p>
 <button id="btn06">Read test results</button><div id="m06" style="margin-top:10px"></div>
@@ -1070,7 +1071,7 @@ async function fullScan(){busy(true);try{
  status('Reading supported data…','busy');S.supported=await supported();
  const r1=await mode01(1);S.ready=r1?decodeReady(r1.d):null;
  status('Reading VIN…','busy');const v=await mode09(2);S.vin=ascii(Object.values(v)[0]||[]).replace(/[^A-Z0-9]/g,'').slice(-17);
- S.vpic=null;S.make=VOLVO.match(S.vin)?'volvo':famOf(brandOf(S.vin)?.[0])||'generic';if(S.vin){const vin=S.vin;vpic(vin).then(d=>{if(d&&S.conn&&S.vin===vin){S.vpic=d;if(!$('#ov').hidden)renderOverview();status(carLabel(),'on')}})}$('#make').value=S.make;renderMake();
+ S.vpic=null;S.make=VOLVO.match(S.vin)?'volvo':famOf(brandOf(S.vin)?.[0])||'generic';if(S.vin){const vin=S.vin;vpic(vin).then(d=>{if(d&&S.conn&&S.vin===vin){S.vpic=d;if(!$('#ov').hidden)renderOverview();status(carLabel(),'on')}})}$('#make').value=S.make;renderMake();relSync();
  status('Reading fault codes…','busy');await doCodes(true);
  const std=sup(0x1C)?await mode01(0x1C):null;S.std=std?OBDSTD[std.d[0]]||'Code '+std.d[0]:'';
  const vb=sup(0x42)?await mode01(0x42):null;if(vb)S.volt=PIDS[0x42][2](vb.d).toFixed(1)+'V';
@@ -1092,7 +1093,7 @@ function renderOverview(){$('#ovEmpty').hidden=true;$('#ov').hidden=false;const 
  <details class="more"><summary>What the VIN means</summary><table><tbody>${[['1–3',v.slice(0,3),vd.brand?vd.brand+(vd.country?', '+vd.country:''):'Manufacturer code (not in the built-in list)'],['4–8',v.slice(3,8),vd.model?vd.model+' (model, body and engine codes)':'Model, body and engine codes (brand-specific)'],['9',v[8],/^[1-5]/.test(v)?'Check digit':'Brand-specific'],['10',v[9],vd.year?'Model year '+vd.year:'Model year'],['11',v[10],'Assembly plant'],['12–17',v.slice(11),'Serial number of this car'],...(vd.extra||[]).map(r=>['',r[0],r[1]])].map(r=>`<tr><td class="mut">${r[0]}</td><td><code>${esc(r[1])}</code></td><td>${esc(r[2])}</td></tr>`).join('')}</tbody></table></details>`:`<div class="k" style="margin-top:12px">VIN</div><div>This car did not report its VIN (common on pre-2005 cars). It is printed at the bottom of the windscreen and on the door pillar.</div><div class="row"><label for="pickM" class="k">Choose your model</label><select id="pickM"><option value="">Select…</option>${VOLVO_ALL.map((r,i)=>`<option value="${i}" ${S.manualI==i?'selected':''}>Volvo ${esc(r[0])} (${esc(r[1])})</option>`).join('')}</select></div>`;
  $('#ovHero').innerHTML=`<div class="card hero"><div><div class="carpic" id="carPic">${carSvg(vd.model,vd.body)}</div><div class="tip" id="carCredit">Drawing of the body style.</div><div class="row" style="margin:6px 0 0"><label class="btnlike" for="photoIn">Use my own photo</label><input type="file" accept="image/*" id="photoIn" hidden><button data-free id="photoDel" hidden>Remove my photo</button></div></div><div><div class="k">Your car</div><div class="big" style="white-space:normal">${esc(vd.name||'Unknown vehicle')}</div><div class="tip">${esc([vd.year&&'Model year '+vd.year,vd.year&&'At least '+euroClass(vd.year)+' (exact class: registration certificate, field V.9)',(vd.model||'').match(/\((.*)\)/)?.[1]&&(vd.model.match(/\((.*)\)/)[1]+' platform')].filter(Boolean).join(' · '))}</div>${vinHtml}</div></div>`;
  loadPhoto(vd);
- $('#pickM')&&($('#pickM').onchange=e=>{const r=VOLVO_ALL[e.target.value];S.manualI=e.target.value;S.manual=r?{model:r[0].split(' / ')[0]+' ('+r[2]+')',year:parseInt(r[1])}:null;renderOverview()});
+ $('#pickM')&&($('#pickM').onchange=e=>{const r=VOLVO_ALL[e.target.value];S.manualI=e.target.value;S.manual=r?{model:r[0].split(' / ')[0]+' ('+r[2]+')',year:parseInt(r[1])}:null;renderOverview();relSync()});
  $('#btnVin')&&($('#btnVin').onclick=async()=>{try{await navigator.clipboard.writeText(v);$('#vinMsg').textContent='Copied.'}catch(e){$('#vinMsg').textContent='Copy blocked; select the VIN instead.'}});
  const rank={'Stop driving':0,'Fix soon':1,'Get it checked':2,'Can wait':3};const pend=new Set(S.codes?.pending.map(c=>c.code));const list=[...new Map(all.map(c=>[c.code,c])).values()].sort((a,b)=>rank[severity(a.code)[0]]-rank[severity(b.code)[0]]);
  const worst=list.length?severity(list[0].code):null;
@@ -1710,25 +1711,74 @@ function limpRender(){const el=$('#limpList');if(!el)return;if(!limpRecs.length)
 limpRender();
 
 /* ---------- idle relearn guide ---------- */
-const REL=[['Warm up','Drive or idle until the engine is at normal temperature (coolant above 80 °C), then switch it off.',0],
- ['Loads off','Switch off the A/C, heater fan, lights and rear window heater. Wheels straight, gear in P or neutral.',0],
- ['Ignition on, engine off','Turn the ignition on without starting. Do not touch the pedals. Wait 30 seconds.',30],
- ['Idle without touching anything','Start the engine and let it idle for 10 to 15 minutes. No pedals, no A/C, no steering. If you are connected, the app watches idle speed and ignition timing settle.',720],
- ['Restart and check','Switch off, wait 10 seconds, start again and check that the idle is steady and at the normal speed.',10]];
-let relI=0,relEnd=0,relT=null,idleMode=false,idleH=[];
-function relRender(){const[n,t,sec]=REL[relI];const left=relEnd?Math.max(0,Math.ceil((relEnd-Date.now())/1000)):sec;
- $('#relCard').innerHTML=`<div class="k">${txf('Step {n} of {m}',{n:relI+1,m:REL.length})}</div><div style="font-weight:700;font-size:20px">${esc(tx(n))}</div><p style="margin:.4em 0">${esc(t)}</p>${sec?`<div class="big" id="relClock">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</div>`:''}<div id="relIdle" class="tip"></div>
- <div class="row" style="margin:8px 0 0"><button data-free id="relBack" ${relI?'':'disabled'}>${tx('Back')}</button>${sec?`<button data-free id="relGo">${tx(relEnd?'Restart timer':'Start timer')}</button>`:''}<button data-free id="relNext">${tx(relI<REL.length-1?'Next step':'Start again')}</button></div>`;
- $('#relBack').onclick=()=>{relStop();relI=Math.max(0,relI-1);relRender()};$('#relNext').onclick=()=>{relStop();relI=relI<REL.length-1?relI+1:0;relRender()};
- $('#relGo')&&($('#relGo').onclick=()=>{relStop();relEnd=Date.now()+sec*1000;if(relI===3&&S.conn){idleH=[];idleMode=true;sprayMode=perfMode=dynoMode=ihcMode=false;liveOn?0:startLive()}relT=setInterval(relTick,500);relRender()})}
-function relStop(){clearInterval(relT);relT=null;relEnd=0;if(idleMode){idleMode=false;liveOn=false}}
-function relTick(){const left=Math.max(0,Math.ceil((relEnd-Date.now())/1000));const c=$('#relClock');if(c)c.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(!left){clearInterval(relT);relT=null;relEnd=0;tone(880,200,3);if(idleMode){idleMode=false;liveOn=false;addMark('Idle relearn finished')}}}
-/* Settled: over the last minute the idle moved less than 50 rpm and the timing less than 3 degrees. */
-function idleTick(now){idleH.push([now,cur[0x0C],cur[0x0E]]);while(idleH.length&&now-idleH[0][0]>60000)idleH.shift();const el=$('#relIdle');if(!el)return;
- const r=idleH.map(x=>x[1]).filter(v=>v!=null),tm=idleH.map(x=>x[2]).filter(v=>v!=null),rg=a=>a.length?Math.max(...a)-Math.min(...a):null;
- const ok=now-idleH[0][0]>55000&&rg(r)!=null&&rg(r)<50&&(rg(tm)==null||rg(tm)<3);
- el.innerHTML=`Idle ${cur[0x0C]!=null?Math.round(cur[0x0C])+' rpm':'–'} · timing ${cur[0x0E]!=null?cur[0x0E].toFixed(1)+'°':'–'} · coolant ${cur[0x05]!=null?Math.round(cur[0x05])+' °C':'–'} · <b>${tx(ok?'Settled':'Not settled yet')}</b>`}
-relRender();
+/* Two procedures: a general one, and one for the 2004–2012 Volvo S40 (P1). Neither writes to an engine module. The
+   relearn itself is done with the key and by idling; the app only reads (battery voltage, fault codes, live data). The one
+   change it offers is the standard OBD2 code clear (mode 04), behind the same question as on the Fault codes tab.
+   Volvo's own adaptation reset for the S40 is a VIDA routine whose request Volvo has not published, so the app does not
+   send it: a guessed routine on the engine module is not worth the risk. */
+const REL_GEN=[
+ {t:'Warm up',d:'Drive or idle until the engine is at normal temperature (coolant above 80 °C), then switch it off.'},
+ {t:'Loads off',d:'Switch off the A/C, heater fan, lights and rear window heater. Wheels straight, gear in P or neutral.'},
+ {t:'Ignition on, engine off',d:'Turn the ignition on without starting. Do not touch the pedals. Wait 30 seconds.',sec:30},
+ {t:'Idle without touching anything',d:'Start the engine and let it idle for 10 to 15 minutes. No pedals, no A/C, no steering. If you are connected, the app watches idle speed and ignition timing settle.',sec:720,k:'idle'},
+ {t:'Restart and check',d:'Switch off, wait 10 seconds, start again and check that the idle is steady and at the normal speed.',sec:10}];
+const REL_S40=[
+ {t:'Before you start',k:'pre',d:'Engine off. Check that the throttle body connector is pushed fully home and clicked in, that the intake hose and its clamps are back on tight, and that no rag or tool is left in the intake. Never push the throttle plate open by hand: that turns the plastic gears of the throttle motor and can damage them. Then switch the ignition on (key to position II, engine off) and press Check: the app reads the battery voltage and looks for throttle fault codes.'},
+ {t:'Clear the fault codes',k:'clr',d:'If a throttle code is stored (after a cleaning often P2111, P2112, P2101, P2135 or P0638), clear it: the warning light goes out and you see straight away whether the fault comes back. Clearing also resets the readiness monitors, so the car needs a normal drive cycle before an emissions test. No codes? Skip this step.'},
+ {t:'Ignition on, engine off, 30 seconds',k:'koeo',sec:30,d:'Turn the key to 0, then to position II without starting. Keep your feet off the accelerator. In the first seconds the engine computer moves the throttle to learn where it closes and where it rests; you may hear a short whir or click from the throttle body. When the timer ends, the app checks whether a throttle fault came back.'},
+ {t:'Switch off and wait',sec:15,d:'Turn the key to 0 and wait 15 seconds before starting. The engine computer stays awake for a moment after switch-off to store what it learned.'},
+ {t:'Start and idle, hands off',k:'idle',sec:600,d:'A/C, heater fan, lights and rear window heater off, gear in P or neutral, wheels straight. Start without touching the accelerator and let it idle for at least 10 minutes, until the coolant is above 80 °C. No pedals and no steering. Right after the start the idle may be high or hunt: leave it alone. If it stalls, start again and restart the timer. When connected, the app shows idle speed, timing and coolant and says when the idle has settled.'},
+ {t:'Teach it the loads',k:'load',sec:60,d:'Still idling, switch the A/C on (or the heater fan on full and the rear window heater). The idle dips and should recover within a few seconds and stay steady. After a minute switch it all off again and the idle should settle back. If the engine nearly stalls when a load comes on, idle for 5 more minutes and try again.'},
+ {t:'Drive and check',k:'drive',d:'Drive 10 to 15 minutes in normal traffic, with a few firm accelerations once the engine is warm. Keep live data running: the app warns and records it if the throttle goes into limp-home. Back home, with the ignition on, read the codes here. When the idle is good again, save a baseline in the idle health check above.'},
+ {t:'Still in limp-home?',k:'help',d:'A throttle code that returns in step 3, before the engine has even run, means the engine computer still sees a fault that a relearn cannot fix. Check in this order: the connector pins at the throttle body (bent or pushed back), the battery (below about 12.2 V can trigger it on its own), and the throttle itself with the throttle and pedal check on the Volvo page. A plate that was forced open during cleaning, or a worn position sensor, needs a new throttle body. On many of these cars, disconnecting the battery negative cable for 15 minutes also wipes the learned values; then repeat from step 3, and set the clock afterwards. Volvo\'s own adaptation reset is in VIDA; Volvo has not published it, and this app does not send it.'}];
+const REL_CARS={gen:['Most petrol cars with an electronic throttle',REL_GEN],s40:['Volvo S40 2004–2012 (P1)',REL_S40]};
+const REL_CHK={pre:'Check battery and codes',koeo:'Check for throttle codes',drive:'Read throttle codes'};
+let relCar=store.get('relCar','auto'),relProf='',relI=0,relEnd=0,relT=null,idleMode=false,idleH=[],relRes={};
+if(!REL_CARS[relCar])relCar='auto';
+const relIdleStep=s=>s.k==='idle'||s.k==='load';
+function relPick(){return relCar!=='auto'?relCar:/^S40 \(P1\)/.test(veh().model||'')?'s40':'gen'}
+/* Called when the car or the choice changes. A running timer is never cut short by a VIN that arrives mid-step. */
+function relSync(){if(relEnd)return;const p=relPick();if(p!==relProf){relStop();relProf=p;relI=0;relRes={}}relRender()}
+function relThr(){return S.codes?[...new Set([...S.codes.stored,...S.codes.pending].map(c=>c.code).filter(c=>THR_CODES.test(c)))]:null}
+function relResHtml(s){const r=relRes[s.k];
+ if(!r)return(REL_CHK[s.k]||s.k==='clr')&&!S.conn?`<div class="mut">${tx('Connect to the car and the app can check this step for you.')}</div>`:'';
+ if(r.err)return`<div class="note bad">${esc(txf('The check did not finish: {e}',{e:r.err}))}</div>`;
+ const F=[],add=(ok,t,d)=>F.push({ok,t,d});
+ if(r.v!=null)add(r.v>=12.2,txf('Battery voltage {v} V',{v:r.v.toFixed(1)}),r.v>=12.2?'':tx('Charge the battery first: low voltage alone can put the electronic throttle in limp-home mode.'));
+ if(r.t){if(r.t.length)add(false,txf('Throttle-related fault codes: {c}',{c:r.t.join(', ')}),r.t.map(c=>c+': '+describe(c)).join('. ')+'. '+tx(s.k==='koeo'?'The fault came back before the engine even ran, so a relearn will not fix it: see the last step.':s.k==='drive'?'The fault came back on the drive: see the last step.':s.k==='clr'?'The car did not clear them, or they came straight back: see the last step.':'Clear them in the next step.'));
+  else add(true,tx(s.k==='koeo'?'No throttle fault came back with the ignition on':s.k==='drive'?'No throttle fault codes after the drive':s.k==='clr'?'Codes cleared: no throttle fault codes left':'No throttle-related fault codes'),s.k==='pre'?tx('You can skip the next step if no other codes need clearing.'):'');
+  if(r.o)add(null,txf('Other fault codes: {n}',{n:r.o}),tx('See the Fault codes tab.'))}
+ return`<div class="codes">${F.map(f=>`<div class="dtc"><span class="tag ${f.ok===true?'ok':f.ok===false?'hot':''}">${tx(f.ok===true?'OK':f.ok===false?'Check':'Info')}</span><div><b>${esc(f.t)}</b>${f.d?`<div class="mut">${esc(f.d)}</div>`:''}</div></div>`).join('')}</div>`}
+function relRender(){const L=REL_CARS[relProf][1],s=L[relI],sec=s.sec||0;const left=relEnd?Math.max(0,Math.ceil((relEnd-Date.now())/1000)):sec;
+ const sel=$('#relCar');if(sel)sel.value=relCar;const sh=$('#relShow');if(sh)sh.textContent=relCar==='auto'?txf('Showing: {n}',{n:tx(REL_CARS[relProf][0])}):'';
+ const off=!S.conn||busyNow||liveOn?' disabled':'';
+ const acts=(REL_CHK[s.k]?`<button id="relChk"${off}>${tx(REL_CHK[s.k])}</button>`:'')+(s.k==='clr'?`<button id="relClr"${off}>${tx('Clear fault codes')}</button>`:'')+(s.k==='drive'?`<button data-free data-goto="live">${tx('Open live data')}</button>`:'')+(s.k==='help'?`<button data-free data-goto="make">${tx('Open the throttle and pedal check')}</button>`:'');
+ $('#relCard').innerHTML=`<div class="k">${txf('Step {n} of {m}',{n:relI+1,m:L.length})}</div><div style="font-weight:700;font-size:20px">${esc(tx(s.t))}</div><p style="margin:.4em 0">${esc(tx(s.d))}</p>${sec?`<div class="big" id="relClock">${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}</div>`:''}<div id="relIdle" class="tip"${relIdleStep(s)&&idleMode?'':' hidden'}></div>${acts?`<div class="row" style="margin:8px 0 0">${acts}</div>`:''}<div id="relRes" aria-live="polite">${relResHtml(s)}</div>
+ <div class="row" style="margin:8px 0 0"><button data-free id="relBack" ${relI?'':'disabled'}>${tx('Back')}</button>${sec?`<button data-free id="relGo">${tx(relEnd?'Restart timer':'Start timer')}</button>`:''}<button data-free id="relNext">${tx(relI<L.length-1?'Next step':'Start again')}</button></div>`;
+ const go=i=>{const keep=relIdleStep(s)&&relIdleStep(L[i]);relStop(keep);relI=i;relRender()};
+ $('#relBack').onclick=()=>go(Math.max(0,relI-1));$('#relNext').onclick=()=>{if(relI<L.length-1)return go(relI+1);relRes={};go(0)};
+ $('#relChk')&&($('#relChk').onclick=()=>relCheck(s.k));$('#relClr')&&($('#relClr').onclick=relClear);
+ /* Restarting the timer keeps live data running: stopping and restarting it at once could start a second reading loop. */
+ $('#relGo')&&($('#relGo').onclick=()=>{clearInterval(relT);relEnd=Date.now()+sec*1000;if(relIdleStep(s)&&S.conn){if(!idleMode)idleH=[];idleMode=true;sprayMode=perfMode=dynoMode=ihcMode=false;liveOn?0:startLive()}relT=setInterval(relTick,500);relRender()})}
+function relStop(keepLive){clearInterval(relT);relT=null;relEnd=0;if(idleMode&&!keepLive){idleMode=false;liveOn=false}}
+function relTick(){const left=Math.max(0,Math.ceil((relEnd-Date.now())/1000));const c=$('#relClock');if(c)c.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left)return;
+ clearInterval(relT);relT=null;relEnd=0;tone(880,200,3);const s=REL_CARS[relProf][1][relI];
+ if(idleMode){idleMode=false;liveOn=false;addMark(s.k==='load'?'Idle relearn: load step finished':'Idle relearn finished')}
+ relRender();if(s.k==='koeo'&&S.conn&&!liveOn&&!busyNow)relCheck('koeo')}
+/* Reads only: battery voltage (adapter) and stored and pending codes (modes 03 and 07). */
+async function relCheck(k){if(!S.conn||liveOn||busyNow)return;busy(true);const el=$('#relRes');if(el)el.innerHTML=`<div class="mut">${tx('Checking…')}</div>`;
+ try{const v=k==='pre'?voltOf(await elm.send('ATRV',2000)):null;await doCodes(true);const t=relThr();relRes[k]={v,t,o:[...S.codes.stored,...S.codes.pending].filter(c=>!t.includes(c.code)).length}}
+ catch(e){relRes[k]={err:String(e?.message||e)}}finally{busy(false)}relRender()}
+/* The same clear, and the same question, as the Fault codes tab. A cancelled question leaves S.codes as it was. */
+async function relClear(){if(!S.conn||liveOn||busyNow)return;const was=S.codes;try{await $('#btnClear').onclick()}catch(e){relRes.clr={err:String(e?.message||e)}}
+ if(S.codes&&S.codes!==was){const t=relThr();relRes.clr={t,o:[...S.codes.stored,...S.codes.pending].filter(c=>!t.includes(c.code)).length}}relRender()}
+/* Settled: over the last minute the idle moved less than 50 rpm and the timing less than 3 degrees, with a warm engine. */
+function idleTick(now){idleH.push([now,cur[0x0C],cur[0x0E]]);while(idleH.length&&now-idleH[0][0]>60000)idleH.shift();const el=$('#relIdle');if(!el)return;el.hidden=false;
+ const r=idleH.map(x=>x[1]).filter(v=>v!=null),tm=idleH.map(x=>x[2]).filter(v=>v!=null),rg=a=>a.length?Math.max(...a)-Math.min(...a):null,ect=cur[0x05];
+ const cold=ect!=null&&ect<80,ok=!cold&&now-idleH[0][0]>55000&&rg(r)!=null&&rg(r)<50&&(rg(tm)==null||rg(tm)<3);
+ el.innerHTML=`Idle ${cur[0x0C]!=null?Math.round(cur[0x0C])+' rpm':'–'} · timing ${cur[0x0E]!=null?cur[0x0E].toFixed(1)+'°':'–'} · throttle ${cur[0x11]!=null?cur[0x11].toFixed(1)+' %':'–'} · coolant ${ect!=null?Math.round(ect)+' °C':'–'} · <b>${tx(ok?'Settled':cold?'Still warming up':'Not settled yet')}</b>`}
+$('#relCar').onchange=e=>{relCar=e.target.value;store.set('relCar',relCar);if(relEnd)relStop();relProf='';relSync()};
+relSync();
 
 /* ---------- dyno: crank power & torque estimate from a full-throttle pull ---------- */
 let dynoMode=false,dynoSamples=[],dynoPrev=null,dynoRes=store.get('dyno',null);
@@ -2414,7 +2464,7 @@ async function thrCheck(){if(!S.conn||THR.run||!$('#thrOut'))return;const have=T
  THR.res={F,n:rows.length};renderThr()}
 function renderThr(){const el=$('#thrOut');if(!el||!THR.res)return;const{F,n}=THR.res;
  el.innerHTML=`<div class="mut">${n} readings recorded.</div><div class="codes">${F.map(f=>`<div class="dtc"><span class="tag ${f.ok===true?'ok':f.ok===false?'hot':''}">${f.ok===true?'OK':f.ok===false?'Check':'Info'}</span><div><b>${esc(f.t)}</b>${f.d?`<div class="mut">${esc(f.d)}</div>`:''}</div></div>`).join('')}</div>
- <p class="tip">Limp-home mode means the engine computer has stopped trusting the throttle or the pedal: the engine idles high or low and will not rev past about 1,500 to 2,000 rpm. On the 2004–2012 S40, V50 and C30 the usual causes, most likely first, are: a dirty throttle body, a worn throttle body (motor or position sensor), a worn pedal sensor, a loose connector at the throttle body, and a weak battery. After cleaning or replacing the throttle body, switch the ignition on for 30 seconds without touching the pedal, then start and idle for a few minutes so it relearns.</p>`}
+ <p class="tip">Limp-home mode means the engine computer has stopped trusting the throttle or the pedal: the engine idles high or low and will not rev past about 1,500 to 2,000 rpm. On the 2004–2012 S40, V50 and C30 the usual causes, most likely first, are: a dirty throttle body, a worn throttle body (motor or position sensor), a worn pedal sensor, a loose connector at the throttle body, and a weak battery. After cleaning or replacing the throttle body, follow the idle relearn guide on the Health tests tab: it has steps for the S40 and checks each one with live data.</p>`}
 
 /* ---------- report ---------- */
 function report(){const all=S.codes?[...S.codes.stored.map(c=>['Stored',c]),...S.codes.pending.map(c=>['Pending',c]),...S.codes.perm.map(c=>['Permanent',c])]:[];const vd=veh();

@@ -3,6 +3,18 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## Unreleased
+
+- **Idle relearn for the 2004–2012 Volvo S40.** The idle relearn guide on the Health tests tab picks S40-specific steps
+  when the car is an S40 (P1), or when you pick it: check the connector and battery, clear the throttle codes, 30
+  seconds with the ignition on so the throttle learns its stops, idle hands-off until warm, teach it the A/C and fan
+  loads, then drive and check. When connected, the app checks each step itself: battery voltage, whether a throttle
+  code comes back with the ignition on, idle speed, timing, throttle and coolant until the idle has settled, and the
+  codes after the drive. It never writes to the engine computer; the only change it offers is the standard code clear,
+  behind the same question as on the Fault codes tab. Volvo's own adaptation reset is a VIDA routine Volvo has not
+  published, so the app does not send it.
+- The idle relearn guide no longer risks starting live data twice when its timer is restarted during the idle step.
+
 ## v1.5.1
 
 - **ABS fault codes for every Volvo from 1996.** A new section in the Volvo brand guide reads the ABS (brake) module.
