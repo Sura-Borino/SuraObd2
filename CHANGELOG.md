@@ -5,6 +5,10 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## v1.4.5
 
+- **Mac: "SuraObd2 is damaged and can't be opened" is fixed.** Without a paid Apple certificate the Mac app was left
+  with a broken signature, which macOS reports as damaged, with no way to open it. It is now signed ad-hoc, and the
+  release build checks the signature. The first launch still needs **Open Anyway** in System Settings > Privacy &
+  Security, once.
 - **Update with one button.** When a new version is out, the desktop apps (Windows, macOS, Linux AppImage) now
   download it by themselves with a progress bar, check it against the release's SHA-256 checksums, install it and
   restart. Settings, logs and scans are kept. On Android the button downloads the new `.apk` directly instead of

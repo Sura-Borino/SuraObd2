@@ -30,7 +30,11 @@ Windows / Linux (run on that OS): `npm run dist:win` / `npm run dist:linux`.
 
 ## 2. First launch on macOS (unsigned build)
 
-An unsigned app is blocked by Gatekeeper the first time. Either:
+Without a Developer ID certificate the release workflow signs the app ad-hoc
+(`build.mac.identity = "-"`) and checks the signature with `codesign --verify`.
+(A build that isn't signed at all keeps Electron's original signature, which no
+longer matches the packaged app, so macOS calls it "damaged" and won't open it.)
+An ad-hoc signed app is still blocked by Gatekeeper the first time. Either:
 
 - **Right-click** the app in Applications → **Open** → **Open** in the dialog, or
 - **System Settings → Privacy & Security** → scroll to the blocked-app notice →
