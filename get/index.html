@@ -116,7 +116,7 @@ a{color:var(--hot)}
 <li>Open <b>System Settings → Privacy &amp; Security</b>.</li>
 <li>Scroll down to <i>"SuraObd2 was blocked…"</i> and click <b>Open Anyway</b>, then confirm.</li>
 </ol>
-<p><b>macOS — "SuraObd2 is damaged and can't be opened":</b> open <b>Terminal</b> and run:</p>
+<p><b>macOS — "SuraObd2 is damaged and can't be opened"</b> (version 1.4.2 and older): drag SuraObd2 into Applications first, then open <b>Terminal</b> and run:</p>
 <pre style="white-space:pre-wrap"><code>xattr -dr com.apple.quarantine /Applications/SuraObd2.app</code></pre>
 <p><b>Windows — "Windows protected your PC" (SmartScreen):</b> click <b>More info → Run anyway</b>.</p>
 <p class="sub">The permanent fix is code-signing + notarization (an Apple Developer ID and a Windows certificate), after which these warnings disappear entirely.</p>

@@ -70,8 +70,28 @@ jobs:
           if [ -z "$CSC_LINK" ]; then
             unset CSC_LINK CSC_KEY_PASSWORD
             export CSC_IDENTITY_AUTO_DISCOVERY=false
+            # macOS: without a certificate, sign ad-hoc ("-") instead of not at all. An unsigned build
+            # still carries Electron's original signature, which no longer matches the packaged app, so
+            # macOS calls it "damaged" and offers no way to open it. Ad-hoc signed, it gets the normal
+            # "Open Anyway" in System Settings > Privacy & Security.
+            if [ "$RUNNER_OS" = "macOS" ]; then npm pkg set build.mac.identity=-; fi
           fi
           npm run ${{ matrix.script }} -- --publish never
+      - name: Check the Mac app signatures
+        if: runner.os == 'macOS'
+        working-directory: desktop
+        shell: bash
+        run: |
+          # Fail the release if either app's signature is broken (that is what macOS reports as "damaged").
+          found=0
+          for app in dist/mac*/SuraObd2.app; do
+            [ -d "$app" ] || continue
+            found=1
+            echo "== $app"
+            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign -dv "$app" 2>&1 | grep -E 'Signature|Identifier|Authority|flags' || true
+          done
+          [ "$found" = 1 ] || { echo "No .app found to check"; exit 1; }
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
