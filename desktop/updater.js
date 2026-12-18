@@ -11,7 +11,7 @@
 // page's network lock-down in main.js stays as strict as before.
 
 const { app, ipcMain, net, session, shell } = require('electron');
-const { spawn } = require('child_process');
+const { execFile, spawn } = require('child_process');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -266,42 +266,65 @@ async function download(sender) {
   return promise;
 }
 
-const MAC_SCRIPT = `#!/bin/bash
-# Waits for SuraObd2 to quit, swaps in the new app from the downloaded .dmg, and starts it again.
-# If anything fails it leaves the old app in place and opens the .dmg so the user can drag it over.
-PID="$1"; DMG="$2"; TARGET="$3"
-for _ in $(seq 1 150); do kill -0 "$PID" 2>/dev/null || break; sleep 0.2; done
-MNT="$(mktemp -d /tmp/suraobd2-update.XXXXXX)"
-fail() { echo "SuraObd2 update failed: $1"; hdiutil detach "$MNT" -force -quiet 2>/dev/null; rmdir "$MNT" 2>/dev/null; open "$DMG"; exit 1; }
-hdiutil attach -nobrowse -noautoopen -readonly -mountpoint "$MNT" "$DMG" -quiet || fail attach
-SRC="$(find "$MNT" -maxdepth 1 -name '*.app' -print -quit)"
-[ -n "$SRC" ] || fail "no app in the disk image"
-NEW="\${TARGET%.app}.updating.app"; OLD="\${TARGET%.app}.old.app"
-rm -rf "$NEW" "$OLD"
-ditto "$SRC" "$NEW" || { rm -rf "$NEW"; fail copy; }
-hdiutil detach "$MNT" -quiet || hdiutil detach "$MNT" -force -quiet
-rmdir "$MNT" 2>/dev/null
-if mv "$TARGET" "$OLD"; then
-  if ! mv "$NEW" "$TARGET"; then mv "$OLD" "$TARGET"; rm -rf "$NEW"; fail swap; fi
-else
-  rm -rf "$NEW"; fail swap
-fi
-rm -rf "$OLD"
-xattr -dr com.apple.quarantine "$TARGET" 2>/dev/null
-open "$TARGET"
-rm -f "$DMG"
-`;
+const execFileP = (file, args) =>
+  new Promise((resolve, reject) => execFile(file, args, { timeout: 180000 }, (err) => (err ? reject(err) : resolve())));
 
-function detached(cmd, args) {
-  const p = spawn(cmd, args, { detached: true, stdio: 'ignore' });
+// Start an installer directly (no shell in between), and let it outlive this app.
+function startDetached(file, args) {
+  const p = spawn(file, args, { detached: true, stdio: 'ignore', windowsHide: false });
   p.on('error', () => {});
   p.unref();
 }
 
-function quitSoon() {
-  // Let the new copy start without being sent back to this one by the single-instance lock.
+// Quit, and start again from execPath once this copy has exited (Electron does the relaunch itself,
+// so no shell script is involved). Releasing the single-instance lock lets the new copy open its window.
+function restartInto(execPath) {
   app.releaseSingleInstanceLock();
+  app.relaunch(execPath ? { execPath, args: [] } : undefined);
   setTimeout(() => app.quit(), 250);
+}
+
+const oldBundle = (b) => b.replace(/\.app$/, '.old.app');
+
+// macOS: copy the new SuraObd2.app out of the .dmg next to the old one, swap the two, and restart.
+// Renaming a running app bundle is safe on macOS; the old copy is removed on the next start.
+async function macSwap(dmg, bundle) {
+  const mnt = fs.mkdtempSync(path.join(app.getPath('temp'), 'suraobd2-mnt-'));
+  const fresh = bundle.replace(/\.app$/, '.updating.app');
+  const old = oldBundle(bundle);
+  await execFileP('/usr/bin/hdiutil', ['attach', '-nobrowse', '-noautoopen', '-readonly', '-mountpoint', mnt, dmg, '-quiet']);
+  try {
+    const src = fs.readdirSync(mnt).find((n) => n.endsWith('.app'));
+    if (!src) throw new Error('No app in the disk image.');
+    fs.rmSync(fresh, { recursive: true, force: true });
+    fs.rmSync(old, { recursive: true, force: true });
+    await execFileP('/usr/bin/ditto', [path.join(mnt, src), fresh]);
+  } catch (e) {
+    fs.rmSync(fresh, { recursive: true, force: true });
+    throw e;
+  } finally {
+    await execFileP('/usr/bin/hdiutil', ['detach', mnt, '-force', '-quiet']).catch(() => {});
+    try { fs.rmdirSync(mnt); } catch (e) {}
+  }
+  fs.renameSync(bundle, old);
+  try {
+    fs.renameSync(fresh, bundle);
+  } catch (e) {
+    fs.renameSync(old, bundle);
+    fs.rmSync(fresh, { recursive: true, force: true });
+    throw e;
+  }
+  await execFileP('/usr/bin/xattr', ['-dr', 'com.apple.quarantine', bundle]).catch(() => {});
+}
+
+// Leftovers from an update: the previous Mac app bundle and the downloaded installer.
+function cleanUpAfterUpdate() {
+  try {
+    if (process.platform === 'darwin') {
+      const b = macBundlePath();
+      if (b) fs.rmSync(oldBundle(b), { recursive: true, force: true });
+    }
+  } catch (e) {}
 }
 
 async function install() {
@@ -311,16 +334,23 @@ async function install() {
   try {
     if (process.platform === 'win32' && mode === 'install') {
       // electron-builder's NSIS installer: /S = silent, --updated = keep settings, --force-run = start the app after.
-      detached(file, ['/S', '--updated', '--force-run']);
-      quitSoon();
+      app.releaseSingleInstanceLock();
+      startDetached(file, ['/S', '--updated', '--force-run']);
+      setTimeout(() => app.quit(), 250);
       return { ok: true, restarting: true };
     }
     if (process.platform === 'darwin') {
       if (mode === 'install') {
-        const script = path.join(path.dirname(file), 'install.sh');
-        fs.writeFileSync(script, MAC_SCRIPT, { mode: 0o755 });
-        detached('/bin/bash', [script, String(process.pid), file, macBundlePath()]);
-        quitSoon();
+        try {
+          await macSwap(file, macBundlePath());
+        } catch (e) {
+          // Could not swap it in: leave the old app as it was and let the user drag the new one over.
+          const err = await shell.openPath(file);
+          if (err) throw new Error(err);
+          return { ok: true, opened: true };
+        }
+        fs.rmSync(file, { force: true });
+        restartInto();
         return { ok: true, restarting: true };
       }
       const err = await shell.openPath(file);
@@ -334,9 +364,7 @@ async function install() {
       fs.chmodSync(tmp, 0o755);
       fs.renameSync(tmp, img); // atomic on the same disk; the running copy keeps its old file open
       fs.rmSync(file, { force: true });
-      // Start the new AppImage once this one has quit.
-      detached('/bin/sh', ['-c', 'while kill -0 "$1" 2>/dev/null; do sleep 0.2; done; exec "$2"', 'sh', String(process.pid), img]);
-      quitSoon();
+      restartInto(img);
       return { ok: true, restarting: true };
     }
     return { ok: false, error: 'This copy of the app cannot update itself.' };
@@ -357,6 +385,7 @@ const fromApp = (e) => {
 };
 
 function setupUpdater() {
+  cleanUpAfterUpdate();
   ipcMain.handle('upd:check', (e, tag) => (fromApp(e) ? check(typeof tag === 'string' ? tag : '') : null));
   ipcMain.handle('upd:download', (e) => (fromApp(e) ? download(e.sender) : null));
   ipcMain.handle('upd:install', (e) => (fromApp(e) ? install() : null));
