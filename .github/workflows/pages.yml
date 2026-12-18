@@ -53,7 +53,8 @@ jobs:
           VER="${TAG#v}"
           echo "Latest release: $TAG ($APK)"
           sed -i "s/__VERSION__/$VER/g; s/__APK__/$APK/g" site/index.html
-          printf '{"version":"%s","tag":"%s"}\n' "$VER" "$TAG" > site/version.json
+          # apk: the Android update button downloads this file straight from the release.
+          printf '{"version":"%s","tag":"%s","apk":"%s"}\n' "$VER" "$TAG" "$APK" > site/version.json
           cat site/version.json
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

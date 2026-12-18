@@ -106,7 +106,10 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 - **Saved files**: one page with every drive log, recording, scan, report and log the app keeps on the device, each with a Download button
 - **Report a problem**: a button on the home screen and in Settings builds a report with the app version, platform and recent errors, shows it to you in full, and lets you send it as a GitHub issue or copy it. If something goes wrong, the app notices and offers to report it. Nothing is sent automatically and the VIN is never included.
 - **What's new**: after an update, the home screen lists what changed in every version you skipped. You can open it again from Settings.
-- **Update notice** in the Android, Windows, macOS and Linux apps: about once a day the app asks GitHub for the latest version number and shows a card with a download link when a newer one is out. It sends nothing about you or your car, and you can turn it off in Settings. The web app always loads the newest version, so it doesn't need this.
+- **One-tap updates** in the Android, Windows, macOS and Linux apps: about once a day the app asks GitHub for the latest version number and shows a card when a newer one is out. It sends nothing about you or your car, and you can turn it off in Settings, or press **Check for updates now**.
+  - **Windows, macOS, Linux (AppImage):** **Download and install** downloads the installer for your computer with a progress bar, checks it against the release's `SHA256SUMS.txt`, and **Restart to update** installs it and opens the new version. Settings, logs and scans are kept. On a Mac where the app can't replace itself (not in Applications, or no write access), it opens the downloaded `.dmg` instead.
+  - **Android:** **Download update** downloads the new `.apk` straight from the release. Tap the finished download to install it over the old one.
+  - The web app always loads the newest version, so it doesn't need this.
 
 ### GhostGlass HUD
 A full-screen head-up display. Put your phone on the dashboard and use **mirror mode** to read it as a reflection in the windscreen.

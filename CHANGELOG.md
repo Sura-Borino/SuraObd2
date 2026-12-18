@@ -5,6 +5,11 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## v1.4.5
 
+- **Update with one button.** When a new version is out, the desktop apps (Windows, macOS, Linux AppImage) now
+  download it by themselves with a progress bar, check it against the release's SHA-256 checksums, install it and
+  restart. Settings, logs and scans are kept. On Android the button downloads the new `.apk` directly instead of
+  opening the download page. Settings has a new **Check for updates now** button. Takes effect from the next
+  version after this one, since the app you update from needs this code.
 - **Logging stayed slow after a stall.** On the S40 the engine stalled during a limp-home episode and was restarted.
   While it cranked, the engine computer answered nothing, and the app took that as "this car can't answer combined
   requests" and switched to one reading per request for the rest of the drive: about 1.4 s between rows instead of

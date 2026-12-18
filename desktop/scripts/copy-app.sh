@@ -16,7 +16,9 @@ cp -r "$SRC/fonts" app/
 VER="${APP_VERSION:-$(node -p "require('./package.json').version")}"
 printf 'window.SURA_BUILD={version:%s,kind:%s};\n' "\"$VER\"" "\"desktop\"" > app/build-info.js
 if ! grep -q 'build-info.js' app/index.html; then
-  sed -i.bak 's#<head>#<head><script src="build-info.js"></script>#' app/index.html && rm -f app/index.html.bak
+  # Only the page's own <head> (the first one). index.html also has "<head>" inside JavaScript strings
+  # (the printable report), and a tag injected there would end the app's main <script> early.
+  node -e 'const f=process.argv[1],fs=require("fs"),s=fs.readFileSync(f,"utf8");fs.writeFileSync(f,s.replace("<head>","<head><script src=\"build-info.js\"></script>"))' app/index.html
 fi
 
 # App icon for electron-builder (512x512 PNG; builder generates .icns/.ico).

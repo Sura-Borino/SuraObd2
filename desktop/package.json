@@ -15,7 +15,7 @@
   "build": {
     "appId": "app.suraobd2.desktop",
     "productName": "SuraObd2",
-    "files": ["main.js", "app/**/*"],
+    "files": ["main.js", "preload.js", "updater.js", "app/**/*"],
     "directories": { "output": "dist", "buildResources": "build" },
     "afterSign": "build/notarize.js",
     "publish": null,

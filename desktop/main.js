@@ -5,6 +5,7 @@
 
 const { app, BrowserWindow, session, shell } = require('electron');
 const path = require('path');
+const { setupUpdater } = require('./updater');
 
 // Hardening: the app is fully local and must never be steered to a remote
 // origin. Lock the app to a single instance and refuse any attempt to launch
@@ -53,6 +54,8 @@ function createWindow() {
       experimentalFeatures: false,
       spellcheck: false,
       webviewTag: false,        // no <webview> embedding
+      // Exposes only the fixed update API (window.SuraDesktop.update); see preload.js.
+      preload: path.join(__dirname, 'preload.js'),
     },
   });
 
@@ -138,6 +141,7 @@ app.on('web-contents-created', (event, contents) => {
 });
 
 app.whenReady().then(() => {
+  setupUpdater();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

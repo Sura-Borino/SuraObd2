@@ -41,6 +41,13 @@ this document lists exactly what is done and what you still need to do.
   site about once a day to see if a newer release is out. The request carries
   nothing about the user or the car, and it can be turned off in Settings. The
   web app doesn't check, because it always loads the newest version.
+- **Updates install only when the user presses the button, and only after a
+  checksum match.** In the desktop app, **Download and install** asks the GitHub
+  API for the newest release, downloads the installer for that computer from
+  this project's own releases (any other URL is refused), and checks its
+  SHA-256 against the release's `SHA256SUMS.txt`. A file with a missing or
+  wrong checksum is deleted and never run. On Android the button opens the
+  `.apk` link from the release, and Android's installer asks before installing.
 - **Report a problem never sends anything by itself.** It shows the user the
   whole report (app version, platform, recent errors, never the VIN) and only
   opens GitHub in the user's own browser when they press **Send on GitHub**.
@@ -78,6 +85,11 @@ this document lists exactly what is done and what you still need to do.
   window pinned to the local app; external links open in the user's real
   browser instead of inside the app.
 - **Single-instance lock** so a second launch can't inject switches.
+- **One small preload API.** `preload.js` exposes only `window.SuraDesktop.update`
+  (check, download, install, cancel, open the release page) through
+  `contextBridge`. The main process answers it only for the local app page.
+  Updater requests run in their own session, outside the page's network
+  allow-list, so the page itself still cannot reach GitHub's API or file hosts.
 
 ## Hardening applied to the mobile app (Capacitor)
 

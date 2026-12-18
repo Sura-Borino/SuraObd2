@@ -41,11 +41,6 @@ into `www/`, writes `www/build-info.js` with the app version (from
 `www/ble-bridge.js` with Vite, and injects the `<script>` tags. The version
 file is what makes the app show its version and the update notice.
 
-> **macOS note:** `scripts/build-www.sh` uses GNU `sed`. On macOS either run it
-> with `gsed` (`brew install gnu-sed`), or just add this line yourself right
-> before `</body>` in `www/index.html`:
-> `<script type="module" src="ble-bridge.js"></script>`
-
 ## 3. Add the platforms
 
 ```bash
