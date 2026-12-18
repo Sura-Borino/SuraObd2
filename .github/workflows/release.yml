@@ -28,7 +28,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15-intel
+          # Apple Silicon runner. It builds both the Apple Silicon and the Intel .dmg; the Intel runner made
+          # Apple Silicon apps that macOS reported as damaged.
+          - os: macos-latest
             script: dist:mac
             glob: desktop/dist/*.dmg
           - os: windows-latest
@@ -62,8 +64,8 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           # Signing certificate, per-OS (base64-encoded .p12 + its password)
-          CSC_LINK: ${{ matrix.os == 'macos-15-intel' && secrets.MAC_CSC_LINK || (matrix.os == 'windows-latest' && secrets.WIN_CSC_LINK || '') }}
-          CSC_KEY_PASSWORD: ${{ matrix.os == 'macos-15-intel' && secrets.MAC_CSC_KEY_PASSWORD || (matrix.os == 'windows-latest' && secrets.WIN_CSC_KEY_PASSWORD || '') }}
+          CSC_LINK: ${{ matrix.os == 'macos-latest' && secrets.MAC_CSC_LINK || (matrix.os == 'windows-latest' && secrets.WIN_CSC_LINK || '') }}
+          CSC_KEY_PASSWORD: ${{ matrix.os == 'macos-latest' && secrets.MAC_CSC_KEY_PASSWORD || (matrix.os == 'windows-latest' && secrets.WIN_CSC_KEY_PASSWORD || '') }}
         run: |
           # An empty CSC_LINK makes electron-builder treat the folder as a cert
           # file and fail. Without a certificate, build unsigned.
