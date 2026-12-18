@@ -3,6 +3,25 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## Unreleased
+
+- **Safer Expert write mode** in the dealer tool's expert console:
+  - A request that changes a module (write, actuator test, routine, reset and the rest) is only sent when the battery
+    reads at least 12.5 V at the adapter. It is checked before you confirm and again right before sending, and the
+    voltage after the request is shown too. If the adapter can't report the voltage, the request isn't sent.
+  - The airbag (SRS) module is hard-blocked: no request that changes it is ever sent, whatever you confirm. Reading
+    its codes and data still works.
+  - A full **expert log** keeps every request the console sends or blocks, with the battery voltage and every line the
+    adapter answered. Save it from the dealer tool or from Saved files.
+  - The adapter console no longer sends requests that change a module, so those checks can't be skipped there.
+- **Honest module coverage.** A standard ELM327 adapter only reaches the main CAN network (OBD pins 6 and 14). On many
+  Ford and 2004–2016 Volvo cars the body and comfort modules sit on MS-CAN (pins 3 and 11), which it can't reach.
+  The dealer tool now says so, and the Volvo module scan lists those modules as "not reachable with this adapter"
+  instead of leaving them out.
+- **Older Volvo ABS (1996–2004, K-line) is marked experimental.** It follows public community notes but hasn't been
+  tested on a real car yet, and many cheap Bluetooth adapters handle the K-line badly. The app, README and download
+  page now say so instead of promising ABS codes for every Volvo from 1996.
+
 ## v1.5.1
 
 - **ABS fault codes for every Volvo from 1996.** A new section in the Volvo brand guide reads the ABS (brake) module.
