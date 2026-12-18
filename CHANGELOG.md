@@ -3,6 +3,13 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## Unreleased
+
+- **Check for updates works when the website can't be reached.** On a Mac the check could end with "No answer. Check
+  the internet connection." even though the internet worked, when the download site did not answer in time (for
+  example behind a VPN or a DNS filter). The desktop apps now ask GitHub's release list directly when the site doesn't
+  answer, and wait 15 s instead of 8 s.
+
 ## v1.5.2
 
 - **Idle relearn for the 2004–2012 Volvo S40.** The idle relearn guide on the Health tests tab picks S40-specific steps
