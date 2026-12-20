@@ -5,6 +5,16 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Demo scans no longer mix with your car's scan history.** Scans from a demo car are kept in their own list,
+  shown under "Demo scans" with a Demo tag, and saved as a separate file (`suraobd2-demo-scan-history.csv`) on the
+  Saved files page. Demo scans already in the history are moved there automatically, by their demo VIN.
+- **Distance since codes were cleared is filled in more often.** The scan asks the car for it (PID 0131) even when the
+  car's list of supported data leaves it out, reads each distance separately so one that times out doesn't lose the
+  others, and a quick repeat scan keeps the distance from the scan it replaces.
+- **Type in the odometer.** Older cars don't report the odometer over OBD2, so each scan of your car has an Add
+  odometer button. A typed-in value is marked "typed in" in the history, and the scan history CSV has two new columns
+  at the end: `odometer_source` (car or typed in) and `source` (car or demo).
+
 - **Volvo module scan tries harder on cheap adapters.** If the adapter refuses the commands that pick out Volvo's
   answers, the scan carries on without them and asks the main modules (ABS, central electronics, airbag, steering
   angle, engine, gearbox) again with the filter off. When nothing answers, it says which adapter commands were refused.
