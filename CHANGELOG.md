@@ -3,8 +3,18 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
-## Unreleased
+## v1.6.0
 
+- **Pressing Connect twice no longer starts two connections.** While the app connects, the button reads Cancel and
+  stops that attempt; before, a second press set up a second connection on top of the first and mixed their replies.
+- **Car info reads itself.** Opening the Car info page while connected reads the VIN, calibration IDs and CVN at once,
+  instead of showing an empty page with one button. Connecting to another car clears the old values.
+- **Desktop app: the right Bluetooth adapter.** The Windows, Mac and Linux apps pick an adapter whose name looks like an
+  OBD adapter (now also Carista, LELink, Viecar, Kiwi and V-Link), wait up to 8 s for one before taking another
+  device, and stop after 30 s with "no adapter found" instead of waiting for ever.
+- Wording: "1 stored fault code" and "3 stored fault codes" instead of "fault code(s)", also in the log summaries.
+- The maintenance log form has its labels above the fields, so it lines up on a phone.
+- Event labels on the graph get a dark outline, so they stay readable on top of the lines.
 - **Car info: calibration IDs that are easier to use.** A 16-digit Volvo calibration ID is two 8-digit software part
   numbers in one field, so it is now shown split (for example `31211172 / 30684973`), with the raw value underneath.
   The VIN, each calibration ID and the CVN have a Copy button (the raw value is copied).
