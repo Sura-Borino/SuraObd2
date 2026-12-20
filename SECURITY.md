@@ -1,6 +1,6 @@
 # SuraObd2 — Security & Privacy
 
-Last reviewed: 2026-12-14 (v1.1.3)
+Last reviewed: 2026-12-20 (v1.6.0)
 
 ## Reporting a vulnerability
 
@@ -11,7 +11,7 @@ check that the problem is still there in the latest version first.
 
 | Version | Supported |
 |---|---|
-| 1.1.x (latest) | Yes |
+| 1.6.x (latest) | Yes |
 | Older | No, please update |
 
 ## The honest headline
@@ -38,9 +38,12 @@ this document lists exactly what is done and what you still need to do.
   toggle itself.
 - **The update check only fetches a version number.** The installed apps
   (desktop and Android) fetch `version.json` from the project's GitHub Pages
-  site about once a day to see if a newer release is out. The request carries
-  nothing about the user or the car, and it can be turned off in Settings. The
-  web app doesn't check, because it always loads the newest version.
+  site about once a day to see if a newer release is out. If that site doesn't
+  answer, the desktop app asks GitHub's public release list
+  (`api.github.com`) instead, from its separate updater session. Neither
+  request carries anything about the user or the car, and the check can be
+  turned off in Settings. The web app doesn't check, because it always loads
+  the newest version.
 - **Updates install only when the user presses the button, and only after a
   checksum match.** In the desktop app, **Download and install** asks the GitHub
   API for the newest release, downloads the installer for that computer from
@@ -48,6 +51,11 @@ this document lists exactly what is done and what you still need to do.
   SHA-256 against the release's `SHA256SUMS.txt`. A file with a missing or
   wrong checksum is deleted and never run. On Android the button opens the
   `.apk` link from the release, and Android's installer asks before installing.
+- **Reports and exports are made on the device.** The drive report, every CSV
+  file and the "all logs as one zip" download are built in the app itself, with
+  no third-party library and no upload; they only go where the user saves or
+  shares them. Demo scans are kept in their own list and file, so demo data
+  never mixes with the user's real scan history.
 - **Report a problem never sends anything by itself.** It shows the user the
   whole report (app version, platform, recent errors, never the VIN) and only
   opens GitHub in the user's own browser when they press **Send on GitHub**.
@@ -71,6 +79,11 @@ this document lists exactly what is done and what you still need to do.
 
 ## Hardening applied to the desktop app (Electron)
 
+- **Bluetooth adapter picker.** When the page asks for a Bluetooth device, the
+  main process picks an adapter whose name looks like an OBD adapter, takes the
+  first device found only after 8 s with none, and gives up after 30 s. The
+  page gets only the chosen device, never a list of the other Bluetooth
+  devices nearby.
 - `contextIsolation: true`, `sandbox: true`, `nodeIntegration: false`,
   `webviewTag: false`, `webSecurity: true` — the page cannot reach Node.js,
   the filesystem, or `child_process`.

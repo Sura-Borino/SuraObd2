@@ -128,7 +128,10 @@ SuraObd2 is deliberately small and self-contained. Please keep it that way.
   Content-Security-Policy in `index.html` will block anything that isn't
   same-origin. The only exceptions are the opt-in VIN and photo lookup, which
   is off by default, and the installed apps' daily update check, which only
-  fetches a version number from the project's GitHub Pages site.
+  fetches a version number from the project's GitHub Pages site (the desktop
+  updater falls back to GitHub's public release list from its own session).
+  Exports such as the drive report and the zip of all logs are built in the
+  app, without a library.
 - **No tracking, analytics, cookies, ads or accounts.** Data stays on the
   user's device in `localStorage`, under keys starting with `obd.`.
 - **Escape outside data.** Anything from an adapter, a VIN decode or an online

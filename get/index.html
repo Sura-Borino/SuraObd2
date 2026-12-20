@@ -54,7 +54,7 @@ a{color:var(--hot)}
 <div><h1>Get SuraObd2</h1></div>
 </header>
 <p class="sub">Free OBD2 diagnostic software for any car. Plug in a Bluetooth adapter, read and clear check-engine codes, watch live gauges, and drive with a HUD. No ads, no tracking, 12 languages. <span class="tag free">free</span> · no account</p>
-<p class="sub" style="margin-top:-18px;font-size:14px"><span id="verTxt">Latest version: <b id="verLbl">v1.5.2</b></span> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
+<p class="sub" style="margin-top:-18px;font-size:14px"><span id="verTxt">Latest version: <b id="verLbl">v1.6.0</b></span> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
 
 <div role="note" style="margin:16px 0;padding:12px 14px;border:1px solid #2fbf71;border-radius:8px;background:rgba(47,191,113,.08);color:var(--fg);font-size:14px;line-height:1.5">
 <b>✅ Tested on a real car.</b> SuraObd2 has been tested on a 2006 Volvo S40 1.8 with a Sparco SPT503 Bluetooth LE adapter, on an iPhone in Bluefy. Other cars and adapters may still show rough edges, so try it on a parked car first, and please use <b>Report a problem</b> in the app if anything looks odd. Not a substitute for professional diagnosis.
@@ -67,7 +67,17 @@ a{color:var(--hot)}
  <a class="btn" id="recoBtn" href="#">Install now</a>
 </div>
 
-<h3>New in 1.5</h3>
+<h3>New in 1.6</h3>
+<div class="grid">
+<div class="card"><b>Car info that's easier to use</b><div class="d">Reads itself when you open it. Volvo calibration IDs are split into their two software part numbers, every value has a Copy button, the CVN shows up on more cars, and the calibration ID is saved with every scan so a software update shows up.</div></div>
+<div class="card"><b>A cleaner scan history</b><div class="d">Demo scans are kept apart from your car's scans. The distance since codes were cleared is read more often, and on older cars you can type in the odometer yourself.</div></div>
+<div class="card"><b>Oxygen sensor test</b><div class="d">Hold 2,500 rpm with a warm engine for 10 seconds: the app checks the front sensor switching and the rear sensor staying steady, then gives pass or fail with the likely cause.</div></div>
+<div class="card"><b>Baseline, drive report and maintenance log</b><div class="d">Save a drive as a baseline before a repair and see every later drive in % change. Each log has a one-page report to print or save as PDF, and a maintenance log keeps oil changes and parts. Download every log as one zip.</div></div>
+<div class="card"><b>Inspection readiness and drive warnings</b><div class="d">Each inspection check on its own line, warm-ups and distance since codes were cleared, and the days left to your next inspection. While driving, built-in warnings beep and vibrate for limp-home, not charging and a hot engine.</div></div>
+<div class="card"><b>Steadier logging and connecting</b><div class="d">A dropped adapter pauses the log instead of ending it, gaps and stalls are marked, and fewer false limp-home warnings. Pressing Connect twice can't start two connections, and the desktop apps pick the right Bluetooth adapter.</div></div>
+</div>
+
+<h3>Also in 1.5</h3>
 <div class="grid">
 <div class="card"><b>Volvo ABS codes</b><div class="d">Reads the ABS (brake) module on 2004–2014 CAN Volvos in Volvo's own protocol and on 2007+ cars over UDS. Older K-line Volvos (1996–2004) are experimental and not yet tested on a real car. Clearing asks first.</div></div>
 <div class="card"><b>Volvo module scan</b><div class="d">For 2004–2014 Volvos on CAN: fault codes and part numbers from the modules a standard adapter reaches (engine, gearbox, ABS, CEM, steering angle and more), clear one or all, and save a report. Body modules on the slower MS-CAN network (pins 3 and 11), such as the cluster and climate, need a different adapter.</div></div>
@@ -103,6 +113,9 @@ a{color:var(--hot)}
 <a href="screens/report.png" target="_blank" rel="noopener" class="shot"><img src="screens/report.png" alt="Report a problem" loading="lazy"><span>Report a problem</span></a>
 <a href="screens/repair-report.png" target="_blank" rel="noopener" class="shot"><img src="screens/repair-report.png" alt="Repair report before and after" loading="lazy"><span>Repair report</span></a>
 <a href="screens/misfire.png" target="_blank" rel="noopener" class="shot"><img src="screens/misfire.png" alt="Misfire counter per cylinder" loading="lazy"><span>Misfire counter</span></a>
+<a href="screens/car-info.png" target="_blank" rel="noopener" class="shot"><img src="screens/car-info.png" alt="Car info with calibration IDs, CVN and Copy buttons" loading="lazy"><span>Car info &amp; calibration IDs</span></a>
+<a href="screens/inspection.png" target="_blank" rel="noopener" class="shot"><img src="screens/inspection.png" alt="Inspection readiness with the next inspection date" loading="lazy"><span>Inspection readiness</span></a>
+<a href="screens/saved-logs.png" target="_blank" rel="noopener" class="shot"><img src="screens/saved-logs.png" alt="Saved logs with report, baseline, zip download and maintenance log" loading="lazy"><span>Saved logs &amp; maintenance</span></a>
 <a href="screens/hud-landscape.png" target="_blank" rel="noopener" class="shot wide"><img src="screens/hud-landscape.png" alt="GhostGlass HUD in landscape" loading="lazy"><span>GhostGlass HUD — landscape</span></a>
 <a href="screens/ghostglass.png" target="_blank" rel="noopener" class="shot"><img src="screens/ghostglass.png" alt="GhostGlass HUD" loading="lazy"><span>GhostGlass HUD</span></a>
 </div>

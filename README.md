@@ -51,6 +51,14 @@ Each release has a `SHA256SUMS.txt` so you can check your download. The Android 
 |---|---|
 | ![Repair report](screens/repair-report.png) | ![Misfire counter per cylinder](screens/misfire.png) |
 
+| Car info: calibration IDs and CVN | Inspection readiness and next date |
+|---|---|
+| ![Car info with split Volvo calibration IDs and Copy buttons](screens/car-info.png) | ![Inspection readiness with the next inspection date](screens/inspection.png) |
+
+| Saved logs, baseline and maintenance log | |
+|---|---|
+| ![Saved logs with report, baseline, zip download and the maintenance log](screens/saved-logs.png) | |
+
 **GhostGlass HUD — landscape**
 
 ![GhostGlass HUD in landscape](screens/hud-landscape.png)
@@ -73,8 +81,8 @@ Each release has a `SHA256SUMS.txt` so you can check your download. The Android 
 
 1. Plug the adapter into the OBD socket, which is usually under the dashboard by the driver's knees.
 2. Turn the ignition **on**. The engine can be running or off.
-3. Open SuraObd2, choose **Bluetooth LE adapter** and press **Connect**.
-4. Pick your adapter from the list. SuraObd2 detects the protocol by itself and runs a full scan.
+3. Open SuraObd2, choose **Bluetooth LE adapter** and press **Connect**. While it connects, the button reads **Cancel**.
+4. Pick your adapter from the list. The Windows, Mac and Linux apps pick an adapter whose name looks like an OBD adapter by themselves, and say "no adapter found" after 30 s. SuraObd2 detects the protocol by itself and runs a full scan.
 
 No car nearby? Choose a **Demo** car from the same menu to try every feature.
 
@@ -85,24 +93,30 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 - **Fault codes**: stored, pending and permanent codes with plain-language meaning, severity, and likely causes for your brand
 - **Clear codes** and turn off the engine warning light, with a check that it worked
 - **Freeze frame**: what the engine was doing when the fault happened
-- **Health tests**: Mode 06 test results, a live **misfire counter per cylinder**, battery and charging test, an **EU roadworthiness test readiness** check, and an **idle relearn guide** with its own steps for the 2004–2012 Volvo S40 that checks each step as you go (battery, throttle codes, idle speed, timing and coolant) without writing to the engine computer
-- **Car info**: VIN, calibration IDs (CALID), CVN, ECU names, and the minimum **Euro emission class**
+- **Health tests**: Mode 06 test results, a live **misfire counter per cylinder**, battery and charging test, an **oxygen sensor test** (front sensor switching and rear sensor steadiness at 2,500 rpm, with pass or fail and the likely cause), an **inspection readiness** check that lists each check on its own line (warning light, stored codes, pending codes, monitors) with warm-ups and distance since the codes were cleared and the days left to your **next inspection date**, and an **idle relearn guide** with its own steps for the 2004–2012 Volvo S40 that checks each step as you go (battery, throttle codes, idle speed, timing and coolant) without writing to the engine computer
+- **Car info**: VIN, calibration IDs (CALID), CVN, ECU names, and the minimum **Euro emission class**. It reads itself when you open it while connected, shows a 16-digit Volvo calibration ID as its two software part numbers, has a **Copy** button for each value, asks again when the engine computer needs time for the CVN, and keeps a **calibration ID history** so a software update at a workshop shows up
+- **Scan history**: every scan of your car is saved with the odometer (read from the car, or **typed in** on older cars that don't report it), the distance since codes were cleared (PID 0131), the warning light, codes and calibration ID. Codes that disappear and code clears are marked, and the whole history downloads as CSV. **Demo scans are kept in their own list** and file, so they never mix with your car's history
 - **Dealer tool**: a module scanner that reads and clears fault codes in every computer the adapter can reach (ABS, airbags, gearbox, body, climate, cluster and more) over UDS (ISO 14229) and KWP2000, reads each module's part, software and hardware numbers, and includes an expert UDS console. Reading is always allowed; with **Expert write mode** on, DIY users can send their own write, actuator test, routine and reset requests, each confirmed twice. Safety checks: a request that changes a module is only sent when the battery reads at least 12.5 V right before sending, the airbag (SRS) module is never sent one, and every request and adapter answer is kept in an **expert log** you can save. Flashing stays blocked. Works on 11-bit and 29-bit CAN cars. See [Which modules a standard adapter reaches](#which-modules-a-standard-adapter-reaches).
 - **Fault details** for every module code: all 8 status flags, the snapshot from when the fault was set and the occurrence counter, decoded where the layout is known and shown raw where it isn't
 - **Repair report**: save a scan before a repair, scan again afterwards, and print or save a report of fixed, remaining and new codes across all modules
 - **Module scan** to find which computers in the car answer
 - **Volvo ABS codes**: Volvo's own protocol on 29-bit CAN for 2004–2014 cars, with Volvo's code names; UDS on 2007+ cars. On 1996–2004 K-line cars (850, S70, V70, C70, first S40/V40, and 2000–2004 P2 cars) it is **experimental and not yet tested on a real car**, and many cheap Bluetooth adapters handle the K-line badly. The method is picked from the VIN and how the car answers, and the generation can be picked by hand. Clearing asks first.
-- **Volvo module scan** for 2004–2014 Volvos on CAN: fault codes and part numbers from the Volvo modules a standard adapter reaches (engine, gearbox, ABS, CEM, steering angle and others on the fast network), clear one module or all, and save a text report. Body and comfort modules on the slower MS-CAN network are listed as not reachable with this adapter.
+- **Volvo module scan** for 2004–2014 Volvos on CAN: fault codes and part numbers from the Volvo modules a standard adapter reaches (engine, gearbox, ABS, CEM, steering angle and others on the fast network), clear one module or all, and save a text report. Body and comfort modules on the slower MS-CAN network are listed as not reachable with this adapter. If a cheap adapter refuses the commands that filter Volvo's answers, the scan carries on without them and asks the main modules again, and says which adapter commands were refused when nothing answers. On the 2004–2012 S40 with the Ford Duratec engine, the dealer tool reads the engine the way a generic scan tool does.
 - **Throttle and pedal check** for limp-home mode: with the ignition on and the engine off, press the pedal slowly and the app shows which of the two pedal sensors, the throttle or what the engine computer commands does not follow, plus battery voltage and stored throttle or pedal codes
 - **Brand guides** for VW Group, BMW/Mini, Mercedes, Ford, GM, Stellantis, Renault, Fiat/Alfa, Jaguar Land Rover, Porsche, electric cars, exotics and every Volvo, with known weak spots, fix tips and module names
 - **Vehicle coverage**: over 50 European and American brands decoded from the VIN
 
 ### Live data
 - Gauges, a live sensor grid and graphs for any supported sensor, including **oil temperature**, boost, fuel flow and economy
-- **Drive logging and CSV export**, reading only the sensors your car supports, up to 6 per request on CAN, and reconnecting when Bluetooth drops
-- **Events in the log**: limp-home start and end with duration, timing swings (the engine computer pulling spark), engine started, stopped and off, new fault codes the moment they appear (stored and pending codes are read every 30 s), and your own marks with a note
+- **Drive logging and CSV export**, reading only the sensors your car supports, up to 6 per request on CAN. When Bluetooth drops, the app keeps trying for 3 minutes and then pauses the log; pressing Connect within 15 minutes continues the same log. Rows are only written when a reading changes, and demo logs are marked "demo"
+- **Events in the log**: limp-home start and end with duration, timing swings (the engine computer pulling spark), engine started, stopped and off, possible stalls, gaps with no data, why logging stopped, new fault codes the moment they appear (stored and pending codes are read every 30 s), and your own marks with a note
 - **Replay**: every saved log can be played back in the simulator as if it were the car, so live data, graphs and every check run on it again
-- **Before and after**: tick two saved logs and compare warm idle, manifold pressure, timing, air flow, fuel trims and throttle side by side
+- **Before and after**: tick two saved logs and compare warm idle, manifold pressure, timing, air flow, fuel trims and throttle side by side, with the change in units and in %
+- **Baseline**: save a log as the baseline (for example before a repair) and compare every later drive with it
+- **Drive report**: a one-page report per saved log (summary, codes, warm idle, events and a graph) to share with a mechanic or print as PDF
+- **Maintenance log**: note oil changes and parts fitted with date, odometer and part number; they show among the saved logs by date and save as CSV
+- **Download all logs as one zip**: every drive log, limp-home recording, scan history and the maintenance log in one file
+- **Built-in drive warnings** with sound and vibration for limp-home, not charging (under 13.2 V for 10 s with the engine running) and coolant over 105 °C. They can be switched off in Settings, and so can the vibration
 - **Summary line** at the top of every export: length, top rpm and speed, limp-home episodes, timing swings, engine stops and codes seen
 - **Idle health check** and **vacuum leak spray test**, and an automatic MAP sensor check when the engine is switched off
 - **Trip computer** and **0–100 km/h** timing
@@ -111,7 +125,7 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 
 ### Everyday use
 - **12 languages**: English, Danish, German, Spanish, French, Portuguese, Russian, Arabic (right to left), Hindi, Thai, Chinese and Japanese, picked from your device and changeable in Settings. Menus, buttons, settings and fault-code descriptions are translated; brand guides and some help texts are in English.
-- **Saved files**: one page with every drive log, recording, scan, report and log the app keeps on the device, each with a Download button
+- **Saved files**: one page with every drive log, recording, scan, report and log the app keeps on the device, each with a Download button, plus one zip with all of them
 - **Report a problem**: a button on the home screen and in Settings builds a report with the app version, platform and recent errors, shows it to you in full, and lets you send it as a GitHub issue or copy it. If something goes wrong, the app notices and offers to report it. Nothing is sent automatically and the VIN is never included.
 - **What's new**: after an update, the home screen lists what changed in every version you skipped. You can open it again from Settings.
 - **One-tap updates** in the Android, Windows, macOS and Linux apps: about once a day the app asks GitHub for the latest version number and shows a card when a newer one is out. It sends nothing about you or your car, and you can turn it off in Settings, or press **Check for updates now**.
@@ -166,7 +180,8 @@ SuraObd2 follows EU conventions by default.
 - No account, no cookies, no ads and no tracking.
 - Scan history, settings and your own photos are stored **only in your browser**. **Settings & tools → Privacy → Delete all my data** removes them.
 - The **online model and photo lookup is off by default**. If you switch it on, the VIN is sent to the US NHTSA vPIC database and Wikimedia Commons is searched for a photo.
-- The installed apps check GitHub for a newer version about once a day. Only the version number is fetched; nothing about you or your car is sent. You can switch it off in Settings.
+- The installed apps check GitHub for a newer version about once a day. Only the version number is fetched; nothing about you or your car is sent. If the download site doesn't answer, the desktop apps ask GitHub's public release list instead. You can switch it off in Settings.
+- Drive reports, CSV files and the zip of all logs are made on your device and only go where you save or share them.
 - **Report a problem** only opens GitHub when you press **Send on GitHub**, and you see the whole report first.
 - The fonts are served with the app, so it makes no requests to Google.
 
@@ -220,6 +235,7 @@ SuraObd2 runs on iPhone, iPad and Mac, and is built for them: it uses `dvh` unit
 - **Protocols**: CAN 11-bit and 29-bit with ISO-TP multi-frame reassembly, ISO 9141-2, KWP2000 and J1850.
 - **Services**: Mode 01 live data (up to 6 PIDs per request on CAN), 02 freeze frame, 03/07/0A fault codes, 04 clear, 06 test results and 09 vehicle information.
 - **Storage**: everything is saved in `localStorage` with keys starting `obd.`.
+- **Distance and odometer**: PID 0131 (distance since codes cleared) is asked for even when the car's supported-PID list leaves it out; PID 0130 gives the warm-ups. The odometer comes from the car where it reports one, otherwise from what you type in.
 
 ## Contributing
 
