@@ -53,6 +53,24 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
   example behind a VPN or a DNS filter). The desktop apps now ask GitHub's release list directly when the site doesn't
   answer, and wait 15 s instead of 8 s.
 
+- **Oxygen sensor test** (Health tests): hold 2,500 rpm with a warm engine for 10 s. It counts how often the front
+  sensor (PID 0114) switches between lean and rich and checks that the rear sensor (PID 0115) stays steady around
+  0.5–0.7 V, then gives pass or fail with the likely cause. Cars with a wideband front sensor are told the test doesn't apply.
+- **Baseline with % change** (Saved logs): tick a log and save it as the baseline, for example before a repair. Later
+  drives are compared with it on idle speed, manifold pressure, timing, air flow, swings per minute and time at the
+  timing floor, with the change in % beside the change in units. The two-log compare got the % column too.
+- **Drive report:** a Report button on each saved log gives a one-page HTML report (summary, codes, warm idle, events
+  and a graph) to share with a mechanic or print as PDF. The report is on the Saved files page as well.
+- **Maintenance log** (Saved logs): note oil changes and parts fitted with date, odometer and part number. Entries show
+  among the saved logs by date and can be saved as CSV.
+- **Download all logs as one zip** (Saved logs and Saved files): every drive log, limp-home recording, scan history and
+  the maintenance log in one file.
+- **Inspection readiness** lists each check on its own line (warning light, stored codes, pending codes, monitors) and
+  shows warm-ups (PID 0130) and distance since the codes were cleared. You can set the next inspection date and see the
+  days left. The readiness list on the overview shows the warm-ups and distance too.
+- **Built-in drive warnings** with sound and vibration: limp-home, not charging (under 13.2 V for 10 s with the engine
+  running) and coolant over 105 °C. They can be switched off in Settings, and so can the vibration.
+
 ## v1.5.2
 
 - **Idle relearn for the 2004–2012 Volvo S40.** The idle relearn guide on the Health tests tab picks S40-specific steps
