@@ -5,6 +5,16 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Car info: calibration IDs that are easier to use.** A 16-digit Volvo calibration ID is two 8-digit software part
+  numbers in one field, so it is now shown split (for example `31211172 / 30684973`), with the raw value underneath.
+  The VIN, each calibration ID and the CVN have a Copy button (the raw value is copied).
+- **The CVN shows up on more cars.** Engine computers that need time to work out the checksum first answer "response
+  pending"; the app now asks again instead of giving up. When a car really doesn't report a CVN, the page says so.
+- **The calibration ID is saved with every scan.** The scan history shows it, marks a scan where it changed, and the
+  Car info page lists each calibration ID with when it was first and last seen, so a software update at a workshop
+  visit is visible. The scan history CSV has a new `calibration_id` column at the end.
+- The Car info page is now translated into all the app's languages.
+
 - **Demo scans no longer mix with your car's scan history.** Scans from a demo car are kept in their own list,
   shown under "Demo scans" with a Demo tag, and saved as a separate file (`suraobd2-demo-scan-history.csv`) on the
   Saved files page. Demo scans already in the history are moved there automatically, by their demo VIN.
