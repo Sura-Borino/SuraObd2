@@ -1794,30 +1794,39 @@ function tx(en){try{return TR?.get(en)||en}catch(e){return en}}
 function txf(en,o){return tx(en).replace(/\{(\w)\}/g,(m,k)=>o[k]??m)}
 
 /* ---------- saved driving logs: every live session is kept on this device (IndexedDB), newest 20 ---------- */
-let slogDb=null,slogCur=null,slogAt=0;
+let slogDb=null,slogCur=null,slogAt=0,slogEnding=null;
 function slogOpen(){if(slogDb)return slogDb;slogDb=new Promise((ok,no)=>{try{const r=indexedDB.open('suraobd2-logs',1);r.onupgradeneeded=()=>r.result.createObjectStore('logs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});return slogDb}
 async function slogTx(mode,fn){const db=await slogOpen();return new Promise((ok,no)=>{const t=db.transaction('logs',mode),st=t.objectStore('logs');const r=fn(st);t.oncomplete=()=>ok(r?.result);t.onerror=()=>no(t.error)})}
 function slogRow(row){if(!slogCur)slogCur={id:Date.now(),rows:[],meta:logMeta()};if(slogCur.rows.length<30000)slogCur.rows.push(row);if(Date.now()-slogAt>10000)slogFlush()}
 async function slogFlush(end){slogAt=Date.now();const c=slogCur;if(end)slogCur=null;if(!c||c.rows.filter(r=>!r.event).length<20)return;
+ /* Until the finished log is in storage, a download takes it from memory (see slogGet). */
+ if(end)slogEnding=c;
  try{await slogTx('readwrite',st=>st.put({id:c.id,t1:c.rows[c.rows.length-1].t,n:c.rows.length,rows:c.rows,meta:c.meta||null}));
-  const all=await slogTx('readonly',st=>st.getAllKeys());for(const k of(all||[]).sort((a,b)=>b-a).slice(20))await slogTx('readwrite',st=>st.delete(k));if(end)slogList()}catch(e){}}
+  const all=await slogTx('readonly',st=>st.getAllKeys());for(const k of(all||[]).sort((a,b)=>b-a).slice(20))await slogTx('readwrite',st=>st.delete(k));if(end){slogList();if(!$('#v-files')?.hidden)renderFiles()}}catch(e){}finally{if(end&&slogEnding===c)slogEnding=null}}
+/* A saved log as it is now, read when the file is made, not when the list was drawn: the list can be minutes old and
+   the log is written to storage only every 10 s while it runs, so an old copy missed the last seconds and the "Logging
+   stopped" line, and its CSV did not match the report. The log still being recorded comes from memory, up to this moment,
+   and says that it was still running. */
+async function slogGet(id){const e=slogEnding;if(e&&e.id===id)return{id,t1:e.rows[e.rows.length-1].t,n:e.rows.length,rows:[...e.rows],meta:e.meta||null};
+ const c=slogCur;if(c&&c.id===id&&c.rows.length){const rows=[...c.rows,{t:Date.now(),event:'Logging still running when this file was saved'}];return{id,t1:rows[rows.length-1].t,n:rows.length,rows,meta:c.meta||null,live:true}}
+ try{return(await slogTx('readonly',st=>st.get(id)))||null}catch(e){return null}}
 async function slogList(){const el=$('#slogList');if(!el)return;let all=[];try{all=(await slogTx('readonly',st=>st.getAll()))||[]}catch(e){el.innerHTML=`<p class="mut">${tx('Saved logs are not available in this browser.')}</p>`;return}
  all.sort((a,b)=>b.id-a.id);baseCard();if(!all.length){el.innerHTML=`<p class="mut">${tx('None yet.')}</p>`;return}
  /* Maintenance entries sit among the logs by date, so a log from after a repair is easy to tell from one before it. */
  const mt=[...MAINT].sort((a,b)=>maintKey(b)-maintKey(a)),mrow=m=>`<div class="row mtRow" style="align-items:center;margin:2px 0"><span class="tag">${tx('Maintenance')}</span><span>${esc(m.d)} · ${esc(m.what)}${m.pn?' · '+esc(m.pn):''}${m.km!=null?' · '+esc(rpDistTxt(m.km)):''}</span></div>`;
  const mtBefore=l=>{let o='';while(mt.length&&maintKey(mt[0])>l.id)o+=mrow(mt.shift());return o};
  el.innerHTML=all.map(l=>mtBefore(l)+`<div class="row" style="align-items:center"><input type="checkbox" data-lcmp="${l.id}" aria-label="${tx('Compare')}" style="width:22px;height:22px;flex:0 0 auto"><span>${dtStr(l.id)} · ${Math.max(1,Math.round((l.t1-l.id)/60000))} min · ${txf('{n} rows',{n:l.n})}</span><button data-free data-ldl="${l.id}">${tx('Download CSV')}</button><button data-free data-lrep="${l.id}">${tx('Report')}</button><button data-free data-lrp="${l.id}">${tx('Replay')}</button><button data-free data-ldel="${l.id}">${tx('Delete')}</button></div>`).join('')+mt.map(mrow).join('')+`<div class="row"><button data-free id="logCmp">${tx('Compare the 2 ticked logs')}</button><button data-free id="logBaseSet">${tx('Save the ticked log as baseline')}</button><button data-free id="logBaseCmp">${tx('Compare the ticked log with the baseline')}</button><button data-free id="logZip">${tx('Download all as one zip')}</button><button data-free id="logClr">${tx('Delete all saved logs')}</button><span id="slogMsg" class="mut"></span></div><div id="logCmpOut"></div>`;
- const ticked=()=>[...el.querySelectorAll('[data-lcmp]:checked')].map(b=>all.find(x=>x.id===+b.dataset.lcmp));
- $('#logBaseSet').onclick=()=>{const t=ticked();if(t.length!==1){$('#slogMsg').textContent=tx('Tick exactly 1 log, for example a drive from before the repair.');return}logBase={t:t[0].id,st:logStats(t[0])};store.set('logbase',logBase);$('#slogMsg').textContent=tx('Baseline saved.');baseCard()};
- $('#logBaseCmp').onclick=()=>{const t=ticked();if(!logBase){$('#slogMsg').textContent=tx('Save a baseline first: tick a log and press Save the ticked log as baseline.');return}if(t.length!==1){$('#slogMsg').textContent=tx('Tick exactly 1 log to compare with the baseline.');return}$('#slogMsg').textContent='';$('#logCmpOut').innerHTML=logCompare({id:logBase.t,st:logBase.st},t[0],true)};
+ const ticked=()=>Promise.all([...el.querySelectorAll('[data-lcmp]:checked')].map(b=>slogGet(+b.dataset.lcmp))).then(a=>a.filter(Boolean));
+ $('#logBaseSet').onclick=async()=>{const t=await ticked();if(t.length!==1){$('#slogMsg').textContent=tx('Tick exactly 1 log, for example a drive from before the repair.');return}logBase={t:t[0].id,st:logStats(t[0])};store.set('logbase',logBase);$('#slogMsg').textContent=tx('Baseline saved.');baseCard()};
+ $('#logBaseCmp').onclick=async()=>{const t=await ticked();if(!logBase){$('#slogMsg').textContent=tx('Save a baseline first: tick a log and press Save the ticked log as baseline.');return}if(t.length!==1){$('#slogMsg').textContent=tx('Tick exactly 1 log to compare with the baseline.');return}$('#slogMsg').textContent='';$('#logCmpOut').innerHTML=logCompare({id:logBase.t,st:logBase.st},t[0],true)};
  $('#logZip').onclick=()=>zipAll($('#slogMsg'));
- el.querySelectorAll('[data-lrep]').forEach(b=>b.onclick=()=>{const l=all.find(x=>x.id===+b.dataset.lrep),h=l&&driveReport(l);if(!h){$('#slogMsg').textContent=tx('This log is too short for a report.');return}saveFile(reportName(l),h,$('#slogMsg'))});
- $('#logCmp').onclick=()=>{const ids=[...el.querySelectorAll('[data-lcmp]:checked')].map(b=>+b.dataset.lcmp);if(ids.length!==2){$('#slogMsg').textContent=tx('Tick exactly 2 logs, for example one from before a repair and one from after.');return}$('#slogMsg').textContent='';
-  const[a,b]=ids.sort((x,y)=>x-y).map(id=>all.find(x=>x.id===id));$('#logCmpOut').innerHTML=logCompare(a,b)};
- el.querySelectorAll('[data-ldl]').forEach(b=>b.onclick=async()=>{const l=all.find(x=>x.id===+b.dataset.ldl);saveFile(csvName(l.id,l.meta||null),csv(l.rows,{meta:l.meta||null}),$('#slogMsg'))});
+ el.querySelectorAll('[data-lrep]').forEach(b=>b.onclick=async()=>{const l=await slogGet(+b.dataset.lrep),h=l&&driveReport(l);if(!h){$('#slogMsg').textContent=tx('This log is too short for a report.');return}saveFile(reportName(l),h,$('#slogMsg'))});
+ $('#logCmp').onclick=async()=>{const ids=[...el.querySelectorAll('[data-lcmp]:checked')].map(b=>+b.dataset.lcmp);if(ids.length!==2){$('#slogMsg').textContent=tx('Tick exactly 2 logs, for example one from before a repair and one from after.');return}$('#slogMsg').textContent='';
+  const[a,b]=await Promise.all(ids.sort((x,y)=>x-y).map(slogGet));if(!a||!b)return;$('#logCmpOut').innerHTML=logCompare(a,b)};
+ el.querySelectorAll('[data-ldl]').forEach(b=>b.onclick=async()=>{const l=await slogGet(+b.dataset.ldl);if(!l)return;saveFile(csvName(l.id,l.meta||null),csv(l.rows,{meta:l.meta||null}),$('#slogMsg'))});
  /* Replay: the simulator plays this log back as if it were the car, so live data, the graph, alarms and events run on it again. */
  el.querySelectorAll('[data-lrp]').forEach(b=>b.onclick=async()=>{if(S.conn){$('#slogMsg').textContent=tx('Disconnect first, then press Replay.');return}
-  if(!replayLog(all.find(x=>x.id===+b.dataset.lrp))){$('#slogMsg').textContent=tx('This log is too short to replay.');return}
+  if(!replayLog(await slogGet(+b.dataset.lrp))){$('#slogMsg').textContent=tx('This log is too short to replay.');return}
   $('#slogMsg').textContent=tx('Replaying in the simulator. Live data starts when connected.');$('#btnConn').click();for(let i=0;i<300&&!S.conn;i++)await sleep(100);if(S.conn&&!liveOn)startLive()});
  el.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=async()=>{await slogTx('readwrite',st=>st.delete(+b.dataset.ldel));slogList()});
  $('#logClr').onclick=async()=>{await slogTx('readwrite',st=>st.clear());slogList()}}
@@ -1852,8 +1861,8 @@ function logCompare(a,b,isBase){const A=a.st||logStats(a),B=b.st||logStats(b);
 /* ---------- saved files: one list of everything the app stores on the device, each with a download ---------- */
 async function renderFiles(){const el=$('#filesList');if(!el)return;const F=[];const st=Date.now();
  let logs=[];try{logs=(await slogTx('readonly',s=>s.getAll()))||[]}catch(e){}
- logs.sort((a,b)=>b.id-a.id).forEach(l=>F.push({g:'Drive logs',t:l.id,n:txf('{m} min · {n} rows',{m:Math.max(1,Math.round((l.t1-l.id)/60000)),n:l.n}),dl:()=>saveFile(csvName(l.id,l.meta||null),csv(l.rows,{meta:l.meta||null}),$('#filesMsg')),del:async()=>{await slogTx('readwrite',s=>s.delete(l.id));slogList()}}));
- logs.forEach(l=>{const h=driveReport(l);if(h)F.push({g:'Drive reports',t:l.id,n:tx('Drive report'),dl:()=>saveFile(reportName(l),h,$('#filesMsg'))})});
+ logs.sort((a,b)=>b.id-a.id).forEach(l=>F.push({g:'Drive logs',t:l.id,n:txf('{m} min · {n} rows',{m:Math.max(1,Math.round((l.t1-l.id)/60000)),n:l.n}),dl:async()=>{const x=await slogGet(l.id);if(x)return saveFile(csvName(x.id,x.meta||null),csv(x.rows,{meta:x.meta||null}),$('#filesMsg'))},del:async()=>{await slogTx('readwrite',s=>s.delete(l.id));slogList()}}));
+ logs.forEach(l=>{if(l.rows.filter(r=>Object.keys(r).some(k=>k!=='t'&&k!=='event')).length>=2)F.push({g:'Drive reports',t:l.id,n:tx('Drive report'),dl:async()=>{const x=await slogGet(l.id),h=x&&driveReport(x);if(h)return saveFile(reportName(x),h,$('#filesMsg'))}})});
  if(MAINT.length)F.push({g:'Maintenance',t:Math.max(...MAINT.map(m=>m.t)),n:txf('Maintenance log · {n} entries',{n:MAINT.length}),dl:()=>saveFile('suraobd2-maintenance.csv',maintCsv(MAINT),$('#filesMsg'))});
  if(recRows.length)F.push({g:'Drive logs',t:recRows[0].t,n:txf('Current recording · {n} rows',{n:recRows.length}),dl:()=>saveFile(csvName(recRows[0].t),csv(recRows),$('#filesMsg'))});
  limpRecs.forEach((r,i)=>F.push({g:'Limp-home recordings',t:r.t,n:txf('{n} rows',{n:r.rows.length}),dl:()=>saveFile(`suraobd2-${isDemoMeta(r.meta)?'demo-':''}limp-${fileStamp(r.t,1)}.csv`,csv(r.rows,{meta:r.meta||null}),$('#filesMsg')),del:()=>{limpRecs.splice(i,1);store.set('limprec',limpRecs);limpRender()}}));
@@ -1870,7 +1879,7 @@ async function renderFiles(){const el=$('#filesList');if(!el)return;const F=[];c
  el.innerHTML=groups.map(g=>`<h3 style="margin-top:18px">${esc(tx(g))}</h3>`+F.map((f,i)=>f.g!==g?'':`<div class="row" style="align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0;margin:0"><span><b>${esc(f.n)}</b><br><span class="mut">${esc(dtStr(f.t))}</span></span><span class="row" style="margin:0"><button data-free data-fdl="${i}">${tx('Download')}</button><button data-free data-fcp="${i}">${tx('Copy')}</button>${f.del?`<button data-free data-fdel="${i}">${tx('Delete')}</button>`:''}</span></div>`).join('')).join('');
  el.querySelectorAll('[data-fdl]').forEach(b=>b.onclick=()=>F[+b.dataset.fdl].dl());
  /* Copy puts the file's text on the clipboard, for browsers that cannot save files (paste it into Notes or a mail). */
- el.querySelectorAll('[data-fcp]').forEach(b=>b.onclick=()=>{saveIntercept=async(name,text)=>{try{await navigator.clipboard.writeText(text);$('#filesMsg').textContent=tx('Copied.')+' '+name}catch(e){$('#filesMsg').textContent=tx('Copy was blocked by the browser; use Save log.')}};F[+b.dataset.fcp].dl();saveIntercept=null});
+ el.querySelectorAll('[data-fcp]').forEach(b=>b.onclick=async()=>{saveIntercept=async(name,text)=>{try{await navigator.clipboard.writeText(text);$('#filesMsg').textContent=tx('Copied.')+' '+name}catch(e){$('#filesMsg').textContent=tx('Copy was blocked by the browser; use Save log.')}};try{await F[+b.dataset.fcp].dl()}finally{saveIntercept=null}});
  el.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=async()=>{if(!await ask(tx('Delete this file?'),tx('It is removed from this device and cannot be brought back.')))return;await F[+b.dataset.fdel].del();renderFiles()})}
 
 
@@ -1890,7 +1899,8 @@ function zipFiles(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;co
  const cdLen=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdLen,true);e.setUint32(16,off,true);
  const all=[...parts,...cd,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}return out}
 async function zipAll(msgEl){const F=[];let logs=[];try{logs=(await slogTx('readonly',s=>s.getAll()))||[]}catch(e){}
- for(const l of logs.sort((a,b)=>a.id-b.id))F.push({name:'drive-logs/'+csvName(l.id,l.meta||null),data:csv(l.rows,{meta:l.meta||null})});
+ logs=await Promise.all(logs.map(l=>slogCur?.id===l.id||slogEnding?.id===l.id?slogGet(l.id):l));
+ for(const l of logs.filter(Boolean).sort((a,b)=>a.id-b.id))F.push({name:'drive-logs/'+csvName(l.id,l.meta||null),data:csv(l.rows,{meta:l.meta||null})});
  limpRecs.forEach(r=>F.push({name:`limp-home/suraobd2-${isDemoMeta(r.meta)?'demo-':''}limp-${fileStamp(r.t,1)}.csv`,data:csv(r.rows,{meta:r.meta||null})}));
  const h=store.get('hist',[]),hd=store.get('histDemo',[]);if(h.length)F.push({name:'suraobd2-scan-history.csv',data:histCsv(h)});if(hd.length)F.push({name:'suraobd2-demo-scan-history.csv',data:histCsv(hd,true)});
  const mt=store.get('maint',[]);if(mt.length)F.push({name:'suraobd2-maintenance.csv',data:maintCsv(mt)});

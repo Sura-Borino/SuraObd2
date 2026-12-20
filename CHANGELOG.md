@@ -5,6 +5,11 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **The drive log CSV matches the drive report.** A saved log's CSV and report are now made from the log as it is at
+  the moment you tap Download, not from the copy the list read when it was drawn. That copy could be up to 10 s old,
+  so the CSV missed the last seconds and the "Logging stopped" line and its summary differed from the report's. A log
+  that is still recording is taken from memory up to that moment and ends with "Logging still running when this file
+  was saved", and the lists refresh by themselves when a log ends.
 - **A normal key-off is no longer called a possible stall.** When the engine stops, the log now only notes the facts
   ("Engine stopped", with the speed, throttle and manifold pressure) and waits for what the engine computer does next.
   If it goes quiet within 10 s, the ignition was switched off and the log says "Engine switched off". It is a possible
