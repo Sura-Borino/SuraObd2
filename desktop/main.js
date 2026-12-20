@@ -59,17 +59,35 @@ function createWindow() {
     },
   });
 
-  // Electron has no built-in Bluetooth chooser. We auto-select the first
-  // adapter (preferring names that look like an ELM327 OBD adapter). If none
-  // has appeared yet, we wait for the next event rather than cancelling.
+  // Electron has no built-in Bluetooth chooser. Pick an adapter whose name looks like an
+  // OBD adapter as soon as one is seen. If none shows up within 8 s, take the first device
+  // found (some adapters have odd names), and if nothing at all is found within 30 s,
+  // cancel, so the app says no adapter was found instead of waiting forever.
+  // The event fires again each time more devices are discovered; the latest callback is used.
+  const looksLikeObd = (d) =>
+    /obd|elm|vgate|veepeak|v-?link|konnwei|icar|carista|lelink|viecar|kiwi|scan/i.test(d.deviceName || '');
+  let btReq = null;
+  const btDone = (id) => {
+    if (!btReq) return;
+    const { cb, t1, t2 } = btReq;
+    btReq = null;
+    clearTimeout(t1);
+    clearTimeout(t2);
+    cb(id);
+  };
   win.webContents.on('select-bluetooth-device', (event, devices, callback) => {
     event.preventDefault();
-    const looksLikeObd = (d) =>
-      /obd|elm|vgate|veepeak|vlink|veep|konnwei|icar|obdii|obd2/i.test(d.deviceName || '');
-    const pick = devices.find(looksLikeObd) || devices[0];
-    if (pick) callback(pick.deviceId);
-    // else: do nothing; the event fires again as more devices are discovered.
+    if (!btReq) {
+      btReq = { cb: callback, devices: [] };
+      btReq.t1 = setTimeout(() => { if (btReq && btReq.devices[0]) btDone(btReq.devices[0].deviceId); }, 8000);
+      btReq.t2 = setTimeout(() => btDone(''), 30000);
+    }
+    btReq.cb = callback;
+    btReq.devices = devices;
+    const pick = devices.find(looksLikeObd);
+    if (pick) btDone(pick.deviceId);
   });
+  win.on('closed', () => { if (btReq) { clearTimeout(btReq.t1); clearTimeout(btReq.t2); btReq = null; } });
 
   // Grant ONLY the permissions the app actually uses: Bluetooth (adapter) and
   // geolocation (optional GPS lap timing). Everything else — camera, mic,

@@ -4,7 +4,7 @@
 
 SuraObd2 runs in your browser, or as an app on Android, Windows, macOS and Linux. There is no account and nothing to sign up for.
 
-**Current version: 1.5.2** · [What's new](CHANGELOG.md) · [Installers](https://github.com/Sura-Borino/SuraObd2/releases) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
+**Current version: 1.6.0** · [What's new](CHANGELOG.md) · [Installers](https://github.com/Sura-Borino/SuraObd2/releases) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
 
 > **Tested on a real car.** SuraObd2 has been tested on a 2006 Volvo S40 1.8 (CAN, 29-bit) with a Sparco SPT503 Bluetooth LE adapter, on an iPhone in Bluefy. Other cars and adapters can still show rough edges, so try it on a parked car first, and please use **Report a problem** in the app if anything looks wrong. Reports from more cars and adapters help the most.
 

@@ -147,7 +147,7 @@ a{color:var(--hot)}
 const APP_URL = new URL('app/', location.href).href;
 // The Pages workflow fills these in from the newest published release, so the links
 // always match files that exist. The fallbacks are for opening this file locally.
-const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.5.2';
+const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.6.0';
 // Version of the web app at app/ (from APP_VERSION in index.html). It can be newer than the installers.
 const APPV = /^\d/.test('__APPVERSION__') ? '__APPVERSION__' : V;
 const APK = /\.apk$/.test('__APK__') ? '__APK__' : 'SuraObd2-' + V + '.apk';
