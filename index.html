@@ -1707,7 +1707,8 @@ function dtStr(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${d.
 function fileStamp(t,secs){const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${secs?p(d.getSeconds()):''}`}
 /* Logs from a demo car (or a replay in the simulator) say so in the file name and in a Source line at the top. */
 const isDemoMeta=m=>m?.src?m.src==='demo':/^Demo/.test(m?.adapter||'');
-function csvName(t,m){return`suraobd2-${isDemoMeta(m===undefined?logMeta():m)?'demo-':''}${appVer()}-${fileStamp(t??(recRows[0]||ring[0]||{t:Date.now()}).t)}.csv`}
+/* Drive logs and the connection log say which they are in the file name, so the two are easy to tell apart in Files. */
+function csvName(t,m){return`suraobd2-${isDemoMeta(m===undefined?logMeta():m)?'demo-':''}drive-log-${appVer()}-${fileStamp(t??(recRows[0]||ring[0]||{t:Date.now()}).t)}.csv`}
 /* Downloads: the desktop app's own save dialog; on iPhone, iPad and Android the share sheet (Save to Files), because
    iOS browsers such as Bluefy ignore download links; otherwise a normal download, and the text in a new tab as a last resort. */
 const MIME={csv:'text/csv',html:'text/html',json:'application/json',txt:'text/plain',zip:'application/zip'};
@@ -2983,7 +2984,7 @@ $('#termForm').onsubmit=async e=>{e.preventDefault();const v=$('#termIn').value.
  $('#termIn').value='';await elm.send(c,8000)};
 const logText=()=>['SuraObd2 '+appVer()+' ('+(window.SURA_BUILD?.kind||'web')+') connection log','Adapter: '+[S.name,S.elmVer,S.volt,PROTO[elm.proto]].filter(Boolean).join(' · '),'',...logLines].join('\n');
 $('#btnLogCopy').onclick=async()=>{try{await navigator.clipboard.writeText(logText());$('#logMsg').textContent='Log copied.'}catch(e){$('#logMsg').textContent='Copy was blocked by the browser; use Save log.'}};
-$('#btnLogSave').onclick=()=>saveFile('suraobd2-log-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.txt',logText(),$('#logMsg'));
+$('#btnLogSave').onclick=()=>saveFile(`suraobd2-${isDemoMeta(logMeta())?'demo-':''}connection-log-${appVer()}-${fileStamp(Date.now())}.txt`,logText(),$('#logMsg'));
 $('#connLog').onclick=()=>{$('#connLog').hidden=true};
 /* OBD adapter settings: connection type mirrors the menu next to Connect; the chosen Bluetooth adapter is remembered. */
 $('#sVia').innerHTML=$('#via').innerHTML;

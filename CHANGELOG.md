@@ -3,6 +3,13 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## Unreleased
+
+- **Drive logs and the connection log have different file names.** Both were saved as `suraobd2-…`, so in Files the
+  two looked alike. A drive log is now `suraobd2-drive-log-1.6.0-20261220-2135.csv` and the connection log is
+  `suraobd2-connection-log-1.6.0-20261220-2135.txt` (demo logs keep `demo-` in front). The connection log's time is
+  now the phone's local time, like every other file, instead of UTC.
+
 ## v1.6.0
 
 ### Connection and the desktop apps
