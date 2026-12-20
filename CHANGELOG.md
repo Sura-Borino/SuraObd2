@@ -15,6 +15,31 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
   visit is visible. The scan history CSV has a new `calibration_id` column at the end.
 - The Car info page is now translated into all the app's languages.
 
+- **Stalls are counted even when the engine speed doesn't reach 0.** Engine speed under 500 rpm with the manifold
+  pressure near the outside air pressure (no vacuum) now counts as the engine stopping, with a "possible stall" event.
+- **Gaps in a log are shown.** When more than 5 s pass without a reading, the log gets a "No data for … s" event where
+  the readings come back, and the summary line gives the time logged and the time with no data separately.
+- **Every log ends with "Logging stopped" and the reason:** stopped by user, engine off, ignition off, disconnected by
+  user, adapter link lost or app closed. A log cut off when the app was closed gets the event the next time the app opens.
+- **A dropped adapter no longer ends the log.** While logging, the app keeps trying to reconnect for 3 minutes instead
+  of 1. If that fails the log is paused, and pressing Connect within 15 minutes (same car) continues the same log and
+  restarts live data.
+- **Fewer false limp-home warnings.** The throttle must now stay within 0.3 % (for example 17.3–17.6 %) for at least 2 s
+  while the engine speed or manifold pressure changes; a throttle that follows the pedal no longer counts. A new code
+  that makes the engine computer limit power (P2110 and the like) starts a limp-home episode by itself.
+- **Demo logs are marked:** the file name has "demo" in it and the first line says "Source: demo". Logs from your car
+  say "Source: car".
+- **Smaller logs.** A row is written only when a reading changed (at least one row a second is kept).
+- **Fast sampling comes back right after the engine restarts,** instead of staying at one row every 1–2 s for half a
+  minute.
+- **Scan history:** clearing codes is saved as a "Codes cleared" entry; codes that disappear between two scans are
+  listed as gone; a quick repeat scan replaces the one before it only when the results are identical (repeats already
+  saved under 30 s apart are merged once); the CSV says "not supported" when the car doesn't answer the distance since
+  codes were cleared, "manual" or "car" for the odometer source, and has an event column. After a scan of your car an
+  Add odometer button lets you type the odometer in.
+- **Instant economy shows litres per hour below 15 km/h,** where litres per 100 km shoots up and means little.
+- The S40 replay demo keeps the battery at 14.2–14.4 V while the engine runs, instead of dropping to 12.5 V.
+
 - **Demo scans no longer mix with your car's scan history.** Scans from a demo car are kept in their own list,
   shown under "Demo scans" with a Demo tag, and saved as a separate file (`suraobd2-demo-scan-history.csv`) on the
   Saved files page. Demo scans already in the history are moved there automatically, by their demo VIN.
@@ -37,6 +62,24 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
   the internet connection." even though the internet worked, when the download site did not answer in time (for
   example behind a VPN or a DNS filter). The desktop apps now ask GitHub's release list directly when the site doesn't
   answer, and wait 15 s instead of 8 s.
+
+- **Oxygen sensor test** (Health tests): hold 2,500 rpm with a warm engine for 10 s. It counts how often the front
+  sensor (PID 0114) switches between lean and rich and checks that the rear sensor (PID 0115) stays steady around
+  0.5–0.7 V, then gives pass or fail with the likely cause. Cars with a wideband front sensor are told the test doesn't apply.
+- **Baseline with % change** (Saved logs): tick a log and save it as the baseline, for example before a repair. Later
+  drives are compared with it on idle speed, manifold pressure, timing, air flow, swings per minute and time at the
+  timing floor, with the change in % beside the change in units. The two-log compare got the % column too.
+- **Drive report:** a Report button on each saved log gives a one-page HTML report (summary, codes, warm idle, events
+  and a graph) to share with a mechanic or print as PDF. The report is on the Saved files page as well.
+- **Maintenance log** (Saved logs): note oil changes and parts fitted with date, odometer and part number. Entries show
+  among the saved logs by date and can be saved as CSV.
+- **Download all logs as one zip** (Saved logs and Saved files): every drive log, limp-home recording, scan history and
+  the maintenance log in one file.
+- **Inspection readiness** lists each check on its own line (warning light, stored codes, pending codes, monitors) and
+  shows warm-ups (PID 0130) and distance since the codes were cleared. You can set the next inspection date and see the
+  days left. The readiness list on the overview shows the warm-ups and distance too.
+- **Built-in drive warnings** with sound and vibration: limp-home, not charging (under 13.2 V for 10 s with the engine
+  running) and coolant over 105 °C. They can be switched off in Settings, and so can the vibration.
 
 ## v1.5.2
 

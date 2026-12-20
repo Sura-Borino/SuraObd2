@@ -270,7 +270,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 </div>
 <div id="ov" hidden>
 <div id="ovHero"></div><div id="ovHealth"></div>
-<div class="qa"><button id="btnFull">Scan again</button><button id="btnClear2">Clear fault codes</button><button data-free data-goto="live">Live gauges</button><button data-free data-goto="tests">Health tests</button><button data-free id="btnReport">Copy report</button><button data-free id="btnDl">Download report</button></div><p id="repMsg" class="mut"></p>
+<div class="qa"><button id="btnFull">Scan again</button><button id="btnClear2">Clear fault codes</button><button data-free data-goto="live">Live gauges</button><button data-free data-goto="tests">Health tests</button><button data-free id="btnOdo" hidden>Add odometer</button><button data-free id="btnReport">Copy report</button><button data-free id="btnDl">Download report</button></div><p id="repMsg" class="mut"></p>
 <h3>Details</h3><div class="grid" id="ovGrid"></div>
 <h3>Readiness monitors</h3><div id="ovReady"></div>
 </div>
@@ -301,7 +301,10 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <h2 style="margin-top:28px">Data logger</h2><p class="mut">Records every live reading with a timestamp, in your chosen units, ready to open in Excel or Google Sheets.</p>
 <div class="row"><button data-free id="btnRec">Start recording</button><button data-free id="btnMark">Mark event</button><button data-free id="btnCsvCopy">Copy CSV</button><button data-free id="btnCsvDl">Download CSV</button><span id="recMsg" class="mut"></span></div>
 <div class="row" id="markBar" style="align-items:center"><span class="mut">Mark as:</span><button data-free data-mk="Limp">Limp</button><button data-free data-mk="Jerk">Jerk</button><button data-free data-mk="Spray hit">Spray hit</button><button data-free data-mk="Other">Other</button><input id="markNote" maxlength="60" placeholder="Note (optional)" style="flex:1;min-width:140px"></div>
-<h3 style="margin-top:18px">Saved logs</h3><p class="mut">Every live data session is saved on this device automatically, so you can download it later, even after closing the app. Nothing is uploaded. The newest 20 are kept.</p><div id="slogList"></div>
+<h3 style="margin-top:18px">Saved logs</h3><p class="mut">Every live data session is saved on this device automatically, so you can download it later, even after closing the app. Nothing is uploaded. The newest 20 are kept. Tick a log to save it as a baseline (for example before a repair) and compare later drives with it.</p><div id="baseCard"></div><div id="slogList"></div>
+<h3 style="margin-top:18px">Maintenance log</h3><p class="mut">Oil changes and parts fitted, with the date and odometer. They show among the saved logs by date, so a drive from after a repair is easy to find. Kept on this device.</p>
+<form class="row" id="mtForm" style="align-items:flex-end"><label class="k">Date<input type="date" id="mtD" required></label><label class="k">Odometer (<span id="mtKmU">km</span>)<input id="mtKm" inputmode="decimal" style="width:110px"></label><label class="k" style="flex:1 1 180px">Work or part<input id="mtWhat" maxlength="80" required placeholder="For example PCV valve and hose"></label><label class="k">Part number<input id="mtPn" maxlength="40" style="width:130px"></label><label class="k" style="flex:1 1 160px">Note<input id="mtNote" maxlength="120"></label><button data-free>Add</button></form>
+<div class="row"><button data-free id="mtDl">Download maintenance CSV</button><span id="mtMsg" class="mut" aria-live="polite"></span></div><div id="mtList"></div>
 </section>
 
 <section class="view" id="v-trip">
@@ -319,7 +322,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 
 <section class="view" id="v-tests">
 <h2 id="motTitle">Roadworthiness test readiness</h2>
-<div class="row" style="align-items:center;gap:8px;margin:-2px 0 10px"><label for="motCountry" class="mut" style="font-size:14px">Your country</label><select id="motCountry" style="flex:0 1 260px"></select></div>
+<div class="row" style="align-items:center;gap:8px;margin:-2px 0 10px"><label for="motCountry" class="mut" style="font-size:14px">Your country</label><select id="motCountry" style="flex:0 1 260px"></select><label for="motNext" class="mut" style="font-size:14px">Next inspection</label><input type="date" id="motNext" data-free style="flex:0 1 170px"><span class="mut" id="motDays"></span></div>
 <div id="motInfo" class="card" style="margin-bottom:14px"></div>
 <div id="smog"><div class="empty">Connect to see whether the car is ready for the inspection.</div></div>
 <h2 style="margin-top:28px">Vacuum leak spray test</h2>
@@ -351,6 +354,8 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <div class="row"><button id="btnDpf">Read DPF status</button><span class="mut" id="dpfMsg" aria-live="polite"></span></div><div id="dpfOut" style="margin-top:10px"></div>
 <h2 style="margin-top:28px">Battery and charging</h2><p class="mut">Measured at the diagnostic socket by the adapter.</p>
 <div class="row"><button id="btnBatRest">Resting voltage (engine off)</button><button id="btnBatCrank">Cranking test</button><button id="btnBatChg">Charging test (engine running)</button></div><div id="bat"></div>
+<h2 style="margin-top:28px">Oxygen sensor test</h2><p class="mut">For petrol cars with a switching (narrowband) front O2 sensor. Warm engine, parked, in neutral or P. Press Start and hold the engine at about 2,500 rpm for 10 seconds. The front sensor (PID 0114) should switch between about 0.1 and 0.9 V several times; the rear sensor (PID 0115) should stay steady around 0.5 to 0.7 V. Live data must be off.</p>
+<div class="row"><button id="btnO2">Start O2 sensor test</button><span class="mut" id="o2Msg" aria-live="polite"></span></div><div id="o2Out" style="margin-top:10px"></div>
 </section>
 
 <section class="view" id="v-service">
@@ -417,6 +422,8 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <label class="row" style="gap:10px"><input type="checkbox" id="sOnline" style="min-height:0;width:20px;height:20px"> Look up the exact model and a photo online. Off by default: it sends your VIN to the US NHTSA database (outside the EU) and searches Wikimedia Commons</label>
 <h3>Alerts</h3><p class="mut">The top bar shows a warning and beeps when a value crosses a limit during live data. Type limits in the units you chose above.</p>
 <label class="row" style="gap:10px"><input type="checkbox" id="sVoice" style="min-height:0;width:20px;height:20px"> Speak alarms aloud (voice warning for speed, temperature and other limits), using this device's speech engine</label>
+<label class="row" style="gap:10px"><input type="checkbox" id="sDriveWarn" style="min-height:0;width:20px;height:20px"> Built-in drive warnings: limp-home, not charging (under 13.2 V with the engine running for 10 s) and coolant over 105 °C</label>
+<label class="row" style="gap:10px"><input type="checkbox" id="sVibe" style="min-height:0;width:20px;height:20px"> Vibrate on warnings (phones that support it)</label>
 <div id="alList"></div>
 <form class="row" id="alForm"><select id="alP" style="flex:1 1 200px"></select><select id="alO"><option>&gt;</option><option>&lt;</option></select><input id="alV" type="number" step="any" required placeholder="Limit" style="flex:0 1 110px"><button data-free>Add alert</button></form>
 </section>
@@ -460,7 +467,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 </section>
 <section class="view" id="v-files">
 <p class="mut">Everything the app keeps on this device, in one place. Nothing is uploaded: download a file to keep it or share it yourself.</p>
-<div id="filesList"></div><p class="mut" id="filesMsg" aria-live="polite"></p>
+<div class="row"><button data-free id="filesZip">Download all logs as one zip</button></div><div id="filesList"></div><p class="mut" id="filesMsg" aria-live="polite"></p>
 </section>
 <section class="view" id="v-term">
 <p class="mut">Raw adapter console. Type AT commands or hex requests (for example <code>ATRV</code>, <code>0105</code>, <code>ATDP</code>). Everything sent and received during the session is logged here.</p>
@@ -648,6 +655,8 @@ class NativeBleT{
 class DemoT{
  constructor(k){this.p=DEMOS[k]||DEMOS.xc90;if(this.p.replayTxt&&!this.p.replay)this.p.replay={rows:replayRows(this.p.replayTxt),skip:this.p.replaySkip};this.sim=new Sim(this.p)}
  async open(){return 'Demo adapter (simulated '+this.p.label+')'}
+ /* Lets the reconnect after a dropped link be tried in demo mode (onClose fired by hand); set down to make it fail. */
+ async reopen(){if(this.down)throw new Error('The demo adapter is out of reach');return 'Demo adapter (simulated '+this.p.label+')'}
  dpf(){if(!this.p.dpf)return null;const m=((Date.now()/1000)%160)/160,regen=m>0.88;
   return{soot:regen?Math.max(6,Math.round(92-(m-0.88)/0.12*82)):Math.round(14+m*78),ash:11,km:regen?Math.round((1-m)*35):Math.round(m*540),regen,count:287}}
  async write(s){const cmd=s.trim();setTimeout(()=>this.onData(this.sim.reply(cmd)+'\r\r>'),40+Math.random()*60)}
@@ -979,15 +988,17 @@ $('#btnConn').onclick=async()=>{
  const via=$('#via').value;const t=via==='ble'?(hasNativeBLE()?new NativeBleT():new BleT()):via==='serial'?new SerialT():new DemoT(via.slice(5));S.turboHint=t.p?!!t.p.turbo:null;S.turbo=S.turboHint;setBoostGauge();
  t.onData=d=>elm.feed(d);
  t.onClose=async()=>{elm.abort();if(t.closing||elm.t!==t)return;const was=S.conn;S.conn=false;refreshBtns();
-  if(was&&await autoReconnect(t))return;if(elm.t===t&&!S.conn){status('Adapter disconnected','');log('Gave up: the adapter is disconnected. Press Connect to try again.','ev');refreshBtns()}};
+  if(was&&!t.reopen&&liveOn){const t0=Date.now();liveDrop=true;liveOn=false;try{await liveTask}catch(e){}parkLog(t0)}
+  if(was&&await autoReconnect(t))return;if(elm.t===t&&!S.conn){status(liveParked?'Adapter disconnected · press Connect to continue the log':'Adapter disconnected','');log('Gave up: the adapter is disconnected. Press Connect to try again.','ev');refreshBtns()}};
  logT0=Date.now();log('--- Connecting via '+($('#via').selectedOptions[0]?.textContent||via)+' · SuraObd2 '+appVer()+' · '+navigator.userAgent,'ev');
  status('Connecting…','busy');
- try{S.name=await t.open();elm.t=t;elm.stale=false;elm.buf='';await init();S.conn=true;$('#connLog').hidden=true;log('Connected in '+((Date.now()-logT0)/1000).toFixed(1)+' s','ev');refreshBtns();if(location.hash==='#home'||!location.hash)show('overview');await fullScan()}
+ try{S.name=await t.open();elm.t=t;elm.stale=false;elm.buf='';await init();S.conn=true;$('#connLog').hidden=true;log('Connected in '+((Date.now()-logT0)/1000).toFixed(1)+' s','ev');refreshBtns();if(location.hash==='#home'||!location.hash)show('overview');await fullScan();
+  if(liveParked){if(S.conn&&Date.now()-liveParked.at<PARK_MS&&(S.vin||'')===liveParked.vin){log('Continuing the paused log','ev');liveResume=liveParked.at;liveParked=null;if(!liveOn)startLive()}else closeParked()}}
  catch(e){log('Connection failed: '+errText(e),'ev');if(!/NotFoundError|AbortError|cancel/i.test(errText(e)))noteFail('Connect',e);elm.t=null;S.conn=false;t.closing=true;try{await t.close()}catch(_){}let m=((e&&e.message)||errText(e)||'').trim();if(e&&e.name==='SecurityError')m='The browser blocked Bluetooth/serial access in this embedded preview. Open the standalone OBD scanner file in Chrome or Edge to connect a real adapter; Demo works here.';else if(e&&e.name==='NotFoundError')m='No adapter chosen. Press Connect and pick your ELM327 adapter from the list.';else if(!m||m.length<4||/^[-\d.\s]+$/.test(m)){const raw=errText(e);m=(via==='serial'?'Couldn\'t open the adapter. Check the cable and that the ignition is on, then try again.':'Couldn\'t connect to the adapter. Make sure Bluetooth is on and the adapter is plugged into the car with the ignition on, then press Connect and choose it from the list.')+(raw?' ('+raw+')':'')}status(m,'');showConnHelp(e);refreshBtns()}};
 /* After a failed connection (not a cancelled device list), point to the connection log. */
 function showConnHelp(e){const el=$('#connLog');if(!el)return;el.hidden=!!(e&&/NotFoundError|AbortError/.test(e.name||''))}
-async function disconnect(){liveOn=false;const t=elm.t;if(t)t.closing=true;log('Disconnected by user','ev');try{await t?.close()}catch(e){}elm.abort();elm.t=null;S.conn=false;status('Not connected','');refreshBtns()}
-function refreshBtns(){setTimeout(()=>{renderHome?.();renderDevSet()},0);document.body.classList.toggle('on',S.conn);S.noMulti=false;S.nmWait=0;S.multiFail=0;S.solo=new Set();S.soloAt={};S.soloWait={};S.soloMiss={};S.oneMiss={};$('#btnConn').textContent=S.conn?'Disconnect':'Connect';$('#via').disabled=$('#proto').disabled=S.conn;if($('#sVia'))$('#sVia').disabled=S.conn;busy(false);$('#btnLive').disabled=!S.conn;$('#btnLogCopy').disabled=false}
+async function disconnect(){liveWhy='disconnected by user';liveOn=false;const t=elm.t;if(t)t.closing=true;log('Disconnected by user','ev');try{await t?.close()}catch(e){}elm.abort();elm.t=null;S.conn=false;status('Not connected','');refreshBtns()}
+function refreshBtns(){setTimeout(()=>{renderHome?.();renderDevSet();odoBtn()},0);document.body.classList.toggle('on',S.conn);S.noMulti=false;S.nmWait=0;S.multiFail=0;S.solo=new Set();S.soloAt={};S.soloWait={};S.soloMiss={};S.oneMiss={};$('#btnConn').textContent=S.conn?'Disconnect':'Connect';$('#via').disabled=$('#proto').disabled=S.conn;if($('#sVia'))$('#sVia').disabled=S.conn;busy(false);$('#btnLive').disabled=!S.conn;$('#btnLogCopy').disabled=false}
 
 /* A reply to 0100 (supported PIDs 01-20) that came from the car, not from the adapter. */
 const carAnswered=r=>lines(r).some(l=>!ERR.test(l)&&/41\s?00/i.test(spaced(l,true).replace(/\s+/g,' ')));
@@ -1046,13 +1057,18 @@ async function init(){
    adapter again. The adapter keeps its settings unless it lost power, so only a light setup is repeated. Each attempt is
    time-boxed, because a Bluetooth connect to an adapter that is out of reach can hang. Live data that was running
    continues in the same log, with "Adapter link dropped" and "Reconnected" events. */
-let reconnecting=false;
-const RECONNECT_MS=60000;
+/* If reconnecting fails while logging, the log is parked, not closed: pressing Connect again within 15 minutes (same car)
+   continues the same log and restarts live data, with a "No data for … s" event for the time it was away. */
+let reconnecting=false,liveParked=null;
+const RECONNECT_MS=60000,RECONNECT_LIVE_MS=180000,PARK_MS=15*60000;
+function parkLog(t0){liveDrop=false;liveParked={at:t0,vin:S.vin||''};logEvent('Logging paused: adapter link lost; press Connect within 15 min to continue this log');slogFlush();
+ const p=liveParked;setTimeout(()=>{if(liveParked===p)closeParked()},PARK_MS)}
+function closeParked(){if(!liveParked)return;liveParked=null;liveKeep=null;if(slogCur){const last=slogCur.rows[slogCur.rows.length-1];slogCur.rows.push({t:last?.t??Date.now(),event:'Logging stopped: adapter link lost'})}slogFlush(true)}
 const within=(p,ms,what)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(what+' took longer than '+ms/1000+' s')),ms))]);
-async function autoReconnect(t){if(reconnecting||!t.reopen)return false;reconnecting=true;const wasLive=liveOn,t0=Date.now();let ok=false;
+async function autoReconnect(t){if(reconnecting||!t.reopen)return false;reconnecting=true;const wasLive=liveOn,t0=Date.now(),MS=wasLive?RECONNECT_LIVE_MS:RECONNECT_MS;let ok=false;
  if(wasLive){liveDrop=true;liveOn=false;log('Adapter link dropped while logging; the log stays open while reconnecting','ev')}
  try{if(wasLive&&liveTask)await liveTask;
-  for(let i=1;Date.now()-t0<RECONNECT_MS;i++){const left=Math.max(0,Math.round((RECONNECT_MS-(Date.now()-t0))/1000));
+  for(let i=1;Date.now()-t0<MS;i++){const left=Math.max(0,Math.round((MS-(Date.now()-t0))/1000));
    status('Adapter disconnected, reconnecting (attempt '+i+', '+left+' s left)…','busy');log('Reconnect attempt '+i+' ('+left+' s left)','ev');
    await sleep(i===1?1000:Math.min(5000,1000+i*1000));if(t.closing||elm.t!==t)return false;
    try{await within(t.reopen(),15000,'Reconnecting');if(t.closing||elm.t!==t)return false;elm.stale=false;elm.buf='';
@@ -1064,10 +1080,10 @@ async function autoReconnect(t){if(reconnecting||!t.reopen)return false;reconnec
     S.conn=true;ok=true;const s=((Date.now()-t0)/1000).toFixed(0);log('Reconnected after '+s+' s','ev');refreshBtns();status(carLabel()+' · reconnected','on');
     if(wasLive){liveDrop=false;liveResume=t0;setTimeout(startLive,0)}return true}
    catch(e){log('Reconnect attempt '+i+' failed: '+(e.message||e),'ev')}}
-  noteFail('Reconnect','the adapter link dropped and reconnecting failed for '+RECONNECT_MS/1000+' s');return false}
+  noteFail('Reconnect','the adapter link dropped and reconnecting failed for '+MS/1000+' s');return false}
  finally{reconnecting=false;
-  /* Gave up (or the user pressed Disconnect): close the log that was kept open. */
-  if(wasLive&&!ok){liveDrop=false;logEvent('Logging stopped: adapter disconnected, reconnecting failed');slogFlush(true)}}}
+  /* The user pressed Disconnect: close the log that was kept open. Gave up: park it, so Connect can continue it. */
+  if(wasLive&&!ok){if(t.closing){liveDrop=false;logEvent('Logging stopped: disconnected by user');slogFlush(true)}else{log('Reconnecting failed for '+MS/1000+' s; the log is paused. Press Connect within 15 minutes to continue it.','ev');parkLog(t0)}}}}
 
 /* ---------- OBD services ---------- */
 async function mode01(pid,ms){const m=parse(await elm.send('01'+hex(pid),ms||3000));for(const id of Object.keys(m).sort())for(const p of m[id])if(p[0]===0x41&&p[1]===pid)return{id,d:p.slice(2)};return null}
@@ -1099,6 +1115,7 @@ function decodeReady(d){const [A,B,C,D]=d;const diesel=!!(B&8);
 async function fullScan(){busy(true);try{
  status('Reading supported data…','busy');S.supported=await supported();
  const r1=await mode01(1);S.ready=r1?decodeReady(r1.d):null;
+ const wu=sup(0x30)?await mode01(0x30):null;S.warm=wu?wu.d[0]:null;
  status('Reading VIN…','busy');const v=await mode09(2);S.vin=ascii(Object.values(v)[0]||[]).replace(/[^A-Z0-9]/g,'').slice(-17);
  S.vpic=null;S.make=VOLVO.match(S.vin)?'volvo':famOf(brandOf(S.vin)?.[0])||'generic';if(S.vin){const vin=S.vin;vpic(vin).then(d=>{if(d&&S.conn&&S.vin===vin){S.vpic=d;if(!$('#ov').hidden)renderOverview();status(carLabel(),'on')}})}$('#make').value=S.make;renderMake();relSync();
  /* The calibration ID (software version) is saved with the scan, so the history shows when it changes. */
@@ -1109,7 +1126,7 @@ async function fullScan(){busy(true);try{
  const bb=sup(0x33)?await mode01(0x33):null;S.baro=bb?bb.d[0]:100;
  /* Turbo or not: the demo car says so; a real car shows it by reporting boost PIDs. Otherwise live data switches when manifold pressure goes above the outside air pressure. */
  S.turbo=S.turboHint??([0x6F,0x70,0x73,0x74,0x75,0x87].some(p=>sup(p))?true:null);setBoostGauge();
- renderOverview();buildPicker();await saveHistory();status(carLabel(),'on')}
+ renderOverview();buildPicker();await saveHistory();if(S.clrKm!=null)renderOverview();status(carLabel(),'on')}
  catch(e){status('Scan stopped: '+e.message,'on')}finally{busy(false)}}
 
 const idleStatus=()=>S.conn?status(carLabel(),'on'):status('Not connected','');
@@ -1133,7 +1150,7 @@ function renderOverview(){$('#ovEmpty').hidden=true;$('#ov').hidden=false;const 
  ${list.length?`<ul>${list.map(c=>{const[sv,cl]=severity(c.code);return`<li><span class="code">${esc(c.code)}</span><span style="flex:1 1 220px">${esc(describe(c.code))}${pend.has(c.code)?' <span class="mut">(pending)</span>':''}</span><span class="tag ${cl}">${esc(sv)}</span></li>`}).join('')}</ul><div class="row"><button data-free id="btnGoCodes" class="pri">See causes and fixes</button></div>`:''}</div>`;
  $('#btnGoCodes')&&($('#btnGoCodes').onclick=()=>show('codes'));
  $('#ovGrid').innerHTML=tiles.map(([k,v,s])=>`<div class="card"><div class="k">${k}</div><div class="big">${v}</div><div class="tip">${s}</div></div>`).join('');
- renderSmog();$('#ovReady').innerHTML=S.ready?`<div class="grid">${S.ready.list.map(x=>`<div class="card"><div>${esc(x.n)}</div>${!x.av?'<span class="tag">Not supported</span>':x.done?'<span class="tag ok">Complete</span>':'<span class="tag warn">Incomplete</span>'}</div>`).join('')}</div><p class="mut">${S.ready.diesel?'Compression (diesel)':'Spark ignition'} engine. Incomplete monitors are normal right after codes were cleared or the battery was disconnected; a drive cycle completes them.</p>`:'<div class="empty">Readiness not available.</div>'}
+ renderSmog();$('#ovReady').innerHTML=S.ready?`<div class="grid">${S.ready.list.map(x=>`<div class="card"><div>${esc(x.n)}</div>${!x.av?'<span class="tag">Not supported</span>':x.done?'<span class="tag ok">Complete</span>':'<span class="tag warn">Incomplete</span>'}</div>`).join('')}</div><p class="mut">${S.warm!=null||S.clrKm!=null?esc(tx('Since the codes were last cleared'))+': '+esc([S.warm!=null?trf('{n} warm-ups',{n:S.warm}):'',S.clrKm!=null?rpDistTxt(S.clrKm):''].filter(Boolean).join(' · '))+'. ':''}${S.ready.diesel?'Compression (diesel)':'Spark ignition'} engine. Incomplete monitors are normal right after codes were cleared or the battery was disconnected; a drive cycle completes them.</p>`:'<div class="empty">Readiness not available.</div>'}
 
 /* ---------- car pictures (drawn, by body style) ---------- */
 const CARS={
@@ -1176,7 +1193,10 @@ function renderCodes(){const mk=MAKES[S.make];const cards=[];const rank={'Stop d
  $('#codes').innerHTML=cards.length?`<div class="fc">${cards.join('')}</div><p class="mut">These come from the engine and gearbox computers. Airbag, ABS and body modules keep their own codes, which standard OBD2 cannot read.</p>${pna}`:'<div class="empty">No fault codes stored, pending or permanent.</div>'+pna}
 $('#btnCodes').onclick=async()=>{await doCodes();if(S.ready)renderOverview()};
 $('#btnClear').onclick=async()=>{if(!await ask('Clear fault codes?','This erases stored and pending codes, freeze frame data and resets all readiness monitors to Incomplete. The car may fail an emissions inspection until a full drive cycle is done. Engine off, ignition ON.'))return;
- busy(true);try{const r=await elm.send('04',8000);status(Object.values(parse(r)).flat().some(p=>p[0]===0x44)?'Codes cleared':'The car did not confirm the clear: '+lines(r).join(' '),'on');await doCodes(true);const r1=await mode01(1);S.ready=r1?decodeReady(r1.d):null;renderOverview()}finally{busy(false)}};
+ const before=S.codes?[...new Set([...S.codes.stored,...S.codes.pending,...S.codes.perm].map(c=>c.code))]:[];
+ busy(true);try{const r=await elm.send('04',8000),okc=Object.values(parse(r)).flat().some(p=>p[0]===0x44);status(okc?'Codes cleared':'The car did not confirm the clear: '+lines(r).join(' '),'on');await doCodes(true);const r1=await mode01(1);S.ready=r1?decodeReady(r1.d):null;renderOverview();
+  /* The clear goes into the scan history, so a code that disappears between two scans shows why. */
+  if(okc)await saveHistory('Codes cleared'+(before.length?' ('+before.join(', ')+')':''))}finally{busy(false)}};
 
 /* ---------- freeze frame ---------- */
 $('#btnFF').onclick=async()=>{busy(true);let m2;try{
@@ -1226,7 +1246,7 @@ function liveGrid(){
 let markQ=[];
 function addMark(text){log('Mark: '+text,'ev');if(liveOn){markQ.push(text);return}const row={t:Date.now(),event:text};ring.push(row);if(rec)recRows.push(row);if($('#v-graph')?.classList.contains('on'))drawGraph()}
 let markN=0;
-const cur={};const ring=[];let rec=false,recRows=[],liveOn=false,perfMode=false,gHold={};
+const cur={};const ring=[];let rec=false,recRows=[],liveOn=false,liveWhy=null,perfMode=false,gHold={};
 async function readMany(pids){const out={};
  if(isCan(elm.proto)&&!S.noMulti){const solo=pids.filter(p=>S.solo?.has(p));S.soloMiss??={};for(const p of solo){const r=await mode01(p,1000);if(r){out[p]=r.d;S.soloMiss[p]=0}
     /* A reading that no longer answers on its own either would cost a full timeout every round: back to the combined request. */
@@ -1238,7 +1258,7 @@ async function readMany(pids){const out={};
        one PID per request. If it answers nothing at all (cranking, stalling, ignition off) it is silent, not unable. */
     /* One silent round (a restart, a busy engine computer) is not enough: only two in a row switch modes, and the first
        switch is retried after 10 s, so it can't hold the log at one reading at a time for long. */
-    if((S.multiFail=(S.multiFail||0)+1)<2)return out;
+    if((S.multiFail=(S.multiFail||0)+1)<2||S.liveCrank)return out;
     const t=await mode01(ch[0],1500);if(!t)return out;S.multiFail=0;S.noMulti=true;S.nmAt=performance.now();S.nmWait=Math.min(600000,S.nmWait?S.nmWait*2:10000);log('Live data: the car does not answer combined requests; asking for one reading at a time (trying combined again in '+Math.round(S.nmWait/1000)+' s)','ev');return Object.assign(out,await readMany(pids))}}return out}
  /* One at a time: a reading that missed twice in a row is skipped here (the live loop asks for it on its own every 3 s),
     so one silent reading can't add a 1.5 s timeout to every round. */
@@ -1249,29 +1269,40 @@ let audio=null,liveLock=null;const badLogged={};
 const lockScreen=()=>{if(liveOn&&navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(l=>liveLock=l).catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&liveOn&&(!liveLock||liveLock.released))lockScreen()});
 /* A plain event row (no readings) marks where a log starts and stops, so a gap between two logs is visible. */
+/* Below about 15 km/h litres per 100 km shoots up (65.8 L/100 km at 10 km/h) and means little, so instant economy is
+   shown as litres per hour (fuel flow) there instead. */
+const ECON_MIN=15;
+const GAP_MS=5000;
+/* After the engine starts again, the fast combined requests come back at once: a slower fallback picked while the engine
+   computer was busy restarting (one reading at a time, solo readings, skipped readings) is dropped, so the log does not
+   stay at one row every 1-2 s for half a minute. If the car really needs a fallback, it is found again within two rounds. */
+function liveFast(miss){S.noMulti=false;S.nmWait=0;S.multiFail=0;S.oneMiss={};S.solo=new Set();S.soloAt={};S.soloWait={};S.soloMiss={};for(const p in miss)miss[p]=0}
 function logEvent(text){const row={t:Date.now(),event:text};ring.push(row);if(rec)recRows.push(row);slogRow(row)}
 /* After a dropped adapter link is reconnected, live data resumes into the same log (same saved log, same recording),
    with a Reconnected event instead of Logging started, and what the loop had learned (codes seen, limp-risk episodes) is kept. */
 let liveResume=null,liveDrop=false,liveTask=null,liveKeep=null;
+/* Codes for the engine computer limiting power through the throttle (forced idle, limited power or rpm, throttle
+   actuator and pedal sensor faults that make it fall back to its limp-home position). */
+const LIMP_DTC=new Set(['P2104','P2105','P2106','P2110','P2111','P2112','P2118','P2119','P2135','P2138','P0638']);
 const FF_PIDS=[0x0C,0x0D,0x04,0x05,0x0E,0x0B,0x11,0x06,0x07,0x0F,0x10,0x42];
-async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};let done;liveTask=new Promise(r=>done=r);
+async function startLive(){if(liveOn||!S.conn)return;liveOn=true;liveWhy=null;gHold={};let done;liveTask=new Promise(r=>done=r);
  const resumed=liveResume;liveResume=null;if(resumed)logEvent('Reconnected after '+((Date.now()-resumed)/1000).toFixed(0)+' s; logging continues');else{logEvent('Logging started');liveKeep=null}$('#btnLive').textContent='Stop live data';liveGrid();busy(true);
  try{audio??=new AudioContext()}catch(e){}
  /* Keep the screen on while logging, so the phone doesn't sleep and stop the log. */
  lockScreen();
- let last=performance.now(),n=0,tr=performance.now(),dead=0,vAt=0;const seen={},miss={},retryAt={},noAns={},limpW=[];let engRan=false,rpm0At=null,offMap=[],lastRpm=null,quietAt=null,sawOff=false,codeAt=-1e9,codeKnown=null,tswAt=0,prevTim=null;S.solo??=new Set();S.soloAt??={};S.soloWait??={};S.limp=false;S.limpTp=null;S.limpFuel=false;S.limpRiskUntil=0;
- const K=liveKeep||(liveKeep={codeKnown:null,floorEps:[],riskAt:-1e9});codeKnown=K.codeKnown;
+ let last=performance.now(),n=0,tr=performance.now(),dead=0,vAt=0;const seen={},miss={},retryAt={},noAns={},limpW=[];let engRan=false,rpm0At=null,offMap=[],lastRpm=null,quietAt=null,sawOff=false,codeAt=-1e9,codeKnown=null,tswAt=0,prevTim=null;S.solo??=new Set();S.soloAt??={};S.soloWait??={};S.limp=false;S.limpTp=null;S.limpFuel=false;S.limpCode=false;S.limpRiskUntil=0;
+ const K=liveKeep||(liveKeep={codeKnown:null,floorEps:[],riskAt:-1e9,dataT:null});codeKnown=K.codeKnown;
  /* startAt: last engine start (codes and freeze frames wait 15 s after it). ffQ: freeze frames to read after a new code.
     crankV: adapter voltage while the engine is not running, for the lowest cranking voltage. tpsW: throttle over the
     last second, for the steady-throttle swing test. floorAt: when the timing went to its floor. */
- let startAt=-1e9,codeStep=0,codeSt=null;const ffQ=[],crankV=[],tpsW=[],limpFt=[];let floorAt=null,floorHit=false,tpsIdle=null,pedMin=null;
+ let startAt=-1e9,codeStep=0,codeSt=null;const ffQ=[],crankV=[],tpsW=[],limpFt=[],limpMap=[];let floorAt=null,floorHit=false,tpsIdle=null,pedMin=null;
  try{while(liveOn&&S.conn){
   /* Engine not running (key on, stalled, about to restart): ask only for what the stop/start checks need, and read the
      adapter's voltage three times a round, so the dip while the starter cranks is caught. */
   const crankMode=lastRpm!=null&&lastRpm<400&&!sprayMode&&!ihcMode&&!idleMode&&!perfMode&&!dynoMode;
   /* The short request set only for the first minute the engine is off, so live data with the key on and the engine off
      (sensor checks) still shows every reading after that; the voltage keeps being read three times a round either way. */
-  const pids=crankMode&&rpm0At!=null&&performance.now()-rpm0At<60000?[0x0C,0x0B,0x0D,0x11,0x42].filter(sup):livePids();if(!pids.length)break;const raw=await readMany(pids);const now=performance.now();const dt=(now-last)/1000;last=now;
+  S.liveCrank=crankMode;const pids=crankMode&&rpm0At!=null&&performance.now()-rpm0At<60000?[0x0C,0x0B,0x0D,0x11,0x42].filter(sup):livePids();if(!pids.length){liveWhy='no readings to ask for';break}const raw=await readMany(pids);const now=performance.now();const dt=(now-last)/1000;last=now;
   for(const p in raw){const v=PIDS[p][2](raw[p]),lim=SANE[p];
    /* A value outside what the sensor can physically report is a garbled answer: treat it as missing. */
    if(lim&&!(v>=lim[0]&&v<=lim[1])){if(!badLogged[p]){badLogged[p]=1;log('Live data: ignored an impossible '+PIDS[p][0]+' value ('+fmt(v,PIDS[p][1])+' '+PIDS[p][1]+')','ev')}delete raw[p];continue}
@@ -1305,15 +1336,19 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};let do
      throttle does not; without one, the engine must be pulling (load 20 % or more), not coasting. */
   if(cur[0x11]!=null&&cur[0x0C]!=null){const ped=cur[0x49]??cur[0x4A];limpW.push([now,cur[0x11],cur[0x0C],cur[0x04],ped]);while(limpW.length&&now-limpW[0][0]>6000)limpW.shift();
    const ld=limpW.map(x=>x[3]).filter(x=>x!=null),pd=limpW.map(x=>x[4]).filter(x=>x!=null),was=S.limp;
-   /* Flag after 2 s with the throttle locked (same reading within 0.5 %) while, over those same 2 s, the engine speed
-     falls by 300 rpm or more and moves over 400 rpm in all. A steady pedal while accelerating only raises the rpm, so
-     it does not count; a parked limp-home throttle makes the rpm sag and surge. Load is judged over the last 6 s. */
+   /* Flag when the throttle has stayed locked (every reading within 0.3 %, like 17.3-17.6 %) for at least 2 s, and over
+     that time the engine speed or the manifold pressure changes. With a pedal reading the pedal must also move more than
+     10 % while the throttle does not, so a throttle that follows the pedal (17.3-18.8 %) is not limp-home. Without one,
+     the engine speed must fall by 300 rpm or more and move over 400 rpm in all, with the engine pulling (load 20 % or
+     more over the last 6 s): a steady pedal while accelerating only raises the rpm; a parked throttle makes it sag and surge. */
    const w2=limpW.filter(x=>now-x[0]<=3000),tp2=w2.map(x=>x[1]),rp2=w2.map(x=>x[2]);let fall=0,mx=-1;for(const v of rp2){mx=Math.max(mx,v);fall=Math.max(fall,mx-v)}
-   const flat=now-limpW[0][0]>=3000&&tp2.length>=4&&Math.max(...tp2)-Math.min(...tp2)<0.5&&tp2[0]>=16&&tp2[0]<22&&(cur[0x0D]??1)>5;
-   const held=was&&S.limpTp!=null&&Math.abs(cur[0x11]-S.limpTp)<1&&cur[0x0C]>300;
-   S.limp=held||flat&&(pd.length>=limpW.length/2?Math.max(...pd)-Math.min(...pd)>10:Math.max(...rp2)-Math.min(...rp2)>400&&fall>=300&&ld.length>0&&ld.reduce((a,b)=>a+b,0)/ld.length>=20);
+   if(cur[0x0B]!=null)limpMap.push([now,cur[0x0B]]);while(limpMap.length&&now-limpMap[0][0]>3000)limpMap.shift();
+   const rng=a=>a.length?Math.max(...a)-Math.min(...a):0,mpR=rng(limpMap.map(x=>x[1]));
+   const flat=w2.length>=4&&now-w2[0][0]>=2000&&rng(tp2)<=0.3&&tp2[0]>=14&&tp2[0]<22&&(cur[0x0D]??1)>5;
+   const held=was&&cur[0x0C]>300&&(S.limpCode||S.limpTp!=null&&Math.abs(cur[0x11]-S.limpTp)<0.5);
+   S.limp=held||flat&&(pd.length>=limpW.length/2?rng(pd)>10&&(rng(rp2)>=150||mpR>=5):rng(rp2)>400&&fall>=300&&ld.length>0&&ld.reduce((a,b)=>a+b,0)/ld.length>=20);
    /* One episode is one start and one end event: it lasts while the throttle stays parked at the same spot and the engine runs. */
-   if(S.limp!==was){limpFt.length=0;S.limpFuel=false}
+   if(S.limp!==was){limpFt.length=0;S.limpFuel=false;if(!S.limp)S.limpCode=false}
    if(S.limp&&!was){S.limpTp=tp2[0];S.limpAt=now;addMark('Limp-home started (throttle locked at '+tp2[0].toFixed(1)+' %)');limpSave(now);tone(520,250,3);if(CFG.voice)speak('Throttle in limp-home position');log('Live data: throttle stays at '+tp2[0].toFixed(1)+' % while the engine speed changes, which looks like limp-home mode','ev')}
    if(was&&!S.limp){const d=((now-S.limpAt)/1000).toFixed(0);addMark('Limp-home ended after '+d+' s'+(cur[0x0C]<=300?' (engine stopped)':''));S.limpTp=null}
    /* Fuel limiting: in limp-home the engine computer cuts fuel on and off to hold the engine speed down, so the short fuel
@@ -1322,7 +1357,7 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};let do
     const cl=limpFt.map(v=>v<=-10?-1:v>=-4?1:0),lo=limpFt.filter(v=>v<=-10),hi=limpFt.filter(v=>v>=-4);let flips=0;for(let i=1;i<cl.length;i++)if(cl[i]&&cl[i-1]&&cl[i]!==cl[i-1])flips++;
     if(flips>=4&&lo.length>=3&&hi.length>=2){S.limpFuel=true;const md=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
      addMark('Fuel limiting active (short fuel trim switching between about '+md(lo).toFixed(0)+' % and '+md(hi).toFixed(0)+' % with the throttle locked)');log('Live data: short fuel trim flips between '+md(lo).toFixed(1)+' % and '+md(hi).toFixed(1)+' % while the throttle is locked: the engine computer is limiting fuel (limp-home)','ev')}}}
-  cur.fuel=rate;cur.econ=rate!=null&&cur[0x0D]>=10?rate/cur[0x0D]*100:null;
+  cur.fuel=rate;cur.econ=rate!=null&&cur[0x0D]>=ECON_MIN?rate/cur[0x0D]*100:null;
   if(sprayMode)sprayTick(now);if(idleMode)idleTick(now);if(ihcMode)ihcTick(now);tripTick(dt);perfTick(now);if(dynoMode)dynoTick(now);
   /* The log gets only readings the car answered in this round: a missed answer is an empty cell, not the last value again. */
   const fresh=k=>PIDS[k]?k in raw:k==='boost'?0x0B in raw:k==='air'?(0x10 in raw||0x0B in raw):k==='volt'?vNew:k==='econ'?(0x0D in raw&&cur.fuel!=null):k==='fuel'?(0x5E in raw||0x10 in raw||0x0B in raw):true;
@@ -1332,9 +1367,13 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};let do
      Rule of thumb for a 12 V car: above 10 V is fine, 9.6 to 10 V is weak, below 9.6 V the battery (or starter) needs testing. */
   const crankNote=()=>{const cv=crankV.filter(x=>now-x[0]<=10000).map(x=>x[1]);crankV.length=0;if(cv.length<3)return'';const m=Math.min(...cv);
    return', lowest cranking voltage '+m.toFixed(1)+' V ('+(m>=10?'battery OK':m>=9.6?'battery weak':'low: test the battery')+')'};
-  if(0x0C in raw&&cur[0x0C]>300&&engRan&&rpm0At!=null){const s=((now-rpm0At)/1000).toFixed(1),cn=crankNote();startAt=now;row.event=(row.event?row.event+'; ':'')+'Engine restarted after '+s+' s'+cn;log('Live data: engine restarted after '+s+' s'+cn,'ev')}
+  /* A stall does not always reach 0 rpm before the engine computer stops answering: engine speed under 500 rpm with the
+     manifold pressure up near the outside air pressure (no vacuum, so the engine is not pulling) counts as stopped too. */
+  const stallLow=engRan&&0x0C in raw&&cur[0x0C]>=50&&cur[0x0C]<500&&0x0B in raw&&cur[0x0B]>Math.min(90,(S.baro||100)-10);
+  const isStop=0x0C in raw&&(cur[0x0C]<50||stallLow);
+  if(0x0C in raw&&cur[0x0C]>300&&!isStop&&engRan&&rpm0At!=null){const s=((now-rpm0At)/1000).toFixed(1),cn=crankNote();startAt=now;liveFast(miss);row.event=(row.event?row.event+'; ':'')+'Engine restarted after '+s+' s'+cn;log('Live data: engine restarted after '+s+' s'+cn,'ev')}
   if(0x0C in raw&&cur[0x0C]<50)sawOff=true;
-  if(0x0C in raw&&cur[0x0C]>300&&!engRan&&sawOff){const cn=crankNote();startAt=now;row.event=(row.event?row.event+'; ':'')+'Engine started'+cn;log('Live data: engine started'+cn,'ev')}
+  if(0x0C in raw&&cur[0x0C]>300&&!engRan&&sawOff){const cn=crankNote();startAt=now;liveFast(miss);row.event=(row.event?row.event+'; ':'')+'Engine started'+cn;log('Live data: engine started'+cn,'ev')}
   /* Timing swing: a jump of more than 25° between two readings with the throttle nearly closed is the engine computer
      yanking spark to hold the idle or the torque; it is felt as a jerk. Logged at most every 5 s. */
   /* Only with a steady throttle (moved less than 0.5 % over the last second): then a jump is the engine computer fighting
@@ -1352,30 +1391,31 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};let do
     row.event=(row.event?row.event+'; ':'')+msg;log('Live data: '+msg,'ev');tone(660,300,3);if(CFG.voice)speak(tx('Risk of limp mode: keep the revs up'));$('#recMsg').textContent=tx('Risk of limp mode: keep the revs up')}}
   /* Throttle at rest, for telling a stall from a normal stop: the lowest throttle (and pedal) seen with the engine running. */
   if(0x11 in raw&&cur[0x0C]>300)tpsIdle=tpsIdle==null?cur[0x11]:Math.min(tpsIdle,cur[0x11]);{const pd=cur[0x49]??cur[0x4A];if((0x49 in raw||0x4A in raw)&&pd!=null)pedMin=pedMin==null?pd:Math.min(pedMin,pd)}
-  if(0x0C in raw&&cur[0x0C]<50&&engRan&&rpm0At==null){
+  if(isStop&&engRan&&rpm0At==null){
    /* Engine stopped while moving or with the throttle open: a possible stall. Standing still with the throttle closed: a
       normal stop (key off). Judged on the last speed reading and the throttle over the last 2.5 s before the stop. */
    const tc=Date.now()-2500,lr=ring.filter(r=>r.t>=tc&&!r.event?.startsWith?.('Logging')).concat([cur]),mxOf=k=>{const v=lr.map(r=>r[k]).filter(x=>x!=null);return v.length?Math.max(...v):null};
    const spd=(lr.filter(r=>r[0x0D]!=null).pop()||{})[0x0D]??null,tps=mxOf(0x11),ped=mxOf(0x49)??mxOf(0x4A);
    const open=ped!=null&&pedMin!=null?ped-pedMin>3:tps!=null&&tpsIdle!=null?tps-tpsIdle>2:null;
    let what='Engine stopped';if(spd>0||open)what='Engine stopped while moving (possible stall: '+[spd!=null?Math.round(spd)+' km/h':'',open?'throttle open'+(tps!=null?' '+tps.toFixed(1)+' %':''):''].filter(Boolean).join(', ')+')';
-   else if(spd===0&&open===false)what='Engine stopped (normal stop: standing still, throttle closed)';
+   else if(spd===0&&open===false&&!stallLow)what='Engine stopped (normal stop: standing still, throttle closed)';
+   if(stallLow&&!/possible stall/.test(what))what='Engine stopped (possible stall: '+Math.round(cur[0x0C])+' rpm with manifold pressure '+Math.round(cur[0x0B])+' kPa'+(spd>0?', '+Math.round(spd)+' km/h':'')+')';
    row.event=(row.event?row.event+'; ':'')+what;log('Live data: '+what.toLowerCase()+' (0 rpm)','ev')}
   /* Ignition off: the engine computer goes quiet. If it stops answering while the engine was stopping, end the log
      instead of writing empty rows until the adapter gives up. */
   if(0x0C in raw){lastRpm=cur[0x0C];quietAt=null}else if(!answered&&!Object.keys(raw).length){quietAt??=now;if(engRan&&lastRpm!=null&&lastRpm<500&&now-quietAt>=3000){
    row.event=(row.event?row.event+'; ':'')+'Engine off (engine computer stopped answering)';log('Live data: the engine stopped and the engine computer stopped answering (ignition off). Logging stopped.','ev');
-   $('#recMsg').textContent=tx('Engine off: logging stopped.');liveOn=false}}
+   $('#recMsg').textContent=tx('Engine off: logging stopped.');liveWhy='ignition off';liveOn=false}}
   /* Engine off: once the engine has run, 5 s of 0 rpm ends the log cleanly. With the key still on, the manifold
      pressure should equal the outside air pressure, so that moment doubles as a free MAP sensor check. */
-  if(0x0C in raw){if(cur[0x0C]>300){engRan=true;rpm0At=null}else if(cur[0x0C]<50){if(rpm0At==null){rpm0At=now;offMap=[]}if(0x0B in raw)offMap.push([now,cur[0x0B]]);if(engRan&&now-rpm0At>=5000){
+  if(0x0C in raw){if(cur[0x0C]>300&&!isStop){engRan=true;rpm0At=null}else if(isStop){if(rpm0At==null){rpm0At=now;offMap=[]}if(0x0B in raw)offMap.push([now,cur[0x0B]]);if(engRan&&cur[0x0C]<50&&now-rpm0At>=5000){
    /* The MAP check needs a settled reading: while the starter cranks, the pressure jumps around, so no verdict then. */
    const mw=offMap.filter(x=>now-x[0]<=2000).map(x=>x[1]),settled=mw.length>=2&&Math.max(...mw)-Math.min(...mw)<=3;
    const map=settled?cur[0x0B]:null,baro=sup(0x33)?S.baro:null,ok=map==null?null:baro!=null?Math.abs(map-baro)<=3:map>=98&&map<=103;
    const note=map==null?'':'; MAP '+Math.round(map)+' kPa'+(baro!=null?' vs outside air '+Math.round(baro)+' kPa':'')+(ok?': sensor check OK':': MAP sensor check FAILED');
    row.event=(row.event?row.event+'; ':'')+'Engine off'+note;log('Live data: engine off'+note+'. Logging stopped.','ev');
    $('#recMsg').textContent=map==null?tx('Engine off: logging stopped.'):ok?txf('Engine off: logging stopped. Manifold pressure {v} kPa matches the outside air pressure, so the MAP sensor reads correctly.',{v:Math.round(map)}):txf('Engine off: logging stopped. Manifold pressure {v} kPa should equal the outside air pressure with the engine off. Check the MAP sensor and its hose.',{v:Math.round(map)});
-   liveOn=false}}}
+   liveWhy='engine off';liveOn=false}}}
   /* Fault codes while logging: stored (03) and pending (07) every 30 s, then the freeze frame (Mode 02) after a new code.
      One request per round, slotted in between the normal readings, so the log keeps its pace. They wait 15 s after the
      engine starts and while the car only answers one reading at a time, when an extra request costs the most. A code read
@@ -1396,16 +1436,28 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;gHold={};let do
     if(codeKnown==null){codeKnown=K.codeKnown=new Set(all.map(c=>c[0]+c[1]));if(all.length){row.event=(row.event?row.event+'; ':'')+'Codes at start: '+all.map(c=>c[0]+' ('+c[1]+')').join(', ')}}
     else{const nw=all.filter(c=>!codeKnown.has(c[0]+c[1]));nw.forEach(c=>codeKnown.add(c[0]+c[1]));if(nw.length){const t=nw.map(c=>c[0]+' ('+c[1]+'): '+describe(c[0])).join(', ');row.event=(row.event?row.event+'; ':'')+'New code: '+t;log('Live data: new fault code '+t,'ev');tone(880,200,2);$('#recMsg').textContent=tx('New fault code')+': '+nw.map(c=>c[0]).join(', ');
      /* One freeze frame per new code, read over the next rounds (most cars keep one frame, for the first code). */
-     for(const c of nw)if(!ffQ.some(f=>f.code===c[0]))ffQ.push({code:c[0],dtc:null,at:now,tries:0})}}
+     for(const c of nw)if(!ffQ.some(f=>f.code===c[0]))ffQ.push({code:c[0],dtc:null,at:now,tries:0});
+     /* A new throttle code that makes the engine computer limit power (P2110 forced limited rpm and the like) is limp-home
+        even when the throttle reading doesn't show it; it lasts until the engine stops. */
+     const lc=nw.find(c=>LIMP_DTC.has(c[0]));if(lc&&!S.limp&&cur[0x0C]>300){S.limp=S.limpCode=true;S.limpTp=cur[0x11]??null;S.limpAt=now;limpFt.length=0;S.limpFuel=false;row.event=(row.event?row.event+'; ':'')+'Limp-home started (new code '+lc[0]+')';limpSave(now);tone(520,250,3);if(CFG.voice)speak('Throttle in limp-home position');log('Live data: new code '+lc[0]+' puts the engine in limp-home mode','ev')}}}
     if(S.codes){S.codes.stored=st;S.codes.pending=pe;try{renderHome()}catch(e){}}}}}catch(e){codeStep=0}}
   /* A round where the car answered nothing makes no row (the adapter's own voltage alone is not a reading of the car). */
   if(!Object.keys(raw).length&&!row.event){try{renderLive()}catch(e){}continue}
+  /* A silent stretch of more than 5 s (the car or the adapter stopped answering) is written into the log where the
+     readings come back, so a gap can't hide inside a session that looks continuous. */
+  if(Object.keys(raw).length){if(K.dataT!=null&&row.t-K.dataT>GAP_MS){const g=Math.round((row.t-K.dataT)/1000);row.event=(row.event?row.event+'; ':'')+'No data for '+g+' s';log('Live data: no readings for '+g+' s','ev')}K.dataT=row.t}
+  /* A row is written only when a reading changed: the same values again within a second (the car or the simulator had
+     nothing new yet) add nothing to the log. At least one row a second is kept, so a steady engine still shows. */
+  {const ks=Object.keys(row).filter(k=>k!=='t'&&k!=='event'),L=K.lastRow;
+   if(!row.event&&L&&row.t-L.t<1000&&ks.length===L.ks.length&&ks.every(k=>L.r[k]===row[k])){try{checkAlerts();renderLive()}catch(err){}continue}
+   K.lastRow={t:row.t,r:row,ks}}
   ring.push(row);if(ring.length>6600)ring.splice(0,ring.length-6000);if(rec)recRows.push(row);slogRow(row);
   try{checkAlerts();renderLive()}catch(err){console.error('render frame skipped',err)}if(now-tr>1000){$('#liveRate').textContent=`${(n*1000/(now-tr)).toFixed(1)} readings per second`;n=0;tr=now}}}
+ catch(e){liveWhy='error: '+(e?.message||e);console.error('live data stopped',e);log('Live data stopped by an error: '+(e?.message||e),'ev')}
  finally{if(markQ.length){logEvent(markQ.join('; '));markQ=[]}
   /* A dropped adapter link being reconnected: the log stays open (same saved log) until the reconnect works or gives up. */
-  if(liveDrop){logEvent('Adapter link dropped; reconnecting');liveOn=false;slogFlush()}else{logEvent(S.conn?'Logging stopped':'Logging stopped: adapter disconnected');liveOn=false}perfMode=false;if(sprayMode){sprayMode=false;$('#btnSpray').textContent=tx('Start spray test')}idleMode=false;if(ihcMode)ihcDone();if(!liveDrop)slogFlush(true);try{liveLock?.release()}catch(e){}liveLock=null;$('#btnLive').textContent='Start live data';$('#btnPerf').textContent='Start performance mode';busy(false);done()}}
-$('#btnLive').onclick=()=>liveOn?(liveOn=false):startLive();
+  if(liveDrop){logEvent('Adapter link dropped');liveOn=false;slogFlush()}else{logEvent('Logging stopped: '+(liveWhy||(S.conn?'stopped':'adapter link lost')));liveOn=false}liveWhy=null;perfMode=false;if(sprayMode){sprayMode=false;$('#btnSpray').textContent=tx('Start spray test')}idleMode=false;if(ihcMode)ihcDone();if(!liveDrop)slogFlush(true);try{liveLock?.release()}catch(e){}liveLock=null;$('#btnLive').textContent='Start live data';$('#btnPerf').textContent='Start performance mode';busy(false);done()}}
+$('#btnLive').onclick=()=>liveOn?(liveWhy='stopped by user',liveOn=false):startLive();
 $('#btnGHold').onclick=()=>{gHold={};renderLive()};
 $('#gauges').onclick=e=>{const g=e.target.closest('.gauge.tap');if(!g)return;const i=+g.dataset.g;const k=GAUGES[i][0];if(!convertible(meta(k)[1]))return;CFG.gUnit??={};CFG.gUnit[i]=((CFG.gUnit||{})[i]||CFG.units)==='imperial'?'metric':'imperial';saveCfg();renderLive()};
 function renderLive(){
@@ -1454,7 +1506,7 @@ function applyHud(){const h=$('#hud');h.style.setProperty('--hc',(HCFG.col&&HCFG
 function hudOpts(v,none){const ks=[...new Set(Object.keys(PIDS).filter(sup).concat(['92'],Object.keys(VIRT)))];return(none?`<option value="">Off</option>`:'')+ks.map(k=>`<option value="${k}" ${String(v)===k?'selected':''}>${esc(meta(hk(k))[0])}</option>`).join('')}
 function hudForm(){$('#hcMain').innerHTML=hudOpts(HCFG.main);[0,1,2].forEach(i=>$('#hc'+i).innerHTML=hudOpts(HCFG.side[i]||'',true));$('#hcStyle').value=HCFG.style;$('#hcShift').value=HCFG.shift;$('#hcDim').value=HCFG.dim;$('#hcWarn').checked=HCFG.warn;
  $('#hcCol').replaceChildren(...HUD_COLS.map(([c,n])=>{const b=swatch({type:'button',title:n,ariaLabel:n},{col:c},c===(HCFG.col||'auto'),c==='auto'?accentCol():c);if(c==='auto'){b.style.outline='2px dashed #fff';b.style.outlineOffset='-6px'}return b}))}
-const hudNum=(k,v)=>{const[x,u]=fv(k,v);if(x==='–')return['–',u];return[/rpm|km\/h|mph|%|°C|°F|kPa/.test(u)?String(Math.round(parseFloat(x))):x,u]};
+const hudNum=(k,v)=>{if(k==='econ'&&v==null&&cur.fuel!=null&&!(cur[0x0D]>=ECON_MIN))return fv('fuel',cur.fuel);const[x,u]=fv(k,v);if(x==='–')return['–',u];return[/rpm|km\/h|mph|%|°C|°F|kPa/.test(u)?String(Math.round(parseFloat(x))):x,u]};
 function renderHud(){raceTick();if(HCFG.style==='race'){renderRace();$('#hudRaceBtn').textContent='Normal mode'}else $('#hudRaceBtn').textContent='Race mode';
  {const w=$('#hudWarn');const al=$('#alert');w.hidden=!(HCFG.warn&&al&&!al.hidden&&al.textContent);w.textContent=w.hidden?'':al.textContent}
  if(HCFG.style==='race')return;const m=hk(HCFG.main);const[x,u]=hudNum(m,cur[m]);const mna=typeof m==='number'&&S.supported.size&&!S.supported.has(m);$('#hudSpd').textContent=mna?'N/A':x;$('#hudU').textContent=u;
@@ -1601,14 +1653,14 @@ const csvOrder=k=>isNaN(+k)?1000+(CSV_VIRT.indexOf(k)+1||99):+k;
 function csvLabel(k,rows){if(k==='air')return'Air flow (estimate from manifold pressure, 85 % volumetric efficiency)';
  if(k==='fuel')return rows.some(r=>r[0x5E]!=null)?'Fuel flow (from the car)':'Fuel flow (estimate from air flow, air/fuel 14.7, 745 g/L petrol)';return meta(k)[0]}
 /* What the log was made with, kept with every saved log so an old export still explains itself. */
-function logMeta(){if(!S.name)return null;return{app:appVer(),adapter:[S.name,S.elmVer].filter(Boolean).join(', '),proto:PROTO[elm.proto]||'',vin:S.vin||'',
+function logMeta(){if(!S.name)return null;return{src:isDemoConn()?'demo':'car',app:appVer(),adapter:[S.name,S.elmVer].filter(Boolean).join(', '),proto:PROTO[elm.proto]||'',vin:S.vin||'',
  air:sup(0x10)?'from the car\'s air flow sensor':'estimate from manifold pressure, 85 % volumetric efficiency, '+(CFG.disp||2)+' L engine'}}
 function metaLine(m,noVin){if(!m)return'';return'Info: '+['SuraObd2 '+m.app,m.adapter&&'adapter '+m.adapter,m.proto&&'protocol '+m.proto,m.vin&&!noVin&&'VIN '+m.vin,m.air&&'air flow '+m.air].filter(Boolean).join('; ')}
 /* o.meta: the saved log's own info (null for a log saved before it was kept); without o, the current connection's.
    o.noVin leaves the VIN out (for problem reports). */
 function csv(rows,o){const live=!rows;rows=rows||(recRows.length?recRows:ring);if(!rows.length)return'';o=o||{};const mt=o.meta!==undefined?o.meta:live||rows===recRows||rows===ring?logMeta():null;
  const keys=[...new Set([...CSV_CORE.map(String),...rows.flatMap(r=>Object.keys(r))])].filter(k=>k!=='t'&&k!=='event'&&(CSV_CORE.map(String).includes(k)||rows.some(r=>r[k]!=null))).sort((a,b)=>csvOrder(a)-csvOrder(b));
- const t0=rows[0].t,sum=csvSummary(rows),info=metaLine(mt,o.noVin);if(sum)rows=[{t:t0,event:sum},...rows];if(info)rows=[{t:t0,event:info},...rows];
+ const t0=rows[0].t,sum=csvSummary(rows),info=metaLine(mt,o.noVin);if(sum)rows=[{t:t0,event:sum},...rows];if(info)rows=[{t:t0,event:info},...rows];if(mt)rows=[{t:t0,event:isDemoMeta(mt)?'Source: demo (simulated car, not a real drive)':'Source: car'},...rows];
  const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
  return[['time_s','time_iso','clock',...keys.map(k=>`${csvLabel(k,rows)} (${conv(0,meta(k)[1])[1]})`),'event'].map(q).join(','),
   ...rows.map(r=>[((r.t-t0)/1000).toFixed(2),new Date(r.t).toISOString(),clk(r.t),...keys.map(k=>r[k]==null?'':fv(k,r[k])[0]),r.event?q(r.event):''].join(','))].join('\n')}
@@ -1632,7 +1684,10 @@ function csvSummary(rows){const d=rows.filter(r=>!r.event||Object.keys(r).length
  const codes=[...new Set([...ev.matchAll(/(?:New code|Codes at start):? ([^;]*)/g)].flatMap(m=>m[1].match(/[PCBU][0-9A-F]{4}/g)||[]))];
  const cranks=[...ev.matchAll(/lowest cranking voltage (\d+(?:\.\d+)?) V/g)].map(m=>+m[1]);
  const min=(rows[rows.length-1].t-rows[0].t)/60000,r=mx(0x0C),v=mx(0x0D),st=driveStats(rows);const f1=x=>x.toFixed(1);
- return'Summary: '+[Math.floor(min)+' min '+Math.round(min%1*60)+' s',r!=null?'max '+Math.round(r)+' rpm':'',v!=null?'max '+Math.round(v)+' km/h':'',
+ /* Silent stretches over 5 s between readings: the time logged and the time with no data are given apart. */
+ let gapS=0,pt=null;for(const x of d){if(!Object.keys(x).some(k=>k!=='t'&&k!=='event'))continue;if(pt!=null&&x.t-pt>GAP_MS)gapS+=(x.t-pt)/1000;pt=x.t}
+ const ms=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+' min '+s%60+' s'};
+ return'Summary: '+[ms(min*60)+(gapS?' (logged '+ms(min*60-gapS)+', no data '+ms(gapS)+')':''),r!=null?'max '+Math.round(r)+' rpm':'',v!=null?'max '+Math.round(v)+' km/h':'',
   n(/Limp-home started/g)+' limp-home episode(s)'+(lim.length?' ('+lim.join(', ')+')':''),n(/Timing swing/g)+' timing swing(s)',n(/Engine stopped/g)+' engine stop(s)',
   n(/possible stall/g)?n(/possible stall/g)+' possible stall(s)':'',n(/Risk of limp mode/g)?n(/Risk of limp mode/g)+' limp-mode risk warning(s)':'',
   cranks.length?'lowest cranking voltage '+f1(Math.min(...cranks))+' V':'',
@@ -1646,13 +1701,15 @@ function clk(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${p(d.
 /* Date and time in lists and exports: 2026-12-18 20:51:51 in every language, so logs line up when compared. */
 function dtStr(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${clk(t)}`}
 function fileStamp(t,secs){const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${secs?p(d.getSeconds()):''}`}
-function csvName(t){return`suraobd2-${appVer()}-${fileStamp(t??(recRows[0]||ring[0]||{t:Date.now()}).t)}.csv`}
+/* Logs from a demo car (or a replay in the simulator) say so in the file name and in a Source line at the top. */
+const isDemoMeta=m=>m?.src?m.src==='demo':/^Demo/.test(m?.adapter||'');
+function csvName(t,m){return`suraobd2-${isDemoMeta(m===undefined?logMeta():m)?'demo-':''}${appVer()}-${fileStamp(t??(recRows[0]||ring[0]||{t:Date.now()}).t)}.csv`}
 /* Downloads: the desktop app's own save dialog; on iPhone, iPad and Android the share sheet (Save to Files), because
    iOS browsers such as Bluefy ignore download links; otherwise a normal download, and the text in a new tab as a last resort. */
-const MIME={csv:'text/csv',html:'text/html',json:'application/json',txt:'text/plain'};
+const MIME={csv:'text/csv',html:'text/html',json:'application/json',txt:'text/plain',zip:'application/zip'};
 let saveIntercept=null;
 async function saveFile(name,text,msgEl){msgEl=msgEl||{};if(saveIntercept){const f=saveIntercept;saveIntercept=null;return f(name,text,msgEl)}const type=MIME[name.split('.').pop()]||'text/plain';
- if(window.claude?.use){const dl=await claude.use('downloads').catch(()=>null);if(dl){try{await dl.save({filename:name,data:text});msgEl.textContent=tx('Saved.')}catch(e){msgEl.textContent=tx('Save was declined; use Copy instead.')}return}}
+ if(window.claude?.use&&typeof text==='string'){const dl=await claude.use('downloads').catch(()=>null);if(dl){try{await dl.save({filename:name,data:text});msgEl.textContent=tx('Saved.')}catch(e){msgEl.textContent=tx('Save was declined; use Copy instead.')}return}}
  const mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  if(mobile&&navigator.share){let f=null;try{f=new File([text],name,{type})}catch(e){}
   if(f&&(!navigator.canShare||navigator.canShare({files:[f]}))){try{await navigator.share({files:[f],title:name});msgEl.textContent=tx('Shared. Choose Save to Files to keep it.');return}catch(e){if(e.name==='AbortError'){msgEl.textContent='';return}}}}
@@ -1667,7 +1724,7 @@ const trip=Object.assign({dist:0,fuel:0,time:0,idle:0,vmax:0},store.get('trip',{
 function tripTick(dt){if(!(dt>0&&dt<5))return;const v=cur[0x0D];trip.time+=dt;if(v!=null){trip.dist+=v*dt/3600;trip.vmax=Math.max(trip.vmax,v);if(v<1)trip.idle+=dt}if(cur.fuel!=null)trip.fuel+=cur.fuel*dt/3600;if(Math.random()<.05)store.set('trip',trip)}
 const hms=s=>{s=Math.round(s);return`${Math.floor(s/3600)}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
 function renderTrip(){renderCost?.();const avgE=trip.dist>0.1&&trip.fuel>0.01?trip.fuel/trip.dist*100:null;const t=[['Distance',fv(0x31,trip.dist)],['Driving time',[hms(trip.time),'']],['Idle time',[hms(trip.idle),'']],['Average speed',fv(0x0D,trip.time>0?trip.dist/(trip.time/3600):null)],['Top speed',fv(0x0D,trip.vmax||null)],
-  ['Fuel used',(()=>{const[x,u]=conv(trip.fuel,'L');return[x.toFixed(2),u]})()],['Average economy',fv('econ',avgE)],['Instant economy',cur[0x0D]>3?fv('econ',cur.econ):['–','idle']],['Fuel flow now',fv('fuel',cur.fuel)]];
+  ['Fuel used',(()=>{const[x,u]=conv(trip.fuel,'L');return[x.toFixed(2),u]})()],['Average economy',fv('econ',avgE)],['Instant economy',cur[0x0D]>=ECON_MIN?fv('econ',cur.econ):fv('fuel',cur.fuel)],['Fuel flow now',fv('fuel',cur.fuel)]];
  $('#tripGrid').innerHTML=t.map(([k,[v,u]])=>`<div class="card"><div class="k">${k}</div><div class="big">${esc(v)}<small>${esc(u)}</small></div></div>`).join('')+(CFG.fuel==='diesel'&&!S.supported.has(0x5E)?'<p class="note">This diesel does not report fuel rate, so fuel figures are not available.</p>':'')}
 $('#btnTripReset').onclick=()=>{Object.assign(trip,{dist:0,fuel:0,time:0,idle:0,vmax:0});store.set('trip',trip);renderTrip()};
 
@@ -1700,7 +1757,7 @@ let sprayMode=false,sprayH=[],sprayLast=0;
 function tone(f,ms,n=1){try{audio??=new AudioContext();for(let i=0;i<n;i++){const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;g.gain.value=.18;o.connect(g).connect(audio.destination);const t=audio.currentTime+i*(ms/1000+.08);o.start(t);o.stop(t+ms/1000)}}catch(e){}}
 $('#btnSpray').onclick=()=>{if(!S.conn){$('#sprayMsg').textContent=tx('Connect first.');return}sprayMode=!sprayMode;perfMode=dynoMode=idleMode=ihcMode=false;
  $('#btnSpray').textContent=tx(sprayMode?'Stop spray test':'Start spray test');
- if(sprayMode){sprayH=[];$('#sprayHits').innerHTML='';$('#sprayAirHint').textContent=airHint();$('#sprayMsg').textContent=tx('Watching. Spray now.');tone(660,120);liveOn?0:startLive()}else{liveOn=false;$('#sprayMsg').textContent=''}};
+ if(sprayMode){sprayH=[];$('#sprayHits').innerHTML='';$('#sprayAirHint').textContent=airHint();$('#sprayMsg').textContent=tx('Watching. Spray now.');tone(660,120);liveOn?0:startLive()}else{liveWhy='stopped by user';liveOn=false;$('#sprayMsg').textContent=''}};
 $('#btnSprayMark').onclick=()=>{const l=$('#sprayLabel').value.trim().slice(0,60);addMark('Spray spot '+(++markN)+' (manual)'+(l?': '+l:''));sprayHit(l||tx('Your mark'))};
 function sprayHit(why){const r=cur[0x0C],st=cur[0x06];
  $('#sprayHits').insertAdjacentHTML('afterbegin',`<div class="note" style="margin:6px 0">${clk(Date.now())} · ${esc(why)} · ${r!=null?Math.round(r)+' rpm':''} ${st!=null?'· STFT '+st.toFixed(1)+' %':''}</div>`)}
@@ -1730,18 +1787,34 @@ async function slogFlush(end){slogAt=Date.now();const c=slogCur;if(end)slogCur=n
  try{await slogTx('readwrite',st=>st.put({id:c.id,t1:c.rows[c.rows.length-1].t,n:c.rows.length,rows:c.rows,meta:c.meta||null}));
   const all=await slogTx('readonly',st=>st.getAllKeys());for(const k of(all||[]).sort((a,b)=>b-a).slice(20))await slogTx('readwrite',st=>st.delete(k));if(end)slogList()}catch(e){}}
 async function slogList(){const el=$('#slogList');if(!el)return;let all=[];try{all=(await slogTx('readonly',st=>st.getAll()))||[]}catch(e){el.innerHTML=`<p class="mut">${tx('Saved logs are not available in this browser.')}</p>`;return}
- all.sort((a,b)=>b.id-a.id);if(!all.length){el.innerHTML=`<p class="mut">${tx('None yet.')}</p>`;return}
- el.innerHTML=all.map(l=>`<div class="row" style="align-items:center"><input type="checkbox" data-lcmp="${l.id}" aria-label="${tx('Compare')}" style="width:22px;height:22px;flex:0 0 auto"><span>${dtStr(l.id)} · ${Math.max(1,Math.round((l.t1-l.id)/60000))} min · ${txf('{n} rows',{n:l.n})}</span><button data-free data-ldl="${l.id}">${tx('Download CSV')}</button><button data-free data-lrp="${l.id}">${tx('Replay')}</button><button data-free data-ldel="${l.id}">${tx('Delete')}</button></div>`).join('')+`<div class="row"><button data-free id="logCmp">${tx('Compare the 2 ticked logs')}</button><button data-free id="logClr">${tx('Delete all saved logs')}</button><span id="slogMsg" class="mut"></span></div><div id="logCmpOut"></div>`;
+ all.sort((a,b)=>b.id-a.id);baseCard();if(!all.length){el.innerHTML=`<p class="mut">${tx('None yet.')}</p>`;return}
+ /* Maintenance entries sit among the logs by date, so a log from after a repair is easy to tell from one before it. */
+ const mt=[...MAINT].sort((a,b)=>maintKey(b)-maintKey(a)),mrow=m=>`<div class="row mtRow" style="align-items:center;margin:2px 0"><span class="tag">${tx('Maintenance')}</span><span>${esc(m.d)} · ${esc(m.what)}${m.pn?' · '+esc(m.pn):''}${m.km!=null?' · '+esc(rpDistTxt(m.km)):''}</span></div>`;
+ const mtBefore=l=>{let o='';while(mt.length&&maintKey(mt[0])>l.id)o+=mrow(mt.shift());return o};
+ el.innerHTML=all.map(l=>mtBefore(l)+`<div class="row" style="align-items:center"><input type="checkbox" data-lcmp="${l.id}" aria-label="${tx('Compare')}" style="width:22px;height:22px;flex:0 0 auto"><span>${dtStr(l.id)} · ${Math.max(1,Math.round((l.t1-l.id)/60000))} min · ${txf('{n} rows',{n:l.n})}</span><button data-free data-ldl="${l.id}">${tx('Download CSV')}</button><button data-free data-lrep="${l.id}">${tx('Report')}</button><button data-free data-lrp="${l.id}">${tx('Replay')}</button><button data-free data-ldel="${l.id}">${tx('Delete')}</button></div>`).join('')+mt.map(mrow).join('')+`<div class="row"><button data-free id="logCmp">${tx('Compare the 2 ticked logs')}</button><button data-free id="logBaseSet">${tx('Save the ticked log as baseline')}</button><button data-free id="logBaseCmp">${tx('Compare the ticked log with the baseline')}</button><button data-free id="logZip">${tx('Download all as one zip')}</button><button data-free id="logClr">${tx('Delete all saved logs')}</button><span id="slogMsg" class="mut"></span></div><div id="logCmpOut"></div>`;
+ const ticked=()=>[...el.querySelectorAll('[data-lcmp]:checked')].map(b=>all.find(x=>x.id===+b.dataset.lcmp));
+ $('#logBaseSet').onclick=()=>{const t=ticked();if(t.length!==1){$('#slogMsg').textContent=tx('Tick exactly 1 log, for example a drive from before the repair.');return}logBase={t:t[0].id,st:logStats(t[0])};store.set('logbase',logBase);$('#slogMsg').textContent=tx('Baseline saved.');baseCard()};
+ $('#logBaseCmp').onclick=()=>{const t=ticked();if(!logBase){$('#slogMsg').textContent=tx('Save a baseline first: tick a log and press Save the ticked log as baseline.');return}if(t.length!==1){$('#slogMsg').textContent=tx('Tick exactly 1 log to compare with the baseline.');return}$('#slogMsg').textContent='';$('#logCmpOut').innerHTML=logCompare({id:logBase.t,st:logBase.st},t[0],true)};
+ $('#logZip').onclick=()=>zipAll($('#slogMsg'));
+ el.querySelectorAll('[data-lrep]').forEach(b=>b.onclick=()=>{const l=all.find(x=>x.id===+b.dataset.lrep),h=l&&driveReport(l);if(!h){$('#slogMsg').textContent=tx('This log is too short for a report.');return}saveFile(reportName(l),h,$('#slogMsg'))});
  $('#logCmp').onclick=()=>{const ids=[...el.querySelectorAll('[data-lcmp]:checked')].map(b=>+b.dataset.lcmp);if(ids.length!==2){$('#slogMsg').textContent=tx('Tick exactly 2 logs, for example one from before a repair and one from after.');return}$('#slogMsg').textContent='';
   const[a,b]=ids.sort((x,y)=>x-y).map(id=>all.find(x=>x.id===id));$('#logCmpOut').innerHTML=logCompare(a,b)};
- el.querySelectorAll('[data-ldl]').forEach(b=>b.onclick=async()=>{const l=all.find(x=>x.id===+b.dataset.ldl);saveFile(csvName(l.id),csv(l.rows,{meta:l.meta||null}),$('#slogMsg'))});
+ el.querySelectorAll('[data-ldl]').forEach(b=>b.onclick=async()=>{const l=all.find(x=>x.id===+b.dataset.ldl);saveFile(csvName(l.id,l.meta||null),csv(l.rows,{meta:l.meta||null}),$('#slogMsg'))});
  /* Replay: the simulator plays this log back as if it were the car, so live data, the graph, alarms and events run on it again. */
  el.querySelectorAll('[data-lrp]').forEach(b=>b.onclick=async()=>{if(S.conn){$('#slogMsg').textContent=tx('Disconnect first, then press Replay.');return}
   if(!replayLog(all.find(x=>x.id===+b.dataset.lrp))){$('#slogMsg').textContent=tx('This log is too short to replay.');return}
   $('#slogMsg').textContent=tx('Replaying in the simulator. Live data starts when connected.');$('#btnConn').click();for(let i=0;i<300&&!S.conn;i++)await sleep(100);if(S.conn&&!liveOn)startLive()});
  el.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=async()=>{await slogTx('readwrite',st=>st.delete(+b.dataset.ldel));slogList()});
  $('#logClr').onclick=async()=>{await slogTx('readwrite',st=>st.clear());slogList()}}
-slogList();
+/* Every saved log ends with a "Logging stopped: <reason>" event. Closing the app (or the phone killing it) can cut a log
+   off before that is written, so it is written as the page goes away, and any saved log still without one when the app
+   starts again gets it then, at the time of its last row. */
+const slogEnded=l=>{const e=l.rows[l.rows.length-1]?.event||'';return/^Logging stopped/.test(e)};
+async function slogRepair(){let all=[];try{all=(await slogTx('readonly',st=>st.getAll()))||[]}catch(e){return}
+ for(const l of all){if(!l.rows?.length||slogEnded(l))continue;const last=l.rows[l.rows.length-1],why=/^(Adapter link dropped|Logging paused)/.test(last.event||'')?'adapter link lost':'app closed';
+  l.rows.push({t:last.t,event:'Logging stopped: '+why});l.n=l.rows.length;try{await slogTx('readwrite',st=>st.put(l))}catch(e){}}}
+addEventListener('pagehide',()=>{if(!slogCur)return;if(liveOn){liveWhy='app closed';liveOn=false}if(!slogEnded(slogCur)){const row={t:Date.now(),event:'Logging stopped: '+(liveParked?'adapter link lost':'app closed')};ring.push(row);if(rec)recRows.push(row);slogCur.rows.push(row)}slogFlush(true)});
+slogRepair().finally(slogList);
 /* Before/after: the warm idle (standing still, engine running, coolant 75 °C or more) of two logs side by side, plus a few
    numbers about the whole drive. Pick one log from before a repair and one from after. */
 function logStats(l){const R=l.rows.filter(r=>!r.event||Object.keys(r).length>2),id=R.filter(r=>r[0x0D]===0&&r[0x0C]>300&&(r[0x05]==null||r[0x05]>=75));
@@ -1749,21 +1822,26 @@ function logStats(l){const R=l.rows.filter(r=>!r.event||Object.keys(r).length>2)
  const ev=l.rows.map(r=>r.event||'').join('; '),cnt=re=>(ev.match(re)||[]).length,mx=k=>{const v=R.map(r=>r[k]).filter(x=>x!=null);return v.length?Math.max(...v):null};
  return{n:id.length,rpm:av(id,r=>r[0x0C]),map:av(id,r=>r[0x0B]),tim:av(id,r=>r[0x0E]),air:av(id,r=>r[0x10]??r.air),stft:av(id,r=>r[0x06]),ltft:av(id,r=>r[0x07]),tps:av(id,r=>r[0x11]),
   min:(l.t1-l.id)/60000,maxrpm:mx(0x0C),limp:cnt(/Limp-home (started|suspected)/g),tsw:cnt(/Timing swing/g),...(d=>({leak:d.leak,floor:d.floorS}))(driveStats(l.rows))}}
-function logCompare(a,b){const A=logStats(a),B=logStats(b);
+/* a and b: saved logs, or a saved baseline ({id, st}). */
+/* No % for readings that already are a percentage or cross zero (timing, fuel trims, throttle). */
+const NO_PCT=new Set(['tim','stft','ltft','tps']);
+function logCompare(a,b,isBase){const A=a.st||logStats(a),B=b.st||logStats(b);
  const L=[['rpm','Idle speed','rpm',0],['map','Manifold pressure at idle','kPa',0],['tim','Ignition timing at idle','°',1],['air','Air flow at idle','g/s',1],['stft','Short fuel trim at idle','%',1],['ltft','Long fuel trim at idle','%',1],['tps','Throttle at idle','%',1],['min','Log length','min',0],['maxrpm','Highest engine speed','rpm',0],['limp','Limp-home episodes','',0],['tsw','Timing swings','',0],['leak','Leak score (timing swings per minute cruising)','/min',2],['floor','Time at the timing floor (-20°)','s',0]];
  const f=(v,d)=>v==null?'–':v.toFixed(d),dt=t=>dtStr(t);
- return`<div class="card" style="margin-top:10px"><div class="k">${tx('Before and after')}</div>
+ return`<div class="card" style="margin-top:10px"><div class="k">${tx(isBase?'Compared with the baseline':'Before and after')}</div><p class="mut" style="margin:4px 0">${esc(tx(isBase?'Baseline':'Before'))}: ${esc(dt(a.id))} · ${esc(tx('After'))}: ${esc(dt(b.id))}</p>
  ${!A.n||!B.n?`<p class="mut">${tx('One of the logs has no warm idle (standing still, coolant 75 °C or more), so the idle rows are empty for it.')}</p>`:''}
- <table class="stack"><thead><tr><th></th><th style="text-align:right">${tx('Before')}<br><span class="mut">${esc(dt(a.id))}</span></th><th style="text-align:right">${tx('After')}<br><span class="mut">${esc(dt(b.id))}</span></th><th style="text-align:right">${tx('Change')}</th></tr></thead><tbody>
- ${L.map(([k,n,u,d])=>`<tr><td>${esc(tx(n))}</td><td class="r">${f(A[k],d)} ${u}</td><td class="r">${f(B[k],d)} ${u}</td><td class="r">${A[k]!=null&&B[k]!=null?(B[k]-A[k]>=0?'+':'')+f(B[k]-A[k],d):'–'}</td></tr>`).join('')}</tbody></table>
+ <table class="stack"><thead><tr><th></th><th style="text-align:right">${tx(isBase?'Baseline':'Before')}</th><th style="text-align:right">${tx('After')}</th><th style="text-align:right">${tx('Change')}</th><th style="text-align:right">%</th></tr></thead><tbody>
+ ${L.map(([k,n,u,d])=>{const ok=A[k]!=null&&B[k]!=null,pc=ok&&!NO_PCT.has(k)&&Math.abs(A[k])>1e-6?(B[k]-A[k])/Math.abs(A[k])*100:null;return`<tr><td>${esc(tx(n))}</td><td class="r">${f(A[k],d)} ${u}</td><td class="r">${f(B[k],d)} ${u}</td><td class="r">${ok?(B[k]-A[k]>=0?'+':'')+f(B[k]-A[k],d):'–'}</td><td class="r">${pc==null?'–':(Math.round(pc)>0?'+':Math.round(pc)<0?'-':'')+Math.abs(pc).toFixed(0)+' %'}</td></tr>`}).join('')}</tbody></table>
  <p class="tip">${tx('A vacuum leak that is fixed usually shows as a lower idle speed, lower manifold pressure at idle and ignition timing back above 0°.')}</p></div>`}
 
 /* ---------- saved files: one list of everything the app stores on the device, each with a download ---------- */
 async function renderFiles(){const el=$('#filesList');if(!el)return;const F=[];const st=Date.now();
  let logs=[];try{logs=(await slogTx('readonly',s=>s.getAll()))||[]}catch(e){}
- logs.sort((a,b)=>b.id-a.id).forEach(l=>F.push({g:'Drive logs',t:l.id,n:txf('{m} min · {n} rows',{m:Math.max(1,Math.round((l.t1-l.id)/60000)),n:l.n}),dl:()=>saveFile(csvName(l.id),csv(l.rows,{meta:l.meta||null}),$('#filesMsg')),del:async()=>{await slogTx('readwrite',s=>s.delete(l.id));slogList()}}));
+ logs.sort((a,b)=>b.id-a.id).forEach(l=>F.push({g:'Drive logs',t:l.id,n:txf('{m} min · {n} rows',{m:Math.max(1,Math.round((l.t1-l.id)/60000)),n:l.n}),dl:()=>saveFile(csvName(l.id,l.meta||null),csv(l.rows,{meta:l.meta||null}),$('#filesMsg')),del:async()=>{await slogTx('readwrite',s=>s.delete(l.id));slogList()}}));
+ logs.forEach(l=>{const h=driveReport(l);if(h)F.push({g:'Drive reports',t:l.id,n:tx('Drive report'),dl:()=>saveFile(reportName(l),h,$('#filesMsg'))})});
+ if(MAINT.length)F.push({g:'Maintenance',t:Math.max(...MAINT.map(m=>m.t)),n:txf('Maintenance log · {n} entries',{n:MAINT.length}),dl:()=>saveFile('suraobd2-maintenance.csv',maintCsv(MAINT),$('#filesMsg'))});
  if(recRows.length)F.push({g:'Drive logs',t:recRows[0].t,n:txf('Current recording · {n} rows',{n:recRows.length}),dl:()=>saveFile(csvName(recRows[0].t),csv(recRows),$('#filesMsg'))});
- limpRecs.forEach((r,i)=>F.push({g:'Limp-home recordings',t:r.t,n:txf('{n} rows',{n:r.rows.length}),dl:()=>saveFile(`suraobd2-limp-${fileStamp(r.t,1)}.csv`,csv(r.rows,{meta:r.meta||null}),$('#filesMsg')),del:()=>{limpRecs.splice(i,1);store.set('limprec',limpRecs);limpRender()}}));
+ limpRecs.forEach((r,i)=>F.push({g:'Limp-home recordings',t:r.t,n:txf('{n} rows',{n:r.rows.length}),dl:()=>saveFile(`suraobd2-${isDemoMeta(r.meta)?'demo-':''}limp-${fileStamp(r.t,1)}.csv`,csv(r.rows,{meta:r.meta||null}),$('#filesMsg')),del:()=>{limpRecs.splice(i,1);store.set('limprec',limpRecs);limpRender()}}));
  const h=store.get('hist',[]);if(h.length)F.push({g:'Scans',t:h[0].t,n:txf('Scan history · {n} scans',{n:h.length}),dl:()=>saveFile('suraobd2-scan-history.csv',histCsv(h),$('#filesMsg')),del:()=>{store.set('hist',[]);renderHistory()}});
  const hd=store.get('histDemo',[]);if(hd.length)F.push({g:'Scans',t:hd[0].t,n:txf('Demo scan history · {n} scans',{n:hd.length}),dl:()=>saveFile('suraobd2-demo-scan-history.csv',histCsv(hd,true),$('#filesMsg')),del:()=>{store.set('histDemo',[]);renderHistory()}});
  const pre=store.get('prescan',null);if(pre)F.push({g:'Scans',t:pre.t,n:tx('Pre-repair scan'),dl:()=>saveFile('suraobd2-pre-repair-'+(pre.vin||'car')+'-'+fileStamp(pre.t)+'.html',rpDoc(rpHtml(pre,null)),$('#filesMsg')),del:()=>{store.set('prescan',null);rpRenderDrop()}});
@@ -1780,13 +1858,135 @@ async function renderFiles(){const el=$('#filesList');if(!el)return;const F=[];c
  el.querySelectorAll('[data-fcp]').forEach(b=>b.onclick=()=>{saveIntercept=async(name,text)=>{try{await navigator.clipboard.writeText(text);$('#filesMsg').textContent=tx('Copied.')+' '+name}catch(e){$('#filesMsg').textContent=tx('Copy was blocked by the browser; use Save log.')}};F[+b.dataset.fcp].dl();saveIntercept=null});
  el.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=async()=>{if(!await ask(tx('Delete this file?'),tx('It is removed from this device and cannot be brought back.')))return;await F[+b.dataset.fdel].del();renderFiles()})}
 
+
+/* ---------- zip export: every saved log and file in one zip (stored, not compressed; no library needed) ---------- */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipFiles(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;const now=new Date();
+ const dosT=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1),dosD=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+ const used=new Set();
+ for(const f of files){let name=f.name;for(let i=2;used.has(name);i++)name=f.name.replace(/(\.\w+)?$/,'-'+i+'$1');used.add(name);
+  const nb=enc.encode(name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dosT,true);h.setUint16(12,dosD,true);
+  h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dosT,true);c.setUint16(14,dosD,true);
+  c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  parts.push(new Uint8Array(h.buffer),nb,data);cd.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length}
+ const cdLen=cd.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdLen,true);e.setUint32(16,off,true);
+ const all=[...parts,...cd,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}return out}
+async function zipAll(msgEl){const F=[];let logs=[];try{logs=(await slogTx('readonly',s=>s.getAll()))||[]}catch(e){}
+ for(const l of logs.sort((a,b)=>a.id-b.id))F.push({name:'drive-logs/'+csvName(l.id,l.meta||null),data:csv(l.rows,{meta:l.meta||null})});
+ limpRecs.forEach(r=>F.push({name:`limp-home/suraobd2-${isDemoMeta(r.meta)?'demo-':''}limp-${fileStamp(r.t,1)}.csv`,data:csv(r.rows,{meta:r.meta||null})}));
+ const h=store.get('hist',[]),hd=store.get('histDemo',[]);if(h.length)F.push({name:'suraobd2-scan-history.csv',data:histCsv(h)});if(hd.length)F.push({name:'suraobd2-demo-scan-history.csv',data:histCsv(hd,true)});
+ const mt=store.get('maint',[]);if(mt.length)F.push({name:'suraobd2-maintenance.csv',data:maintCsv(mt)});
+ if(!F.length){if(msgEl)msgEl.textContent=tx('Nothing saved yet.');return}
+ await saveFile('suraobd2-all-logs-'+fileStamp(Date.now())+'.zip',zipFiles(F),msgEl)}
+
+/* ---------- maintenance log: oil changes and parts fitted, shown among the saved logs by date ---------- */
+let MAINT=store.get('maint',[]);
+const maintKey=m=>{const d=new Date(m.d+'T12:00');return new Date(m.t).toDateString()===d.toDateString()?m.t:d.getTime()};
+function maintCsv(L){const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';return['"date","odometer_km","work","part_number","note","vin"',...[...L].sort((a,b)=>maintKey(a)-maintKey(b)).map(m=>[m.d,m.km??'',m.what,m.pn||'',m.note||'',m.vin||''].map(q).join(','))].join('\n')}
+function maintRender(){const el=$('#mtList');if(!el)return;const L=[...MAINT].sort((a,b)=>maintKey(b)-maintKey(a));
+ el.innerHTML=L.length?`<table class="stack"><thead><tr><th>${tx('Date')}</th><th>${tx('Odometer')}</th><th>${tx('Work or part')}</th><th>${tx('Part number')}</th><th></th></tr></thead><tbody>${L.map(m=>`<tr><td>${esc(m.d)}</td><td>${m.km!=null?esc(rpDistTxt(m.km)):'–'}</td><td>${esc(m.what)}${m.note?`<div class="tip">${esc(m.note)}</div>`:''}</td><td>${esc(m.pn||'–')}</td><td><button data-free data-mtdel="${m.t}">${tx('Delete')}</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty">${tx('No maintenance saved yet.')}</div>`}
+$('#mtD').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('#mtForm').onsubmit=e=>{e.preventDefault();const what=$('#mtWhat').value.trim().slice(0,80),d=$('#mtD').value;if(!what||!/^\d{4}-\d\d-\d\d$/.test(d)){$('#mtMsg').textContent=tx('Give a date and what was done.');return}
+ const kv=String($('#mtKm').value).trim().replace(',','.'),kn=kv===''?null:Number(kv);if(kn!=null&&(!Number.isFinite(kn)||kn<0||kn>2e6)){$('#mtMsg').textContent=tx('The odometer must be a number.');return}
+ const km=kn==null?null:Math.round(toMetric(kn,'km')*10)/10;
+ MAINT.push({t:Date.now(),d,km,what,pn:$('#mtPn').value.trim().slice(0,40),note:$('#mtNote').value.trim().slice(0,120),vin:S.vin||''});store.set('maint',MAINT);
+ for(const id of['#mtWhat','#mtPn','#mtNote','#mtKm'])$(id).value='';$('#mtMsg').textContent=tx('Saved.');maintRender();slogList()};
+$('#mtList').onclick=async e=>{const t=e.target.dataset.mtdel;if(t==null)return;if(!await ask(tx('Delete this entry?'),tx('It is removed from this device and cannot be brought back.')))return;MAINT=MAINT.filter(m=>m.t!==+t);store.set('maint',MAINT);maintRender();slogList()};
+$('#mtDl').onclick=()=>{if(!MAINT.length){$('#mtMsg').textContent=tx('No maintenance saved yet.');return}saveFile('suraobd2-maintenance.csv',maintCsv(MAINT),$('#mtMsg'))};
+$('#mtKmU').textContent=CFG.units==='imperial'?'mi':'km';
+/* After the rest of the script has run (the distance and text helpers are defined further down). */
+setTimeout(maintRender,0);
+
+/* ---------- baseline: save one drive log's numbers and compare later drives with it, with the change in % ---------- */
+let logBase=store.get('logbase',null);
+function baseCard(){const el=$('#baseCard');if(!el)return;if(!logBase){el.innerHTML='';return}const A=logBase.st,f=(v,d,u)=>v==null?'':v.toFixed(d)+' '+u;
+ el.innerHTML=`<div class="note" style="margin:8px 0"><b>${tx('Baseline')}:</b> ${esc(dtStr(logBase.t))} · ${[f(A.rpm,0,'rpm'),f(A.map,0,'kPa'),A.tim!=null?tx('timing')+' '+A.tim.toFixed(1)+'°':'',f(A.air,1,'g/s'),A.leak!=null?A.leak.toFixed(2)+' '+tx('swings/min'):'',A.floor!=null?Math.round(A.floor)+' s '+tx('at the timing floor'):''].filter(Boolean).map(esc).join(' · ')} <button data-free id="baseClr">${tx('Clear baseline')}</button></div>`;
+ $('#baseClr').onclick=()=>{logBase=null;store.set('logbase',null);baseCard()}}
+
+/* ---------- drive report: one page per saved log, to save (and print as PDF) or share with a mechanic ---------- */
+function driveReport(l){const rows=l.rows,d=rows.filter(r=>Object.keys(r).some(k=>k!=='t'&&k!=='event')),st=logStats(l),m=l.meta||{};if(d.length<2)return null;
+ const sum=csvSummary(rows).replace(/^Summary: /,''),t0=d[0].t,t1=d[d.length-1].t,W=760,H=220,P=36;
+ const codes=[...new Set(rows.map(r=>r.event||'').join('; ').match(/[PCBU][0-9A-F]{4}/g)||[])];
+ const ser=[[0x0C,'#d9480f','Engine speed (rpm)'],[0x0D,'#1971c2','Vehicle speed (km/h)'],[0x05,'#2b8a3e','Coolant (°C)']].filter(([k])=>d.some(r=>r[k]!=null));
+ const step=Math.max(1,Math.ceil(d.length/700));
+ const line=([k,c])=>{const pts=d.filter((r,i)=>r[k]!=null&&i%step===0),v=pts.map(r=>r[k]),mn=Math.min(...v),mx=Math.max(...v),rg=mx-mn||1;
+  return`<polyline fill="none" stroke="${c}" stroke-width="1.6" points="${pts.map(r=>`${(P+(r.t-t0)/(t1-t0||1)*(W-2*P)).toFixed(1)},${(H-P-(r[k]-mn)/rg*(H-2*P)).toFixed(1)}`).join(' ')}"/>`};
+ const evs=rows.filter(r=>r.event&&!/^(Logging started|Source:|Info:)/.test(r.event));
+ const marks=evs.filter(r=>/Limp|stall|Engine stopped|No data|New code|Reconnected|dropped/i.test(r.event)).map(r=>{const x=(P+(r.t-t0)/(t1-t0||1)*(W-2*P)).toFixed(1);return`<line x1="${x}" y1="${P}" x2="${x}" y2="${H-P}" stroke="#868e96" stroke-dasharray="3 3"/>`}).join('');
+ const f=(v,dd,u)=>v==null?'–':v.toFixed(dd)+(u?' '+u:'');
+ const base=[['Idle speed',f(st.rpm,0,'rpm')],['Manifold pressure at idle',f(st.map,0,'kPa')],['Ignition timing at idle',f(st.tim,1,'°')],['Air flow at idle',f(st.air,1,'g/s')],['Short / long fuel trim at idle',st.stft==null?'–':f(st.stft,1,'%')+' / '+f(st.ltft,1,'%')],['Leak score (timing swings per minute cruising)',f(st.leak,2,'/min')],['Time at the timing floor (-20°)',f(st.floor,0,'s')]];
+ const css='body{font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;margin:0;background:#fff}.pg{max-width:800px;margin:0 auto;padding:24px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:20px 0 6px;border-bottom:1px solid #ddd;padding-bottom:3px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:3px 6px;border-bottom:1px solid #eee;vertical-align:top}td.r{text-align:right;white-space:nowrap}.mut{color:#555}.code{font-family:ui-monospace,monospace;font-weight:700}.lg span{margin-right:14px}.demo{background:#fff3bf;padding:6px 10px;border-radius:6px}@media print{.pg{padding:0}}';
+ const html=`<div class="pg"><h1>${esc(tx('Drive report'))}</h1><div class="mut">${esc(dtStr(l.id))} · SuraObd2 ${esc(m.app||appVer())}${m.vin?' · VIN '+esc(m.vin):''}${m.adapter?' · '+esc(m.adapter):''}</div>
+ ${isDemoMeta(m)?`<p class="demo">${esc(tx('Demo: this drive came from the simulated car, not from a real car.'))}</p>`:''}
+ <h2>${esc(tx('Summary'))}</h2><p>${esc(sum)}</p>
+ <h2>${esc(tx('Fault codes'))}</h2><p>${codes.length?codes.map(c=>`<span class="code">${esc(c)}</span> ${esc(describe(c))}`).join('<br>'):esc(tx('None seen during this drive.'))}</p>
+ <h2>${esc(tx('Warm idle'))}</h2><table><tbody>${base.map(([k,v])=>`<tr><td>${esc(tx(k))}</td><td class="r">${esc(v)}</td></tr>`).join('')}</tbody></table>
+ <p class="mut">${st.n?esc(trf('Warm idle: {n} readings standing still with the coolant at 75 °C or more.',{n:st.n})):esc(tx('No warm idle in this drive, so the idle numbers are empty.'))}</p>
+ <h2>${esc(tx('Graph'))}</h2><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(tx('Graph'))}"><rect x="${P}" y="${P}" width="${W-2*P}" height="${H-2*P}" fill="none" stroke="#ddd"/>${marks}${ser.map(line).join('')}<text x="${P}" y="${H-10}" font-size="11" fill="#555">${esc(clk(t0))}</text><text x="${W-P}" y="${H-10}" font-size="11" fill="#555" text-anchor="end">${esc(clk(t1))}</text></svg>
+ <div class="lg">${ser.map(([,c,n])=>`<span><span style="color:${c}">■</span> ${esc(tx(n))}</span>`).join('')}<span class="mut">${esc(tx('each on its own scale; dashed lines mark events'))}</span></div>
+ <h2>${esc(tx('Events'))}</h2><table><tbody>${evs.slice(0,300).map(r=>`<tr><td class="r mut">${esc(clk(r.t))}</td><td>${esc(r.event)}</td></tr>`).join('')}</tbody></table>${evs.length>300?`<p class="mut">${esc(trf('{n} more events are in the CSV.',{n:evs.length-300}))}</p>`:''}
+ <p class="mut" style="margin-top:18px">${esc(tx('Readings come from the car over standard OBD2; air flow and fuel may be estimates. Guidance, not a diagnosis.'))}</p></div>`;
+ return'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SuraObd2 drive report '+esc(dtStr(l.id))+'</title><style>'+css+'</style></head><body>'+html+'</body></html>'}
+const reportName=l=>`suraobd2-${isDemoMeta(l.meta)?'demo-':''}drive-report-${fileStamp(l.id)}.html`;
+
+/* ---------- oxygen sensor test: front sensor switching and rear sensor steadiness at 2,500 rpm ---------- */
+async function o2Test(){const out=$('#o2Out'),msg=$('#o2Msg');if(!S.conn){msg.textContent=tx('Connect first.');return}if(liveOn){msg.textContent=tx('Stop live data first.');return}if(busyNow)return;
+ if(S.supported.size&&!sup(0x14)){out.innerHTML=`<div class="note">${esc(tx(sup(0x24)||sup(0x34)?'This car has a wideband (air/fuel ratio) front sensor. It does not switch between 0.1 and 0.9 V, so this test does not apply; use the Mode 06 results and the fuel trims instead.':'This car does not report the O2 sensor voltages (PID 0114) over standard OBD2.'))}</div>`;return}
+ busy(true);out.innerHTML='';const rd1=async p=>{const r=await mode01(p,1500);return r?r.d:null};
+ try{const ect=await rd1(0x05),ec=ect?ect[0]-40:null;
+  if(ec!=null&&ec<70){out.innerHTML=`<div class="note bad">${esc(trf('The engine is not warm yet (coolant {c} °C). Drive or idle until it is at least 70 °C, then run the test again.',{c:ec}))}</div>`;return}
+  /* Hold 2,500 rpm: wait up to 20 s for 2,000-3,000 rpm. */
+  let ok=0;for(let t0=Date.now();Date.now()-t0<20000&&S.conn;){const r=await rd1(0x0C),rpm=r?(r[0]*256+r[1])/4:null;msg.textContent=trf('Hold the engine at about 2,500 rpm. Now: {r} rpm',{r:rpm==null?'–':Math.round(rpm)});if(rpm>=2000&&rpm<=3000){if(++ok>=4)break}else ok=0;await sleep(250)}
+  const F=[],R=[],rp=[];const can=isCan(elm.proto)&&!S.noMulti,t0=Date.now();
+  while(Date.now()-t0<10000&&S.conn){const left=Math.ceil((10000-(Date.now()-t0))/1000);msg.textContent=trf('Measuring… {s} s left. Keep the engine at about 2,500 rpm.',{s:left});
+   if(can){const m=parse(await elm.send('01'+hex(0x14)+hex(0x15)+hex(0x0C),2000));for(const id of Object.keys(m).sort())for(const p of m[id]){if(p[0]!==0x41)continue;let j=1;while(j<p.length){const pid=p[j],L=LEN[pid];if(!L)break;const d=p.slice(j+1,j+1+L);if(pid===0x14&&d.length)F.push([Date.now(),d[0]/200]);if(pid===0x15&&d.length)R.push(d[0]/200);if(pid===0x0C&&d.length>1)rp.push((d[0]*256+d[1])/4);j+=1+L}}}
+   else{const a=await rd1(0x14);if(a)F.push([Date.now(),a[0]/200]);const b=sup(0x15)?await rd1(0x15):null;if(b)R.push(b[0]/200);const c=await rd1(0x0C);if(c)rp.push((c[0]*256+c[1])/4)}}
+  msg.textContent='';if(F.length<5){out.innerHTML=`<div class="note bad">${esc(tx('The front O2 sensor did not answer often enough to judge it.'))}</div>`;return}
+  /* A switch: from below 0.3 V (lean) to above 0.6 V (rich) or back. */
+  let sw=0,state=null;for(const[,v]of F){const s=v<0.3?'l':v>0.6?'r':null;if(s&&state&&s!==state)sw++;if(s)state=s}
+  const fv2=F.map(x=>x[1]),fmin=Math.min(...fv2),fmax=Math.max(...fv2),per10=sw*10000/Math.max(1,F[F.length-1][0]-F[0][0]);
+  const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,rpmA=rp.length?avg(rp):null;
+  let fV,fW;if(per10>=5&&fmax>=0.8&&fmin<=0.2){fV='Pass';fW=tx('The front sensor switches quickly between lean and rich, as it should.')}
+  else if(fmax<0.45){fV='Fail';fW=tx('The front sensor stays lean (low voltage). Look for an air leak, low fuel pressure or a worn sensor.')}
+  else if(fmin>0.45){fV='Fail';fW=tx('The front sensor stays rich (high voltage). Look for a leaking injector, high fuel pressure or a worn sensor.')}
+  else{fV='Fail';fW=tx('The front sensor switches too slowly or does not reach 0.1 and 0.9 V: a lazy or contaminated sensor is the usual cause.')}
+  let rV='',rW='';if(R.length>=5){const ra=avg(R),rr=Math.max(...R)-Math.min(...R);
+   if(rr<=0.3&&ra>=0.45&&ra<=0.8){rV='Pass';rW=tx('The rear sensor stays steady, so the catalyst is storing oxygen.')}
+   else if(rr>0.5){rV='Fail';rW=tx('The rear sensor swings like the front one: the catalyst is probably worn out.')}
+   else{rV='Check';rW=trf('The rear sensor sits at about {v} V; it should stay steady around 0.5 to 0.7 V.',{v:ra.toFixed(2)})}}
+  const tag=v=>`<span class="tag ${v==='Pass'?'ok':v==='Fail'?'hot':'warn'}">${esc(tx(v))}</span>`;
+  out.innerHTML=`<table class="stack"><thead><tr><th>${tx('Sensor')}</th><th>${tx('Result')}</th><th>${tx('Measured')}</th></tr></thead><tbody>
+   <tr><td>${tx('Front (B1S1, PID 0114)')}</td><td>${tag(fV)}</td><td>${esc(trf('{n} switches in 10 s, {a} to {b} V',{n:Math.round(per10),a:fmin.toFixed(2),b:fmax.toFixed(2)}))}<div class="tip">${esc(fW)}</div></td></tr>
+   ${rV?`<tr><td>${tx('Rear (B1S2, PID 0115)')}</td><td>${tag(rV)}</td><td>${esc(trf('{a} to {b} V, average {c} V',{a:Math.min(...R).toFixed(2),b:Math.max(...R).toFixed(2),c:avg(R).toFixed(2)}))}<div class="tip">${esc(rW)}</div></td></tr>`:''}
+   </tbody></table><p class="tip">${rpmA!=null?esc(trf('Average engine speed during the test: {r} rpm.',{r:Math.round(rpmA)}))+' ':''}${rpmA!=null&&(rpmA<2000||rpmA>3000)?esc(tx('That is outside 2,000 to 3,000 rpm, so the result may be off.'))+' ':''}${esc(tx('A good front sensor switches at least 5 times in 10 seconds. Guidance, not a diagnosis.'))}</p>`}
+ catch(e){msg.textContent=tx('The test stopped: ')+(e.message||e)}finally{busy(false)}}
+$('#btnO2').onclick=o2Test;
+$('#filesZip').onclick=()=>zipAll($('#filesMsg'));
+
+/* ---------- inspection: the next inspection date for this car ---------- */
+const inspKey=()=>S.vin||'_';
+function inspRender(){const inp=$('#motNext');if(!inp)return;const v=(CFG.insp||{})[inspKey()]||(CFG.insp||{})._||'';if(document.activeElement!==inp)inp.value=v;
+ const el=$('#motDays');if(!v){el.textContent='';return}const days=Math.round((new Date(v+'T00:00')-new Date(new Date().toDateString()))/86400000);
+ el.textContent=days>0?trf('in {n} days',{n:days}):days===0?tx('today'):trf('{n} days ago',{n:-days});el.style.color=days<0?'var(--hot)':days<=30?'var(--warn)':''}
+$('#motNext').onchange=e=>{const v=e.target.value;CFG.insp={...(CFG.insp||{})};if(v)CFG.insp[inspKey()]=v;else delete CFG.insp[inspKey()];saveCfg();inspRender()};
+setTimeout(inspRender,0);
+
+/* ---------- built-in drive warnings: limp-home, not charging, overheating, with sound and vibration ---------- */
+let lowVSince=null;
+function driveWarnings(){const out=[];if(CFG.driveWarn===false)return out;const rpm=cur[0x0C],v=cur[0x42]??cur.volt,ect=cur[0x05];
+ if(rpm>500&&v!=null&&v<13.2){lowVSince??=performance.now();if(performance.now()-lowVSince>10000)out.push(trf('Not charging: battery {v} V with the engine running',{v:v.toFixed(1)}))}else lowVSince=null;
+ if(ect!=null&&ect>105)out.push(trf('Engine too hot: coolant {t}',{t:fv(0x05,ect).join(' ')}));return out}
+
 /* ---------- idle health check ---------- */
 let ihcMode=false,ihcRows=[],ihcT0=0,ihcBase=store.get('idlebase',null);
 const IHC=[['rpm','Idle speed','rpm',50,0],['map','Manifold pressure','kPa',3,1],['air','Air flow','g/s',0.5,1],['stft','Short fuel trim','%',3,1],['ltft','Long fuel trim','%',3,1],['trim','Total fuel trim','%',3,1],['tim','Ignition timing','°',3,1],['tps','Throttle','%',1.5,1],['ect','Coolant','°C',99,0]];
-$('#btnIhc').onclick=()=>{if(!S.conn){$('#ihcMsg').textContent=tx('Connect first.');return}if(ihcMode){ihcMode=false;liveOn=false;return}
+$('#btnIhc').onclick=()=>{if(!S.conn){$('#ihcMsg').textContent=tx('Connect first.');return}if(ihcMode){ihcMode=false;liveWhy='stopped by user';liveOn=false;return}
  ihcRows=[];ihcT0=performance.now();ihcMode=true;sprayMode=perfMode=dynoMode=idleMode=false;$('#btnIhc').textContent=tx('Stop');$('#ihcOut').innerHTML='';$('#ihcMsg').textContent=tx('Measuring… do not touch the pedals.');liveOn?0:startLive()};
 function ihcTick(now){ihcRows.push({rpm:cur[0x0C],map:cur[0x0B],air:airflow(),stft:cur[0x06],ltft:cur[0x07],trim:cur[0x06]!=null&&cur[0x07]!=null?cur[0x06]+cur[0x07]:null,tim:cur[0x0E],tps:cur[0x11],ect:cur[0x05],spd:cur[0x0D]});
- const left=Math.max(0,30-Math.round((now-ihcT0)/1000));$('#ihcMsg').textContent=txf('Measuring… {s} s left. Do not touch the pedals.',{s:left});if(!left){ihcMode=false;liveOn=false;ihcDone()}}
+ const left=Math.max(0,30-Math.round((now-ihcT0)/1000));$('#ihcMsg').textContent=txf('Measuring… {s} s left. Do not touch the pedals.',{s:left});if(!left){ihcMode=false;liveWhy='idle health check finished';liveOn=false;ihcDone()}}
 function ihcStats(rows){const o={};for(const[k]of IHC){const v=rows.map(r=>r[k]).filter(x=>x!=null);if(v.length)o[k]={avg:v.reduce((a,b)=>a+b,0)/v.length,rg:Math.max(...v)-Math.min(...v)}}return o}
 let ihcLast=null;
 function ihcDone(){ihcMode=false;$('#btnIhc').textContent=tx('Run idle health check');if(ihcRows.length<5){$('#ihcMsg').textContent=tx('Not enough readings. Try again.');return}
@@ -1841,7 +2041,7 @@ function limpSave(now){const t=Date.now(),rec={t,rows:ring.filter(r=>r.t>=t-2000
  setTimeout(()=>{rec.rows=ring.filter(r=>r.t>=t-20000&&r.t<=t+10000);store.set('limprec',limpRecs);limpRender()},10000)}
 function limpRender(){const el=$('#limpList');if(!el)return;if(!limpRecs.length){el.innerHTML=`<p class="mut">${tx('None yet.')}</p>`;return}
  el.innerHTML=limpRecs.map((r,i)=>`<div class="row" style="align-items:center"><span>${dtStr(r.t)} · ${txf('{n} rows',{n:r.rows.length})}</span><button data-free data-limp="${i}">${tx('Download CSV')}</button></div>`).join('')+`<div class="row"><button data-free id="limpClr">${tx('Delete recordings')}</button><span id="limpMsg" class="mut"></span></div>`;
- el.querySelectorAll('[data-limp]').forEach(b=>b.onclick=()=>{const r=limpRecs[+b.dataset.limp];saveFile(`suraobd2-limp-${fileStamp(r.t,1)}.csv`,csv(r.rows,{meta:r.meta||null}),$('#limpMsg'))});
+ el.querySelectorAll('[data-limp]').forEach(b=>b.onclick=()=>{const r=limpRecs[+b.dataset.limp];saveFile(`suraobd2-${isDemoMeta(r.meta)?'demo-':''}limp-${fileStamp(r.t,1)}.csv`,csv(r.rows,{meta:r.meta||null}),$('#limpMsg'))});
  $('#limpClr').onclick=()=>{limpRecs=[];store.set('limprec',[]);limpRender()}}
 limpRender();
 
@@ -1895,10 +2095,10 @@ function relRender(){const L=REL_CARS[relProf][1],s=L[relI],sec=s.sec||0;const l
  $('#relChk')&&($('#relChk').onclick=()=>relCheck(s.k));$('#relClr')&&($('#relClr').onclick=relClear);
  /* Restarting the timer keeps live data running: stopping and restarting it at once could start a second reading loop. */
  $('#relGo')&&($('#relGo').onclick=()=>{clearInterval(relT);relEnd=Date.now()+sec*1000;if(relIdleStep(s)&&S.conn){if(!idleMode)idleH=[];idleMode=true;sprayMode=perfMode=dynoMode=ihcMode=false;liveOn?0:startLive()}relT=setInterval(relTick,500);relRender()})}
-function relStop(keepLive){clearInterval(relT);relT=null;relEnd=0;if(idleMode&&!keepLive){idleMode=false;liveOn=false}}
+function relStop(keepLive){clearInterval(relT);relT=null;relEnd=0;if(idleMode&&!keepLive){idleMode=false;liveWhy='idle relearn step ended';liveOn=false}}
 function relTick(){const left=Math.max(0,Math.ceil((relEnd-Date.now())/1000));const c=$('#relClock');if(c)c.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');if(left)return;
  clearInterval(relT);relT=null;relEnd=0;tone(880,200,3);const s=REL_CARS[relProf][1][relI];
- if(idleMode){idleMode=false;liveOn=false;addMark(s.k==='load'?'Idle relearn: load step finished':'Idle relearn finished')}
+ if(idleMode){idleMode=false;liveWhy='idle relearn step finished';liveOn=false;addMark(s.k==='load'?'Idle relearn: load step finished':'Idle relearn finished')}
  relRender();if(s.k==='koeo'&&S.conn&&!liveOn&&!busyNow)relCheck('koeo')}
 /* Reads only: battery voltage (adapter) and stored and pending codes (modes 03 and 07). */
 async function relCheck(k){if(!S.conn||liveOn||busyNow)return;busy(true);const el=$('#relRes');if(el)el.innerHTML=`<div class="mut">${tx('Checking…')}</div>`;
@@ -1984,10 +2184,10 @@ $('#btnCostReset').onclick=()=>{Object.assign(trip,{dist:0,fuel:0,time:0,idle:0,
 
 /* ---------- alerts ---------- */
 let alertOn=new Set();
-function checkAlerts(){const hit=[];if(S.limp)hit.push('Throttle in limp-home position');else if(performance.now()<(S.limpRiskUntil||0))hit.push(tx('Risk of limp mode: keep the revs up'));CFG.alerts.forEach(([p,o,v])=>{const x=cur[p];if(x==null)return;if(o==='>'?x>v:x<v)hit.push(`${PIDS[p]?.[0]} ${fv(p,x).join(' ')}`)});
+function checkAlerts(){const hit=[];if(S.limp)hit.push('Throttle in limp-home position');else if(performance.now()<(S.limpRiskUntil||0))hit.push(tx('Risk of limp mode: keep the revs up'));hit.push(...driveWarnings());CFG.alerts.forEach(([p,o,v])=>{const x=cur[p];if(x==null)return;if(o==='>'?x>v:x<v)hit.push(`${PIDS[p]?.[0]} ${fv(p,x).join(' ')}`)});
  const el=$('#alert');el.hidden=!hit.length;el.textContent=hit.join(' · ');el.style.fontSize=S.limp||performance.now()<(S.limpRiskUntil||0)?'1.4em':'';const key=hit.join();
  if(hit.length&&!alertOn.has(key)){if(audio){try{const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.25)}catch(e){}}
-  if(CFG.voice)speak(hit.join(', '));}
+  if(CFG.voice)speak(hit.join(', '));if(CFG.vibe!==false)try{navigator.vibrate?.([300,150,300])}catch(e){}}
  alertOn=new Set(hit.length?[key]:[])}
 /* Spoken alarms via the browser's speech engine. */
 function speak(t){try{const s=window.speechSynthesis;if(!s)return;const u=new SpeechSynthesisUtterance(t);u.rate=1.05;u.volume=1;s.cancel();s.speak(u)}catch(e){}}
@@ -1996,6 +2196,8 @@ $('#alList').onclick=e=>{const i=e.target.dataset.al;if(i==null)return;CFG.alert
 $('#alForm').onsubmit=e=>{e.preventDefault();const ap=+$('#alP').value,av=parseFloat($('#alV').value);if(!PIDS[ap]||isNaN(av))return;CFG.alerts.push([ap,$('#alO').value,toMetric(av,PIDS[ap][1])]);saveCfg();renderAlerts();$('#alV').value=''};
 $('#motCountry').onchange=e=>{CFG.country=e.target.value;saveCfg();renderMot();if(S.ready)renderSmog()};
 $('#sOnline').checked=CFG.online===true;$('#sOnline').onchange=e=>{CFG.online=e.target.checked;saveCfg()};
+$('#sDriveWarn').checked=CFG.driveWarn!==false;$('#sDriveWarn').onchange=e=>{CFG.driveWarn=e.target.checked;saveCfg()};
+$('#sVibe').checked=CFG.vibe!==false;$('#sVibe').onchange=e=>{CFG.vibe=e.target.checked;saveCfg();if(CFG.vibe)try{navigator.vibrate?.(200)}catch(_){}};
 $('#sVoice').checked=CFG.voice===true;$('#sVoice').onchange=e=>{CFG.voice=e.target.checked;saveCfg();if(CFG.voice)speak('Voice alarms on')};
 
 /* Install-from-the-web: turn the page link into an app install. */
@@ -2143,9 +2345,19 @@ function renderMot(){
  const sched=m.first?`First test at <b>${m.first} years</b> old, ${esc(m.then)}.`:esc(m.then.charAt(0).toUpperCase()+m.then.slice(1))+'.';
  $('#motInfo').innerHTML=`<div class="k">${esc(m.name)} — ${esc(m.insp)}</div><p style="margin:.4em 0">${sched}</p><p style="margin:.4em 0">${esc(m.note||EU_MIL)}</p><p class="tip" style="margin:.4em 0 0">Done at ${esc(m.body)}. ${m.eu?'Minimum test set by EU Directive 2014/45. ':''}Rules change — confirm the exact dates with your national body.</p>`;
 }
-function renderSmog(){if(!S.ready)return;const av=S.ready.list.filter(x=>x.av),inc=av.filter(x=>!x.done);const m=motData();const INSP=esc(m.insp.replace(/\s*\(.*\)/,''));
- let v,c;if(S.ready.mil){v='Will fail';c='bad'}else if(inc.length){v='Not ready yet';c=''}else{v='Ready';c='ok'}
- $('#smog').innerHTML=`<div class="card"><div class="big" style="color:${c==='bad'?'var(--hot)':c==='ok'?'var(--ok)':'var(--warn)'}">${v}${v==='Ready'?' for '+INSP:''}</div><div class="tip">${S.ready.mil?`The engine warning light is on. That is a fail point in the ${INSP} for cars with EOBD/OBD2.`:inc.length?`Incomplete monitors: ${esc(inc.map(x=>x.n).join(', '))}. Testers that read OBD (for example the German AU) may refuse a car with incomplete monitors. Drive normally for a few days, mixing town and motorway, to complete them.`:`All supported monitors are complete and the engine warning light is off, so the car should pass the ${INSP} OBD check.`} ${m.eu?'The minimum test is set by EU Directive 2014/45, but ':''}local rules can be stricter — confirm with your national body.</div></div>`}
+function renderSmog(){inspRender();if(!S.ready)return;const av=S.ready.list.filter(x=>x.av),inc=av.filter(x=>!x.done);const m=motData();const INSP=esc(m.insp.replace(/\s*\(.*\)/,''));
+ const nSt=S.codes?S.codes.stored.length:null,nPe=S.codes?S.codes.pending.length:null;
+ let v,c;if(S.ready.mil){v='Will fail';c='bad'}else if(inc.length||nSt||nPe){v='Not ready yet';c=''}else{v='Ready';c='ok'}
+ /* One line per check, as the inspection checks them: warning light, stored and pending codes, monitors. */
+ const chk=[[!S.ready.mil,S.ready.mil?tx('Engine warning light is on'):tx('Engine warning light is off')],
+  [nSt==null?null:!nSt,nSt==null?tx('Stored codes not read yet'):nSt?trf('{n} stored fault code(s)',{n:nSt}):tx('No stored fault codes')],
+  [nPe==null?null:!nPe,nPe==null?tx('Pending codes not read yet'):nPe?trf('{n} pending fault code(s)',{n:nPe}):tx('No pending fault codes')],
+  [!inc.length,inc.length?trf('Incomplete monitors: {m}',{m:inc.map(x=>x.n).join(', ')}):trf('All {n} supported monitors complete',{n:av.length})]];
+ const since=[S.warm!=null?trf('{n} warm-ups',{n:S.warm}):'',S.clrKm!=null?rpDistTxt(S.clrKm):''].filter(Boolean).join(' · ');
+ $('#smog').innerHTML=`<div class="card"><div class="big" style="color:${c==='bad'?'var(--hot)':c==='ok'?'var(--ok)':'var(--warn)'}">${v}${v==='Ready'?' for '+INSP:''}</div>
+ <ul style="list-style:none;padding:0;margin:8px 0">${chk.map(([ok,t])=>`<li><span style="color:${ok===true?'var(--ok)':ok===false?'var(--hot)':'var(--mut)'}">${ok===true?'✓':ok===false?'✗':'–'}</span> ${esc(t)}</li>`).join('')}</ul>
+ ${since?`<p class="tip" style="margin:0 0 6px">${esc(tx('Since the codes were last cleared'))}: ${esc(since)}</p>`:''}
+ <div class="tip">${S.ready.mil?`The engine warning light is on. That is a fail point in the ${INSP} for cars with EOBD/OBD2.`:inc.length?`Testers that read OBD (for example the German AU) may refuse a car with incomplete monitors. Drive normally for a few days, mixing town and motorway, to complete them.`:nSt||nPe?`Fix and clear the codes, then drive until the monitors are complete again before the ${INSP}.`:`All supported monitors are complete and the engine warning light is off, so the car should pass the ${INSP} OBD check.`} ${m.eu?'The minimum test is set by EU Directive 2014/45, but ':''}local rules can be stricter — confirm with your national body.</div></div>`}
 /* Mode 06 monitor names: the OBDMID table of SAE J1979 (shown in hex, as the car sends them). Names are built from
    templates so they can be translated (I18N_M) without listing every bank and cylinder. */
 const MID_T=['O2 sensor B{b}S{s}','O2 heater B{b}S{s}','Catalyst bank {n}','EGR monitor bank {n}','VVT monitor bank {n}','Heated catalyst bank {n}','Secondary air {n}','Fuel system bank {n}','Boost pressure bank {n}','NOx adsorber bank {n}','NOx catalyst bank {n}','Particulate filter bank {n}','Misfire, cylinder {n}','EVAP (cap off)','EVAP 0.090" leak','EVAP 0.040" leak','EVAP 0.020" leak','Purge flow','Misfire, general'];
@@ -2206,23 +2418,31 @@ $('#lkForm').onsubmit=e=>{e.preventDefault();const c=$('#lkIn').value.trim().toU
 /* Scans from a demo car go into their own list ('histDemo'), so a simulated car's codes never show up in the real
    car's history or its CSV export. An odometer the car doesn't report can be typed in; it is marked as typed in. */
 const isDemoConn=()=>/^Demo/.test(S.name||'');
-async function saveHistory(){const demo=isDemoConn(),key=demo?'histDemo':'hist';const all=S.codes?[...S.codes.stored,...S.codes.pending,...S.codes.perm].map(c=>c.code):[];const vd=veh();
+/* ev: an event to keep with the scan, such as "Codes cleared (P2110)". A scan whose codes and warning light match the
+   one just before it (same car, under 2 minutes apart, no event on either) replaces it; a scan with different results is
+   always kept, so a code that comes or goes between two quick scans stays visible. */
+const sameScan=(a,b)=>!!a&&!!b&&(a.vin||'')===(b.vin||'')&&!a.ev&&!b.ev&&!!a.mil===!!b.mil&&a.codes.length===b.codes.length&&a.codes.every(c=>b.codes.includes(c))&&(!a.cal||!b.cal||calKey(a.cal)===calKey(b.cal));
+async function saveHistory(ev){const demo=isDemoConn(),key=demo?'histDemo':'hist';const all=S.codes?[...S.codes.stored,...S.codes.pending,...S.codes.perm].map(c=>c.code):[];const vd=veh();
  let d={};try{d=await rpDist()}catch(e){}
- const e={t:Date.now(),vin:S.vin,model:vd.name||'',year:vd.year||'',mil:!!S.ready?.mil,codes:[...new Set(all)],volt:S.volt,odo:d.odo??null,clr:d.clr??null};if(demo)e.demo=true;if(S.cal)e.cal=S.cal;
+ const e={t:Date.now(),vin:S.vin,model:vd.name||'',year:vd.year||'',mil:!!S.ready?.mil,codes:[...new Set(all)],volt:S.volt,odo:d.odo??null,clr:d.clr??null};if(demo)e.demo=true;if(ev)e.ev=ev;if(S.cal)e.cal=S.cal;
+ /* Distance since codes were cleared (0131) was asked for and the car gave no answer. */
+ if(e.clr==null&&S.conn)e.clrNa=true;S.clrKm=e.clr;
  const h=store.get(key,[]),p=h[0];
  /* A repeat scan that misses a distance keeps the one from the scan it replaces. */
- if(p&&(p.vin||'')===(e.vin||'')&&e.t-p.t<120000){if(e.odo==null&&p.odo!=null){e.odo=p.odo;if(p.odoBy)e.odoBy=p.odoBy}if(e.clr==null&&p.clr!=null)e.clr=p.clr;if(!e.cal&&p.cal)e.cal=p.cal;h[0]=e}else h.unshift(e);store.set(key,h.slice(0,50));renderHistory()}
+ if(sameScan(p,e)&&e.t-p.t<120000){if(e.odo==null&&p.odo!=null){e.odo=p.odo;if(p.odoBy)e.odoBy=p.odoBy}if(e.clr==null&&p.clr!=null){e.clr=p.clr;delete e.clrNa}if(!e.cal&&p.cal)e.cal=p.cal;h[0]=e}else h.unshift(e);store.set(key,h.slice(0,50));renderHistory();odoBtn()}
 /* Older entries from demo cars (saved before demo scans had their own list) are moved there once, by their demo VIN. */
-function histMigrate(){const dv=new Set(Object.values(DEMOS).map(p=>p.vin).filter(Boolean)),h=store.get('hist',[]),mv=h.filter(r=>r.demo||dv.has(r.vin));if(!mv.length)return;
+function histMigrate(){for(const k of['hist','histDemo']){const h=store.get(k,[]),out=[];for(const r of h){const p=out[out.length-1];if(p&&sameScan(p,r)&&Math.abs(p.t-r.t)<30000){if(p.odo==null&&r.odo!=null){p.odo=r.odo;if(r.odoBy)p.odoBy=r.odoBy}if(p.clr==null&&r.clr!=null)p.clr=r.clr;if(!p.cal&&r.cal)p.cal=r.cal;continue}out.push(r)}if(out.length<h.length)store.set(k,out)}
+ const dv=new Set(Object.values(DEMOS).map(p=>p.vin).filter(Boolean)),h=store.get('hist',[]),mv=h.filter(r=>r.demo||dv.has(r.vin));if(!mv.length)return;
  store.set('hist',h.filter(r=>!mv.includes(r)));store.set('histDemo',[...mv.map(r=>({...r,demo:true})),...store.get('histDemo',[])].sort((a,b)=>b.t-a.t).slice(0,50))}
 function histCsv(h,demo){const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"';
- return['"time","clock","vin","vehicle","odometer_km","km_since_codes_cleared","warning_light","codes","voltage","odometer_source","source","calibration_id"',...h.map(r=>[new Date(r.t).toISOString(),clk(r.t),r.vin||'',(r.model||'')+(r.year?' '+r.year:'')+(demo?' (demo)':''),r.odo??'',r.clr??'',r.mil?'on':'off',r.codes.join(' '),r.volt||'',r.odo==null?'':r.odoBy==='user'?'typed in':'car',demo?'demo (simulated car)':'car',Object.keys(r.cal||{}).sort().map(id=>id+': '+r.cal[id].join(', ')).join('; ')].map(q).join(','))].join('\n')}
+ return['"time","clock","vin","vehicle","odometer_km","km_since_codes_cleared","warning_light","codes","voltage","odometer_source","source","event","calibration_id"',...h.map(r=>[new Date(r.t).toISOString(),clk(r.t),r.vin||'',(r.model||'')+(r.year?' '+r.year:'')+(demo?' (demo)':''),r.odo??'',r.clr??(r.clrNa?'not supported':''),r.mil?'on':'off',r.codes.join(' '),r.volt||'',r.odo==null?'':r.odoBy==='user'?'manual':'car',demo?'demo (simulated car)':'car',r.ev||'',Object.keys(r.cal||{}).sort().map(id=>id+': '+r.cal[id].join(', ')).join('; ')].map(q).join(','))].join('\n')}
 function histDist(r,p,edit){const out=[];if(r.odo!=null)out.push(esc(rpDistTxt(r.odo))+(r.odoBy==='user'?` <span class="mut">typed in</span>`:''));if(r.clr!=null)out.push(esc(trf('{d} since codes were cleared',{d:rpDistTxt(r.clr)})));
  const dv=p&&r.odo!=null&&p.odo!=null&&r.odo>=p.odo?r.odo-p.odo:p&&r.clr!=null&&p.clr!=null&&r.clr>=p.clr?r.clr-p.clr:null;if(dv!=null)out.push(`<span class="mut">${esc(trf('{d} since previous scan',{d:rpDistTxt(dv)}))}</span>`);
  if(edit&&(r.odo==null||r.odoBy==='user'))out.push(`<button class="histOdo" data-free data-odo="${+r.t}">${r.odo==null?'Add odometer':'Edit'}</button>`);
  return out.join('<br>')||'–'}
-function histTable(h,demo){return`<table class="stack"><thead><tr><th>When</th><th>Vehicle</th><th>Distance</th><th>Codes</th><th>New since previous scan</th></tr></thead><tbody>${h.map((r,i)=>{const p=h.slice(i+1).find(x=>x.vin===r.vin);const nw=p?r.codes.filter(c=>!p.codes.includes(c)):[];
- return`<tr><td>${esc(dtStr(r.t))}</td><td>${esc((r.model||'Unknown')+(r.year?' '+r.year:''))}${demo?' <span class="demoTag">Demo</span>':''}<div class="tip">${esc(r.vin||'')}</div>${calKey(r.cal)?`<div class="tip">${esc(tx('Calibration ID'))}: <code>${esc(calTxt(r.cal,r.vin))}</code></div>${calDiff(r.cal,p?.cal).length?' <span class="tag warn">Calibration changed</span>':''}`:''}</td><td>${histDist(r,p,!demo)}</td><td>${r.codes.length?r.codes.map(c=>`<span class="code" style="font-size:15px">${esc(c)}</span>`).join(' '):'None'}</td><td>${p?(nw.length?esc(nw.join(', ')):'Nothing new'):'First scan'}</td></tr>`}).join('')}</tbody></table>`}
+function histTable(h,demo){return`<table class="stack"><thead><tr><th>When</th><th>Vehicle</th><th>Distance</th><th>Codes</th><th>New since previous scan</th></tr></thead><tbody>${h.map((r,i)=>{const p=h.slice(i+1).find(x=>x.vin===r.vin);const nw=p?r.codes.filter(c=>!p.codes.includes(c)):[],gone=p&&!r.ev?p.codes.filter(c=>!r.codes.includes(c)):[];
+ const chg=[r.ev?`<b>${esc(r.ev)}</b>`:'',p?(nw.length?esc(nw.join(', ')):gone.length?'':'Nothing new'):'First scan',gone.length?esc(trf('Gone since previous scan: {c}',{c:gone.join(', ')})):''].filter(Boolean).join('<br>');
+ return`<tr><td>${esc(dtStr(r.t))}</td><td>${esc((r.model||'Unknown')+(r.year?' '+r.year:''))}${demo?' <span class="demoTag">Demo</span>':''}<div class="tip">${esc(r.vin||'')}</div>${calKey(r.cal)?`<div class="tip">${esc(tx('Calibration ID'))}: <code>${esc(calTxt(r.cal,r.vin))}</code></div>${calDiff(r.cal,p?.cal).length?' <span class="tag warn">Calibration changed</span>':''}`:''}</td><td>${histDist(r,p,!demo)}</td><td>${r.codes.length?r.codes.map(c=>`<span class="code" style="font-size:15px">${esc(c)}</span>`).join(' '):'None'}</td><td>${chg}</td></tr>`}).join('')}</tbody></table>`}
 function renderHistory(){const h=store.get('hist',[]),hd=store.get('histDemo',[]);
  $('#hist').innerHTML=(h.length?histTable(h,false):`<div class="empty">${hd.length?'No scans of your own car yet.':'No scans saved yet.'}</div>`)
   +(hd.length?`<details class="demoHist"><summary><span>Demo scans</span> (${hd.length})</summary><p class="mut">These scans came from the demo cars, not from your car. They are kept apart so they never mix with your own car's history or its export.</p>${histTable(hd,true)}<div class="row"><button data-free id="btnHistDemoClr">Clear demo scans</button></div></details>`:'')}
@@ -2235,6 +2455,11 @@ $('#hist').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.odo==null)return;const t=+b.dataset.odo,r0=store.get('hist',[]).find(x=>x.t===t);if(!r0)return;
  const v=await askOdo(r0.odoBy==='user'?r0.odo:null);if(v===undefined)return;
  const h=store.get('hist',[]),r=h.find(x=>x.t===t);if(!r||(r.odo!=null&&r.odoBy!=='user'))return;if(v===null){r.odo=null;delete r.odoBy}else{r.odo=v;r.odoBy='user'}store.set('hist',h);renderHistory()};
+/* Odometer at scan time: older cars don't report it, so the scan just saved can be given one by hand (optional). */
+function odoBtn(){const b=$('#btnOdo');if(!b)return;const r=store.get('hist',[])[0];const can=S.conn&&!isDemoConn()&&!!r&&(r.vin||'')===(S.vin||'')&&(r.odo==null||r.odoBy==='user');
+ b.hidden=!can;if(can)b.textContent=tx(r.odo==null?'Add odometer':'Edit odometer')}
+$('#btnOdo').onclick=async()=>{const r0=store.get('hist',[])[0];if(!r0)return;const v=await askOdo(r0.odoBy==='user'?r0.odo:null);if(v===undefined)return;
+ const h=store.get('hist',[]),r=h.find(x=>x.t===r0.t);if(!r||(r.odo!=null&&r.odoBy!=='user'))return;if(v===null){r.odo=null;delete r.odoBy}else{r.odo=v;r.odoBy='user'}store.set('hist',h);renderHistory();odoBtn()};
 $('#btnHistClr').onclick=async()=>{if(await ask('Clear scan history?','This removes all saved scans from this browser.')){store.set('hist',[]);store.set('histDemo',[]);renderHistory()}};
 const CP=store.get('cp',[]);
 function renderCP(){$('#cpList').innerHTML=CP.length?`<table class="stack"><thead><tr><th>Name</th><th>Request</th><th>Formula</th><th style="text-align:right">Value</th><th></th></tr></thead><tbody>${CP.map((c,i)=>`<tr><td>${esc(c.n)}</td><td><code>${esc(c.h)} ${esc(c.r)}</code></td><td><code>${esc(c.f)}</code></td><td class="r" id="cpv${i}">–</td><td><button data-cp="${i}">Read</button> <button data-free data-cpx="${i}">Remove</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No custom PIDs yet.</div>';busy(busyNow)}
@@ -2825,7 +3050,7 @@ function Sim(P){let hdr='7DF',caf=true,t0=Date.now(),cleared=false,iia='',cvnAsk
  const bits=list=>{const b=[0,0,0,0];for(const p of list)b[(p-1)>>3&3]|=0x80>>((p-1)&7);return b};
  const sup=Object.keys(PIDS).map(Number).filter(p=>![0x08,0x09,0x0A,0x16,0x18,0x19,0x22,0x23,0x2C,0x34,0x5E].includes(p)&&(p!==0x5C||P.oil)).concat([1,0x1C,0x20,0x40],P.dpf?[0x78,0x7C]:[]);
  const w=(a,b,s)=>a+(b-a)*(0.5+0.5*Math.sin((Date.now()-t0)/1000/s));
- const live={0x04:()=>[w(40,P.turbo?170:200,4)],0x05:()=>[Math.min(130,60+(Date.now()-t0)/2000)],0x06:()=>[128+Math.round(w(-6,6,1.3))],0x07:()=>[128+P.ltft],0x0B:()=>[w(P.map[0],P.map[1],4)],0x0C:()=>{const v=live[0x0D]()[0];let r;if(v<1)r=P.idle?P.idle+Math.random()*60-30:P.rpm[0]+Math.random()*40;else{const K=[7.5,13.5,21,28.5,36,43],shr=Math.min(P.rpm[1],5200);let g=0;while(g<5&&v/K[g]*1000>shr)g++;r=Math.max(P.rpm[0]+150,v/K[g]*1000)}r=Math.round(r*4);return[r>>8,r&255]},0x0D:()=>{const p=((Date.now()-t0)/1000)%40;const top=P.top*(1-Math.exp(-12/P.tau));return[p<3?0:p<15?P.top*(1-Math.exp(-(p-3)/P.tau)):Math.max(0,top*(1-(p-15)/20))]},0x0E:()=>[w(130,170,2)],0x0F:()=>[58],0x10:()=>{const v=w(P.maf[0],P.maf[1],4);return[v>>8,v&255]},0x11:()=>[w(30,140,4)],0x14:()=>[w(20,180,0.4),0xFF],0x15:()=>[140,0xFF],0x1F:()=>{const s=(Date.now()-t0)/1000|0;return[s>>8,s&255]},0x21:()=>[0,84],0x2F:()=>[150],0x31:()=>[0x06,0x2A],0x33:()=>[100],0x42:()=>{const v=w(13900,14300,3)|0;return[v>>8,v&255]},0x46:()=>[46],0x5C:()=>[Math.min(145,55+(Date.now()-t0)/2800)|0],0x0A:()=>[100],0x2C:()=>[0],0x2E:()=>[40],0x30:()=>[12],0x3C:()=>[0x1C,0x20],0x43:()=>[0,90],0x44:()=>[0x80,0],0x45:()=>[40],0x47:()=>[60],0x49:()=>[50],0x4A:()=>[25],0x4C:()=>[38],0x4D:()=>[0,15],0x4E:()=>[0x0B,0x40],0x1C:()=>[6],0x08:()=>[128],0x09:()=>[128],0x16:()=>[0,255],0x18:()=>[0,255],0x19:()=>[0,255],0x22:()=>[0,0],0x23:()=>[0,0],0x24:()=>[0x80,0,0x80,0],0x34:()=>[0x80,0,0x80,0],0x5E:()=>[0,90]};
+ const live={0x04:()=>[w(40,P.turbo?170:200,4)],0x05:()=>[Math.min(130,60+(Date.now()-t0)/2000)],0x06:()=>[128+Math.round(w(-6,6,1.3))],0x07:()=>[128+P.ltft],0x0B:()=>[w(P.map[0],P.map[1],4)],0x0C:()=>{const v=live[0x0D]()[0];let r;if(v<1)r=P.idle?P.idle+Math.random()*60-30:P.rpm[0]+Math.random()*40;else{const K=[7.5,13.5,21,28.5,36,43],shr=Math.min(P.rpm[1],5200);let g=0;while(g<5&&v/K[g]*1000>shr)g++;r=Math.max(P.rpm[0]+150,v/K[g]*1000)}r=Math.round(r*4);return[r>>8,r&255]},0x0D:()=>{const p=((Date.now()-t0)/1000)%40;const top=P.top*(1-Math.exp(-12/P.tau));return[p<3?0:p<15?P.top*(1-Math.exp(-(p-3)/P.tau)):Math.max(0,top*(1-(p-15)/20))]},0x0E:()=>[w(130,170,2)],0x0F:()=>[58],0x10:()=>{const v=w(P.maf[0],P.maf[1],4);return[v>>8,v&255]},0x11:()=>[w(30,140,4)],0x14:()=>[w(20,180,0.4),0xFF],0x15:()=>[140,0xFF],0x1F:()=>{const s=(Date.now()-t0)/1000|0;return[s>>8,s&255]},0x21:()=>[0,84],0x2F:()=>[150],0x31:()=>[0x06,0x2A],0x33:()=>[100],0x42:()=>{const v=w(14200,14400,3)|0;return[v>>8,v&255]},0x46:()=>[46],0x5C:()=>[Math.min(145,55+(Date.now()-t0)/2800)|0],0x0A:()=>[100],0x2C:()=>[0],0x2E:()=>[40],0x30:()=>[12],0x3C:()=>[0x1C,0x20],0x43:()=>[0,90],0x44:()=>[0x80,0],0x45:()=>[40],0x47:()=>[60],0x49:()=>[50],0x4A:()=>[25],0x4C:()=>[38],0x4D:()=>[0,15],0x4E:()=>[0x0B,0x40],0x1C:()=>[6],0x08:()=>[128],0x09:()=>[128],0x16:()=>[0,255],0x18:()=>[0,255],0x19:()=>[0,255],0x22:()=>[0,0],0x23:()=>[0,0],0x24:()=>[0x80,0,0x80,0],0x34:()=>[0x80,0,0x80,0],0x5E:()=>[0,90]};
  {const wl=(a,b,s,lag)=>a+(b-a)*(0.5+0.5*Math.sin((Date.now()-lag-t0)/1000/s)),ped=lag=>wl(30,190,1.6,lag||0),cmd=lag=>Math.max(0,(ped(lag)-30)*0.9);
   live[0x49]=()=>[ped()];live[0x4A]=()=>[ped()/2];live[0x4C]=()=>[cmd()];live[0x11]=()=>[22+cmd(P.etbLag?1500:0)*0.8];live[0x47]=()=>[60+cmd(P.etbLag?1500:0)*0.4]}
  if(P.dpf){const dpfT=()=>{const m=((Date.now()-t0)/1000%160)/160;return m>0.88?680-(m-0.88)/0.12*500:210+m*120};const T=x=>{const v=Math.round((x+40)*10);return[v>>8,v&255]};
@@ -2842,7 +3067,10 @@ function Sim(P){let hdr='7DF',caf=true,t0=Date.now(),cleared=false,iia='',cvnAsk
  const kcodes=(m,c)=>{const b=[...c];if(!b.length)b.push(0,0);while(b.length%6)b.push(0);const o=[];for(let i=0;i<b.length;i+=6)o.push(kfr(0x10,[m,...b.slice(i,i+6)]));return o.join('\r')};
  const k09=(pid,data,n)=>{const d=[...data];while(d.length<n)d.unshift(0);const o=[];for(let i=0,q=1;i<d.length;i+=4,q++)o.push(kfr(0x10,[0x49,pid,q,...d.slice(i,i+4)]));return o.join('\r')};const j=(...a)=>a.filter(Boolean).join('\r');
  this.reply=c=>{c=c.toUpperCase();
-  if(c.startsWith('AT')){if(c==='ATZ'||c==='ATI')return'ELM327 v1.5';if(c==='ATRV'){const r=rpAt?.();if(P.replay)return(r?.volt??12.5).toFixed(1)+'V';return(14+Math.random()*.3).toFixed(1)+'V'}if(c==='ATDPN')return P.kline?'A3':P.can29?'A7':'A6';if(c==='ATD'){hdr='7DF';caf=true;return'OK'}if(c.startsWith('ATIIA')){iia=c.slice(5);return'OK'}if(c==='ATSI')return P.kd2?.[iia]?'BUS INIT: ...OK':'BUS INIT: ...ERROR';if(c.startsWith('ATSH')){hdr=c.slice(4);return'OK'}if(c.startsWith('ATCAF')){caf=c.endsWith('1');return'OK'}return'OK'}
+  if(c.startsWith('AT')){if(c==='ATZ'||c==='ATI')return'ELM327 v1.5';if(c==='ATRV'){const r=rpAt?.();
+   /* The replayed log has a voltage only now and then: in between, a running engine charges at 14.2-14.4 V and an engine
+      that is off sits at 12.5 V, so the demo never shows 12.5 V with the engine running (which would look like a charging fault). */
+   if(P.replay)return(r?.volt??(r?.[0x0C]>400?14.2+Math.random()*.2:12.5)).toFixed(1)+'V';return(14.2+Math.random()*.2).toFixed(1)+'V'}if(c==='ATDPN')return P.kline?'A3':P.can29?'A7':'A6';if(c==='ATD'){hdr='7DF';caf=true;return'OK'}if(c.startsWith('ATIIA')){iia=c.slice(5);return'OK'}if(c==='ATSI')return P.kd2?.[iia]?'BUS INIT: ...OK':'BUS INIT: ...ERROR';if(c.startsWith('ATSH')){hdr=c.slice(4);return'OK'}if(c.startsWith('ATCAF')){caf=c.endsWith('1');return'OK'}return'OK'}
   /* Volvo D2 on the K-line: header [80+len, module, 13] */
   if(P.kline&&/^8[0-9A-F][0-9A-F]{2}13$/.test(hdr)){const kt=hdr.slice(2,4),M=P.kd2?.[kt];if(!M||iia!==kt)return'NO DATA';const sv=parseInt(c.slice(0,2),16);
    const d=c==='AE01'?[0xEE,1,...(kd2cl.has(kt)?[]:M)]:c==='AF01'?(kd2cl.add(kt),[0xEF,1]):c==='A1'?[0xE1]:[0x7F,sv,0x11];const b=[0x80|(d.length+1),0x13,parseInt(kt,16),...d];return b.concat([b.reduce((x,y)=>x+y,0)&255]).map(x=>hex(x)).join(' ')}
