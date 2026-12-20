@@ -19,7 +19,7 @@ npm install
 npm run dist:win
 ```
 
-The installer appears in **`desktop\dist\`** as `SuraObd2 Setup 1.4.0.exe`.
+The installer appears in **`desktop\dist\`** as `SuraObd2 Setup 1.6.0.exe`.
 Run it to install; launch SuraObd2 from the Start menu.
 
 To try it without packaging: `npm start`.
@@ -32,10 +32,14 @@ first time an adapter connects — allow it.
 
 ## 3. Connecting an adapter
 
-Open SuraObd2 → **Bluetooth LE adapter**. It auto-selects the first BLE adapter
-it sees, preferring ELM327-style names (OBD, ELM, Vgate, Veepeak, VLink). Keep
-only the adapter powered on while connecting if you have several BLE devices
-nearby. (Chooser logic is in `main.js` → `select-bluetooth-device`.)
+Open SuraObd2 → **Bluetooth LE adapter**. It picks an adapter whose name looks like an OBD
+adapter (*OBD, ELM, Vgate, Veepeak, V-Link, Konnwei, iCar, Carista, LELink,
+Viecar, Kiwi* or *Scan*) as soon as it sees one. If none shows up within 8 s it
+takes the first BLE device found (some adapters have odd names), and after 30 s
+with nothing found it stops and the app says no adapter was found. If you have
+several BLE devices nearby, keep only the adapter powered on while connecting.
+While connecting, the **Connect** button reads **Cancel** and stops the attempt.
+(Chooser logic is in `main.js` → `select-bluetooth-device`.)
 
 > Windows needs a **Bluetooth LE** adapter here (Web Bluetooth is BLE-only).
 > A classic (non-BLE) adapter won't appear.

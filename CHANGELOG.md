@@ -5,16 +5,22 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## v1.6.0
 
+### Connection and the desktop apps
+
 - **Pressing Connect twice no longer starts two connections.** While the app connects, the button reads Cancel and
   stops that attempt; before, a second press set up a second connection on top of the first and mixed their replies.
-- **Car info reads itself.** Opening the Car info page while connected reads the VIN, calibration IDs and CVN at once,
-  instead of showing an empty page with one button. Connecting to another car clears the old values.
 - **Desktop app: the right Bluetooth adapter.** The Windows, Mac and Linux apps pick an adapter whose name looks like an
   OBD adapter (now also Carista, LELink, Viecar, Kiwi and V-Link), wait up to 8 s for one before taking another
   device, and stop after 30 s with "no adapter found" instead of waiting for ever.
-- Wording: "1 stored fault code" and "3 stored fault codes" instead of "fault code(s)", also in the log summaries.
-- The maintenance log form has its labels above the fields, so it lines up on a phone.
-- Event labels on the graph get a dark outline, so they stay readable on top of the lines.
+- **Check for updates works when the website can't be reached.** On a Mac the check could end with "No answer. Check
+  the internet connection." even though the internet worked, when the download site did not answer in time (for
+  example behind a VPN or a DNS filter). The desktop apps now ask GitHub's release list directly when the site doesn't
+  answer, and wait 15 s instead of 8 s.
+
+### Car info
+
+- **Car info reads itself.** Opening the Car info page while connected reads the VIN, calibration IDs and CVN at once,
+  instead of showing an empty page with one button. Connecting to another car clears the old values.
 - **Car info: calibration IDs that are easier to use.** A 16-digit Volvo calibration ID is two 8-digit software part
   numbers in one field, so it is now shown split (for example `31211172 / 30684973`), with the raw value underneath.
   The VIN, each calibration ID and the CVN have a Copy button (the raw value is copied).
@@ -22,33 +28,10 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
   pending"; the app now asks again instead of giving up. When a car really doesn't report a CVN, the page says so.
 - **The calibration ID is saved with every scan.** The scan history shows it, marks a scan where it changed, and the
   Car info page lists each calibration ID with when it was first and last seen, so a software update at a workshop
-  visit is visible. The scan history CSV has a new `calibration_id` column at the end.
+  visit is visible.
 - The Car info page is now translated into all the app's languages.
 
-- **Stalls are counted even when the engine speed doesn't reach 0.** Engine speed under 500 rpm with the manifold
-  pressure near the outside air pressure (no vacuum) now counts as the engine stopping, with a "possible stall" event.
-- **Gaps in a log are shown.** When more than 5 s pass without a reading, the log gets a "No data for … s" event where
-  the readings come back, and the summary line gives the time logged and the time with no data separately.
-- **Every log ends with "Logging stopped" and the reason:** stopped by user, engine off, ignition off, disconnected by
-  user, adapter link lost or app closed. A log cut off when the app was closed gets the event the next time the app opens.
-- **A dropped adapter no longer ends the log.** While logging, the app keeps trying to reconnect for 3 minutes instead
-  of 1. If that fails the log is paused, and pressing Connect within 15 minutes (same car) continues the same log and
-  restarts live data.
-- **Fewer false limp-home warnings.** The throttle must now stay within 0.3 % (for example 17.3–17.6 %) for at least 2 s
-  while the engine speed or manifold pressure changes; a throttle that follows the pedal no longer counts. A new code
-  that makes the engine computer limit power (P2110 and the like) starts a limp-home episode by itself.
-- **Demo logs are marked:** the file name has "demo" in it and the first line says "Source: demo". Logs from your car
-  say "Source: car".
-- **Smaller logs.** A row is written only when a reading changed (at least one row a second is kept).
-- **Fast sampling comes back right after the engine restarts,** instead of staying at one row every 1–2 s for half a
-  minute.
-- **Scan history:** clearing codes is saved as a "Codes cleared" entry; codes that disappear between two scans are
-  listed as gone; a quick repeat scan replaces the one before it only when the results are identical (repeats already
-  saved under 30 s apart are merged once); the CSV says "not supported" when the car doesn't answer the distance since
-  codes were cleared, "manual" or "car" for the odometer source, and has an event column. After a scan of your car an
-  Add odometer button lets you type the odometer in.
-- **Instant economy shows litres per hour below 15 km/h,** where litres per 100 km shoots up and means little.
-- The S40 replay demo keeps the battery at 14.2–14.4 V while the engine runs, instead of dropping to 12.5 V.
+### Scans and scan history
 
 - **Demo scans no longer mix with your car's scan history.** Scans from a demo car are kept in their own list,
   shown under "Demo scans" with a Demo tag, and saved as a separate file (`suraobd2-demo-scan-history.csv`) on the
@@ -57,21 +40,16 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
   car's list of supported data leaves it out, reads each distance separately so one that times out doesn't lose the
   others, and a quick repeat scan keeps the distance from the scan it replaces.
 - **Type in the odometer.** Older cars don't report the odometer over OBD2, so each scan of your car has an Add
-  odometer button. A typed-in value is marked "typed in" in the history, and the scan history CSV has two new columns
-  at the end: `odometer_source` (car or typed in) and `source` (car or demo).
+  odometer button. A typed-in value is marked "typed in" in the history.
+- **Scan history:** clearing codes is saved as a "Codes cleared" entry; codes that disappear between two scans are
+  listed as gone; a quick repeat scan replaces the one before it only when the results are identical (repeats already
+  saved under 30 s apart are merged once). The CSV says "not supported" when the car doesn't
+  answer the distance since codes were cleared, instead of leaving it empty.
+- **Scan history CSV:** four new columns at the end: `odometer_source` (`car` or `manual`), `source` (`car` or
+  `demo`), `event` (for example "Codes cleared") and `calibration_id`. Spreadsheets that read the old columns by
+  position keep working.
 
-- **Volvo module scan tries harder on cheap adapters.** If the adapter refuses the commands that pick out Volvo's
-  answers, the scan carries on without them and asks the main modules (ABS, central electronics, airbag, steering
-  angle, engine, gearbox) again with the filter off. When nothing answers, it says which adapter commands were refused.
-- **Dealer tool reads the engine on the 2004–2012 Volvo S40 with the Ford Duratec engine.** That engine refuses
-  Volvo's newer protocol; the standard OBD fallback now also asks the way a generic scan tool does (functional
-  addressing), so its codes come through.
-- The S40 demo car now behaves like the real one: only the engine answers in the dealer tool.
-
-- **Check for updates works when the website can't be reached.** On a Mac the check could end with "No answer. Check
-  the internet connection." even though the internet worked, when the download site did not answer in time (for
-  example behind a VPN or a DNS filter). The desktop apps now ask GitHub's release list directly when the site doesn't
-  answer, and wait 15 s instead of 8 s.
+### New tools
 
 - **Oxygen sensor test** (Health tests): hold 2,500 rpm with a warm engine for 10 s. It counts how often the front
   sensor (PID 0114) switches between lean and rich and checks that the rear sensor (PID 0115) stays steady around
@@ -90,6 +68,44 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
   days left. The readiness list on the overview shows the warm-ups and distance too.
 - **Built-in drive warnings** with sound and vibration: limp-home, not charging (under 13.2 V for 10 s with the engine
   running) and coolant over 105 °C. They can be switched off in Settings, and so can the vibration.
+
+### Drive logging
+
+- **Stalls are counted even when the engine speed doesn't reach 0.** Engine speed under 500 rpm with the manifold
+  pressure near the outside air pressure (no vacuum) now counts as the engine stopping, with a "possible stall" event.
+- **Gaps in a log are shown.** When more than 5 s pass without a reading, the log gets a "No data for … s" event where
+  the readings come back, and the summary line gives the time logged and the time with no data separately.
+- **Every log ends with "Logging stopped" and the reason:** stopped by user, engine off, ignition off, disconnected by
+  user, adapter link lost or app closed. A log cut off when the app was closed gets the event the next time the app opens.
+- **A dropped adapter no longer ends the log.** While logging, the app keeps trying to reconnect for 3 minutes instead
+  of 1. If that fails the log is paused, and pressing Connect within 15 minutes (same car) continues the same log and
+  restarts live data.
+- **Fewer false limp-home warnings.** The throttle must now stay within 0.3 % (for example 17.3–17.6 %) for at least 2 s
+  while the engine speed or manifold pressure changes; a throttle that follows the pedal no longer counts. A new code
+  that makes the engine computer limit power (P2110 and the like) starts a limp-home episode by itself.
+- **Demo logs are marked:** the file name has "demo" in it and the first line says "Source: demo". Logs from your car
+  say "Source: car".
+- **Smaller logs.** A row is written only when a reading changed (at least one row a second is kept).
+- **Fast sampling comes back right after the engine restarts,** instead of staying at one row every 1–2 s for half a
+  minute.
+- **Instant economy shows litres per hour below 15 km/h,** where litres per 100 km shoots up and means little.
+
+### Volvo
+
+- **Volvo module scan tries harder on cheap adapters.** If the adapter refuses the commands that pick out Volvo's
+  answers, the scan carries on without them and asks the main modules (ABS, central electronics, airbag, steering
+  angle, engine, gearbox) again with the filter off. When nothing answers, it says which adapter commands were refused.
+- **Dealer tool reads the engine on the 2004–2012 Volvo S40 with the Ford Duratec engine.** That engine refuses
+  Volvo's newer protocol; the standard OBD fallback now also asks the way a generic scan tool does (functional
+  addressing), so its codes come through.
+
+### Smaller fixes
+
+- Wording: "1 stored fault code" and "3 stored fault codes" instead of "fault code(s)", also in the log summaries.
+- The maintenance log form has its labels above the fields, so it lines up on a phone.
+- Event labels on the graph get a dark outline, so they stay readable on top of the lines.
+- The S40 replay demo keeps the battery at 14.2–14.4 V while the engine runs, instead of dropping to 12.5 V.
+- The S40 demo car now behaves like the real one: only the engine answers in the dealer tool.
 
 ## v1.5.2
 

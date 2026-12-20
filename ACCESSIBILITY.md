@@ -18,18 +18,20 @@ It describes the app as it is, not a formal conformance claim. It has not been a
 - **Reduced motion.** Animations (the busy indicator and gauge needles) only run when the device does not ask for reduced
   motion.
 - **Sound and speech.** Alerts can be spoken aloud (voice alerts in Settings & tools), and the spray test, idle relearn timer
-  and limp-home warning also beep, so you do not have to watch the screen while working under the bonnet.
+  and limp-home warning also beep, so you do not have to watch the screen while working under the bonnet. The built-in
+  drive warnings (limp-home, not charging, coolant too hot) beep and, on phones that support it, vibrate.
 - **12 languages, including right-to-left.** The app follows the device language or the one you choose. Arabic switches
   the page to right-to-left, and the page language is set so screen readers use the right voice.
-- **Data you can take elsewhere.** Every live session can be saved and downloaded as CSV, and problem reports can be
-  saved as plain text, so readings can be opened in a spreadsheet, a screen reader or another tool.
+- **Data you can take elsewhere.** Every live session can be saved and downloaded as CSV (or all logs as one zip), each
+  log has a one-page drive report that can be printed or saved as PDF, and problem reports can be saved as plain text,
+  so readings can be opened in a spreadsheet, a screen reader or another tool. Car info values have Copy buttons.
 
 ## Known gaps
 
 - **Charts and gauges are visual.** The live graph, the spray test graph and the dyno curve are drawn as images with no
   text version on screen. The numbers are available as text next to them and in the CSV export.
-- **Dark theme only.** There is no light theme or high-contrast mode yet, and the app does not react to Windows
-  high-contrast (forced colours).
+- **No high-contrast mode.** There is a Light background in Settings, but no high-contrast mode yet, and the app does
+  not react to Windows high-contrast (forced colours).
 - **No skip link.** Keyboard users have to tab past the navigation to reach the main content.
 - **Long help texts are in English.** Buttons, labels and short messages are translated; some longer explanations are
   still English only.

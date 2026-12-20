@@ -20,8 +20,8 @@ npm install
 npm run dist:mac
 ```
 
-The installers appear in **`desktop/dist/`** as `SuraObd2-1.4.0-arm64.dmg` (Apple
-Silicon) and `SuraObd2-1.4.0-x64.dmg` (Intel).
+The installers appear in **`desktop/dist/`** as `SuraObd2-1.6.0-arm64.dmg` (Apple
+Silicon) and `SuraObd2-1.6.0-x64.dmg` (Intel).
 Double-click it, drag SuraObd2 to Applications, done.
 
 To try it without packaging first: `npm start`.
@@ -45,10 +45,14 @@ adapter — allow it.
 
 ## 3. Connecting an adapter
 
-Open SuraObd2 → **Bluetooth LE adapter**. The desktop app auto-selects the first
-BLE adapter it sees (it prefers names like *OBD, ELM, Vgate, Veepeak, VLink*). If
-you have more than one BLE device nearby, keep only the adapter powered on while
-connecting. (The chooser logic is in `main.js` → `select-bluetooth-device` if you
+Open SuraObd2 → **Bluetooth LE adapter**. The desktop app picks an adapter whose name looks like an OBD
+adapter (*OBD, ELM, Vgate, Veepeak, V-Link, Konnwei, iCar, Carista, LELink,
+Viecar, Kiwi* or *Scan*) as soon as it sees one. If none shows up within 8 s it
+takes the first BLE device found (some adapters have odd names), and after 30 s
+with nothing found it stops and the app says no adapter was found. If you have
+several BLE devices nearby, keep only the adapter powered on while connecting.
+While connecting, the **Connect** button reads **Cancel** and stops the attempt.
+(The chooser logic is in `main.js` → `select-bluetooth-device` if you
 want to change it.)
 
 ## 4. Signing & notarizing (so others can open it cleanly) — optional
@@ -94,7 +98,7 @@ For a signed **Windows** `.exe`, add `WIN_CSC_LINK` (your code-signing
 certificate as base64 `.p12`) and `WIN_CSC_KEY_PASSWORD`. Linux AppImages are
 not signed this way and need nothing.
 
-After adding the secrets, cut a new release (e.g. tag `v1.4.0`) and the
+After adding the secrets, cut a new release (e.g. tag `v1.6.1`) and the
 installers come out signed — no Gatekeeper or SmartScreen warnings.
 
 ## 5. Hosting the download
@@ -116,7 +120,8 @@ or review for a direct download.
   checks the GitHub Pages site about once a day and can be turned off in
   Settings.
 - **Self-update** lives in `updater.js` (main process) and `preload.js`. It
-  reads the newest release from the GitHub API, downloads the `.dmg` for this
+  reads the newest release from the GitHub API (or, when the API doesn't
+  answer, from the release's `SHA256SUMS.txt`), downloads the `.dmg` for this
   Mac's chip (or the Windows `.exe`, or the Linux `.AppImage`), verifies it
   against `SHA256SUMS.txt`, and installs it. So keep the release asset names
   (`SuraObd2-<ver>-arm64.dmg`, `-x64.dmg`, `SuraObd2 Setup <ver>.exe`,
