@@ -5,6 +5,31 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Stalls are counted even when the engine speed doesn't reach 0.** Engine speed under 500 rpm with the manifold
+  pressure near the outside air pressure (no vacuum) now counts as the engine stopping, with a "possible stall" event.
+- **Gaps in a log are shown.** When more than 5 s pass without a reading, the log gets a "No data for … s" event where
+  the readings come back, and the summary line gives the time logged and the time with no data separately.
+- **Every log ends with "Logging stopped" and the reason:** stopped by user, engine off, ignition off, disconnected by
+  user, adapter link lost or app closed. A log cut off when the app was closed gets the event the next time the app opens.
+- **A dropped adapter no longer ends the log.** While logging, the app keeps trying to reconnect for 3 minutes instead
+  of 1. If that fails the log is paused, and pressing Connect within 15 minutes (same car) continues the same log and
+  restarts live data.
+- **Fewer false limp-home warnings.** The throttle must now stay within 0.3 % (for example 17.3–17.6 %) for at least 2 s
+  while the engine speed or manifold pressure changes; a throttle that follows the pedal no longer counts. A new code
+  that makes the engine computer limit power (P2110 and the like) starts a limp-home episode by itself.
+- **Demo logs are marked:** the file name has "demo" in it and the first line says "Source: demo". Logs from your car
+  say "Source: car".
+- **Smaller logs.** A row is written only when a reading changed (at least one row a second is kept).
+- **Fast sampling comes back right after the engine restarts,** instead of staying at one row every 1–2 s for half a
+  minute.
+- **Scan history:** clearing codes is saved as a "Codes cleared" entry; codes that disappear between two scans are
+  listed as gone; a quick repeat scan replaces the one before it only when the results are identical (repeats already
+  saved under 30 s apart are merged once); the CSV says "not supported" when the car doesn't answer the distance since
+  codes were cleared, "manual" or "car" for the odometer source, and has an event column. After a scan of your car an
+  Add odometer button lets you type the odometer in.
+- **Instant economy shows litres per hour below 15 km/h,** where litres per 100 km shoots up and means little.
+- The S40 replay demo keeps the battery at 14.2–14.4 V while the engine runs, instead of dropping to 12.5 V.
+
 - **Demo scans no longer mix with your car's scan history.** Scans from a demo car are kept in their own list,
   shown under "Demo scans" with a Demo tag, and saved as a separate file (`suraobd2-demo-scan-history.csv`) on the
   Saved files page. Demo scans already in the history are moved there automatically, by their demo VIN.
