@@ -5,6 +5,16 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Car info: calibration IDs that are easier to use.** A 16-digit Volvo calibration ID is two 8-digit software part
+  numbers in one field, so it is now shown split (for example `31211172 / 30684973`), with the raw value underneath.
+  The VIN, each calibration ID and the CVN have a Copy button (the raw value is copied).
+- **The CVN shows up on more cars.** Engine computers that need time to work out the checksum first answer "response
+  pending"; the app now asks again instead of giving up. When a car really doesn't report a CVN, the page says so.
+- **The calibration ID is saved with every scan.** The scan history shows it, marks a scan where it changed, and the
+  Car info page lists each calibration ID with when it was first and last seen, so a software update at a workshop
+  visit is visible. The scan history CSV has a new `calibration_id` column at the end.
+- The Car info page is now translated into all the app's languages.
+
 - **Stalls are counted even when the engine speed doesn't reach 0.** Engine speed under 500 rpm with the manifold
   pressure near the outside air pressure (no vacuum) now counts as the engine stopping, with a "possible stall" event.
 - **Gaps in a log are shown.** When more than 5 s pass without a reading, the log gets a "No data for … s" event where
