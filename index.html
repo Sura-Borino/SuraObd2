@@ -1324,8 +1324,8 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;liveWhy=null;gH
  try{audio??=new AudioContext()}catch(e){}
  /* Keep the screen on while logging, so the phone doesn't sleep and stop the log. */
  lockScreen();
- let last=performance.now(),n=0,tr=performance.now(),dead=0,vAt=0;const seen={},miss={},retryAt={},noAns={},limpW=[];let engRan=false,rpm0At=null,stopQ=null,offMap=[],lastRpm=null,quietAt=null,sawOff=false,codeAt=-1e9,codeKnown=null,tswAt=0,prevTim=null;S.solo??=new Set();S.soloAt??={};S.soloWait??={};S.limp=false;S.limpTp=null;S.limpFuel=false;S.limpCode=false;S.limpRiskUntil=0;
- const K=liveKeep||(liveKeep={codeKnown:null,floorEps:[],riskAt:-1e9,dataT:null});codeKnown=K.codeKnown;
+ let last=performance.now(),n=0,tr=performance.now(),dead=0,vAt=0;const seen={},miss={},retryAt={},noAns={},limpW=[];let engRan=false,rpm0At=null,stopQ=null,offMap=[],lastRpm=null,quietAt=null,sawOff=false,codeAt=-1e9,milAt=-1e9,codeKnown=null,tswAt=0,prevTim=null;S.solo??=new Set();S.soloAt??={};S.soloWait??={};S.limp=false;S.limpTp=null;S.limpFuel=false;S.limpCode=false;S.limpRiskUntil=0;
+ const K=liveKeep||(liveKeep={codeKnown:null,floorEps:[],riskAt:-1e9,dataT:null,mil:null});codeKnown=K.codeKnown;
  /* startAt: last engine start (codes and freeze frames wait 15 s after it). ffQ: freeze frames to read after a new code.
     crankV: adapter voltage while the engine is not running, for the lowest cranking voltage. tpsW: throttle over the
     last second, for the steady-throttle swing test. floorAt: when the timing went to its floor. */
@@ -1395,7 +1395,8 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;liveWhy=null;gH
   if(sprayMode)sprayTick(now);if(idleMode)idleTick(now);if(ihcMode)ihcTick(now);tripTick(dt);perfTick(now);if(dynoMode)dynoTick(now);
   /* The log gets only readings the car answered in this round: a missed answer is an empty cell, not the last value again. */
   const fresh=k=>PIDS[k]?k in raw:k==='boost'?0x0B in raw:k==='air'?(0x10 in raw||0x0B in raw):k==='volt'?vNew:k==='econ'?(0x0D in raw&&cur.fuel!=null):k==='fuel'?(0x5E in raw||0x10 in raw||0x0B in raw):true;
-  const row={t:Date.now()};for(const k in cur)if(cur[k]!=null&&fresh(k))row[k]=cur[k];if(markQ.length){row.event=markQ.join('; ');markQ=[]}
+  /* Stamped with the moment the car answered, not when the rest of the round (voltage, codes) was done. */
+  const row={t:Date.now()-Math.round(performance.now()-now)};for(const k in cur)if(cur[k]!=null&&fresh(k))row[k]=cur[k];if(markQ.length){row.event=markQ.join('; ');markQ=[]}
   /* Engine stopped (0 rpm) and restarted are marked, so stalls and key-offs show in the log. */
   /* Lowest adapter voltage in the 10 s before the engine caught: the starter's pull on the battery, the best quick battery test.
      Rule of thumb for a 12 V car: above 10 V is fine, 9.6 to 10 V is weak, below 9.6 V the battery (or starter) needs testing. */
@@ -1437,7 +1438,7 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;liveWhy=null;gH
    const spd=(lr.filter(r=>r[0x0D]!=null).pop()||{})[0x0D]??null,tps=mxOf(0x11),ped=mxOf(0x49)??mxOf(0x4A);
    const open=ped!=null&&pedMin!=null?ped-pedMin>3:tps!=null&&tpsIdle!=null?tps-tpsIdle>2:null;
    const facts=[stallLow?'from '+Math.round(cur[0x0C])+' rpm with manifold pressure '+Math.round(cur[0x0B])+' kPa':'',spd>0?Math.round(spd)+' km/h':spd===0?'standing still':'',open?'throttle open'+(tps!=null?' '+tps.toFixed(1)+' %':''):open===false?'throttle closed':''].filter(Boolean).join(', ');
-   stopQ={at:now,facts,done:false};
+   stopQ={at:now,t:row.t,facts,done:false};
    let what='Engine stopped'+(facts?' ('+facts+')':'');
    if(spd>=5){stopQ.done=true;what+='; Possible stall: the engine stopped while moving'}
    row.event=(row.event?row.event+'; ':'')+what;log('Live data: '+lc1(what),'ev')}
@@ -1446,9 +1447,11 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;liveWhy=null;gH
    row.event=(row.event?row.event+'; ':'')+w;log('Live data: '+lc1(w),'ev')}
   /* Ignition off: the engine computer goes quiet. If it stops answering while the engine was stopping, end the log
      instead of writing empty rows until the adapter gives up. */
-  if(0x0C in raw){lastRpm=cur[0x0C];quietAt=null}else if(!answered&&!Object.keys(raw).length){quietAt??=now;if(engRan&&lastRpm!=null&&lastRpm<500&&now-quietAt>=3000){
-   const q=stopQ&&!stopQ.done?((quietAt-stopQ.at)/1000):null,w=q!=null&&q<=10?'Engine switched off (the engine computer went quiet '+Math.max(0,q).toFixed(1)+' s after the engine stopped)':stopQ?.done?'Engine off (engine computer stopped answering)':'Engine switched off (the engine computer stopped answering)';if(stopQ)stopQ.done=true;
-   row.event=(row.event?row.event+'; ':'')+w;log('Live data: '+lc1(w)+'. Logging stopped.','ev');
+  if(0x0C in raw){lastRpm=cur[0x0C];quietAt=null}else if(Object.keys(raw).length)quietAt=null;else{quietAt??=now;if(engRan&&lastRpm!=null&&lastRpm<500&&now-quietAt>=3000){
+   /* The event goes into the log at the last answer (K.dataT), not at the end of the wait that confirmed the silence, and
+      its seconds are counted between the "Engine stopped" row and that same moment, so the two times always agree. */
+   const w=stopQ&&!stopQ.done?offText((K.dataT-stopQ.t)/1000):stopQ?.done?'Engine off (engine computer stopped answering)':'Engine switched off (the engine computer stopped answering)';if(stopQ)stopQ.done=true;
+   const off={t:K.dataT,event:w},put=a=>{let i=a.length;while(i&&a[i-1].t>off.t)i--;a.splice(i,0,off)};put(ring);if(rec)put(recRows);if(slogCur)put(slogCur.rows);log('Live data: '+lc1(w)+'. Logging stopped.','ev');
    $('#recMsg').textContent=tx('Engine off: logging stopped.');liveWhy='ignition off';liveOn=false}}
   /* Engine off: once the engine has run, 30 s of 0 rpm ends the log cleanly (long enough to see a restart after a stall). With the key still on, the manifold
      pressure should equal the outside air pressure, so that moment doubles as a free MAP sensor check. */
@@ -1478,13 +1481,17 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;liveWhy=null;gH
    if(codeStep===0){codeAt=now;codeSt=await readCodes(3,2500);codeStep=codeSt.none?0:1}
    else{codeStep=0;const st=codeSt,pe=await readCodes(7,2500);if(!pe.none){const all=[...st.map(c=>[c.code,'stored']),...(pe.na?[]:pe).map(c=>[c.code,'pending'])];
     if(codeKnown==null){codeKnown=K.codeKnown=new Set(all.map(c=>c[0]+c[1]));if(all.length){row.event=(row.event?row.event+'; ':'')+'Codes at start: '+all.map(c=>c[0]+' ('+c[1]+')').join(', ')}}
-    else{const nw=all.filter(c=>!codeKnown.has(c[0]+c[1]));nw.forEach(c=>codeKnown.add(c[0]+c[1]));if(nw.length){const t=nw.map(c=>c[0]+' ('+c[1]+'): '+describe(c[0])).join(', ');row.event=(row.event?row.event+'; ':'')+'New code: '+t;log('Live data: new fault code '+t,'ev');tone(880,200,2);$('#recMsg').textContent=tx('New fault code')+': '+nw.map(c=>c[0]).join(', ');
+    else{const nw=all.filter(c=>!codeKnown.has(c[0]+c[1]));nw.forEach(c=>codeKnown.add(c[0]+c[1]));if(nw.length){milAt=-1e9;const t=nw.map(c=>c[0]+' ('+c[1]+'): '+describe(c[0])).join(', ');row.event=(row.event?row.event+'; ':'')+'New code: '+t;log('Live data: new fault code '+t,'ev');tone(880,200,2);$('#recMsg').textContent=tx('New fault code')+': '+nw.map(c=>c[0]).join(', ');
      /* One freeze frame per new code, read over the next rounds (most cars keep one frame, for the first code). */
      for(const c of nw)if(!ffQ.some(f=>f.code===c[0]))ffQ.push({code:c[0],dtc:null,at:now,tries:0});
      /* A new throttle code that makes the engine computer limit power (P2110 forced limited rpm and the like) is limp-home
         even when the throttle reading doesn't show it; it lasts until the engine stops. */
      const lc=nw.find(c=>LIMP_DTC.has(c[0]));if(lc&&!S.limp&&cur[0x0C]>300){S.limp=S.limpCode=true;S.limpTp=cur[0x11]??null;S.limpAt=now;limpFt.length=0;S.limpFuel=false;row.event=(row.event?row.event+'; ':'')+'Limp-home started (new code '+lc[0]+')';limpSave(now);tone(520,250,3);if(CFG.voice)speak('Throttle in limp-home position');log('Live data: new code '+lc[0]+' puts the engine in limp-home mode','ev')}}}
     if(S.codes){S.codes.stored=st;S.codes.pending=pe;try{renderHome()}catch(e){}}}}}catch(e){codeStep=0}}
+  /* The warning light itself (PID 0101, top bit of the first byte), every 30 s and right after a new code. The distance
+     with the light on (0121) keeps its last value after the light goes out, so it can't tell whether the light is on now. */
+  else if(calm&&now-milAt>30000){milAt=now;try{const r=await mode01(1,2500);if(r?.d.length){const on=!!(r.d[0]&0x80);
+   if(K.mil!==on){const t=K.mil==null?'Warning light: '+(on?'on':'off'):on?'Warning light came on':'Warning light went off';K.mil=on;row.event=(row.event?row.event+'; ':'')+t;log('Live data: '+lc1(t),'ev')}}}catch(e){}}
   /* A round where the car answered nothing makes no row (the adapter's own voltage alone is not a reading of the car). */
   if(!Object.keys(raw).length&&!row.event){try{renderLive()}catch(e){}continue}
   /* A silent stretch of more than 5 s (the car or the adapter stopped answering) is written into the log where the
@@ -1704,7 +1711,7 @@ function logMeta(){if(!S.name)return null;return{src:isDemoConn()?'demo':'car',a
 function metaLine(m,noVin){if(!m)return'';return'Info: '+['SuraObd2 '+m.app,m.adapter&&'adapter '+m.adapter,m.proto&&'protocol '+m.proto,m.vin&&!noVin&&'VIN '+m.vin,m.air&&'air flow '+m.air].filter(Boolean).join('; ')}
 /* o.meta: the saved log's own info (null for a log saved before it was kept); without o, the current connection's.
    o.noVin leaves the VIN out (for problem reports). */
-function csv(rows,o){const live=!rows;rows=rows||(recRows.length?recRows:ring);if(!rows.length)return'';o=o||{};const mt=o.meta!==undefined?o.meta:live||rows===recRows||rows===ring?logMeta():null;
+function csv(rows,o){const live=!rows;rows=rows||(recRows.length?recRows:ring);if(!rows.length)return'';o=o||{};const mt=o.meta!==undefined?o.meta:live||rows===recRows||rows===ring?logMeta():null;rows=fixOff(rows);
  const keys=[...new Set([...CSV_CORE.map(String),...rows.flatMap(r=>Object.keys(r))])].filter(k=>k!=='t'&&k!=='event'&&(CSV_CORE.map(String).includes(k)||rows.some(r=>r[k]!=null))).sort((a,b)=>csvOrder(a)-csvOrder(b));
  const t0=rows[0].t,sum=csvSummary(rows),info=metaLine(mt,o.noVin);if(sum)rows=[{t:t0,event:sum},...rows];if(info)rows=[{t:t0,event:info},...rows];if(mt)rows=[{t:t0,event:isDemoMeta(mt)?'Source: demo (simulated car, not a real drive)':'Source: car'},...rows];
  const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
@@ -1722,6 +1729,17 @@ function driveStats(rows){const med=a=>{if(!a.length)return null;const b=[...a].
   if(r.event&&/Timing swing/.test(r.event)&&spd>=15)cruiseSw++;
   if(r[0x0D]===0&&r[0x0C]>300){idle.rpm.push(r[0x0C]);if(r[0x0B]!=null)idle.map.push(r[0x0B]);if(r[0x0E]!=null)idle.tim.push(r[0x0E]);const a=r[0x10]??r.air;if(a!=null)idle.air.push(a)}}
  return{idleN:idle.rpm.length,idleRpm:med(idle.rpm),idleMap:med(idle.map),idleTim:med(idle.tim),idleAir:med(idle.air),cruiseMin:cruiseS/60,leak:cruiseS>=60?cruiseSw/(cruiseS/60):null,floorS}}
+/* A row with an answer from the car (the adapter's own voltage alone is not one). */
+const carRow=r=>Object.keys(r).some(k=>k!=='t'&&k!=='event'&&k!=='volt');
+const offText=q=>'Engine switched off (the engine computer went quiet '+Math.max(0,q).toFixed(1)+' s after the engine stopped)';
+const OFF_RE=/Engine (?:switched )?off \((?:the )?engine computer [^)]*\)/;
+/* Logs from version 1.7.0 and older have the switch-off event at the end of the wait that confirmed it, several seconds after
+   the last answer. For reports and exports it is put back at the last answer, with the seconds counted to there. */
+function fixOff(rows){let last=-1,stop=null,out=null;for(let i=0;i<rows.length;i++){const r=rows[i];if(carRow(r)){last=i;if(/Engine stopped/.test(r.event||''))stop=r.t;else if(r[0x0C]>300)stop=null;continue}
+  const m=OFF_RE.exec(r.event||'');if(!m||last<0||r.t-rows[last].t<2500)continue;
+  const t=rows[last].t,w=/went quiet/.test(m[0])&&stop!=null?offText((t-stop)/1000):m[0],rest=r.event.split('; ').filter(x=>x!==m[0]).join('; '),left={...r};if(rest)left.event=rest;else delete left.event;
+  out??=new Map();out.set(last,{t,event:w});out.set(r,Object.keys(left).length>1?left:null)}
+ return out?rows.flatMap((r,i)=>{const x=out.has(r)?out.get(r):r;return[x,out.get(i)].filter(Boolean)}):rows}
 /* One line at the top of every export: how long, how hard, what happened, and the idle, leak and timing-floor numbers. */
 function csvSummary(rows){const d=rows.filter(r=>!r.event||Object.keys(r).length>2);if(d.length<2)return'';
  const mx=k=>{const v=rows.map(r=>r[k]).filter(x=>x!=null);return v.length?Math.max(...v):null};
@@ -1731,9 +1749,11 @@ function csvSummary(rows){const d=rows.filter(r=>!r.event||Object.keys(r).length
  const cranks=[...ev.matchAll(/lowest cranking voltage (\d+(?:\.\d+)?) V/g)].map(m=>+m[1]);
  const min=(rows[rows.length-1].t-rows[0].t)/60000,r=mx(0x0C),v=mx(0x0D),st=driveStats(rows);const f1=x=>x.toFixed(1);
  /* Silent stretches over 5 s between readings: the time logged and the time with no data are given apart. */
- let gapS=0,pt=null;for(const x of d){if(!Object.keys(x).some(k=>k!=='t'&&k!=='event'))continue;if(pt!=null&&x.t-pt>GAP_MS)gapS+=(x.t-pt)/1000;pt=x.t}
+ /* The time after the engine was switched off is neither: the car is meant to be quiet then. */
+ let gapS=0,offS=0,pt=null,off=false;const last=rows[rows.length-1].t;for(const x of rows){const car=carRow(x);if(car){const g=pt==null?0:(x.t-pt)/1000;if(off)offS+=g;else if(g*1000>GAP_MS)gapS+=g;pt=x.t;off=false}if(OFF_RE.test(x.event||''))off=true}
+ if(off&&pt!=null)offS+=(last-pt)/1000;
  const ms=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+' min '+s%60+' s'};const pl=(k,w)=>k+' '+w+(k===1?'':'s');
- return'Summary: '+[ms(min*60)+(gapS?' (logged '+ms(min*60-gapS)+', no data '+ms(gapS)+')':''),r!=null?'max '+Math.round(r)+' rpm':'',v!=null?'max '+Math.round(v)+' km/h':'',
+ return'Summary: '+[ms(min*60-offS)+(gapS?' (logged '+ms(min*60-offS-gapS)+', no data '+ms(gapS)+')':''),r!=null?'max '+Math.round(r)+' rpm':'',v!=null?'max '+Math.round(v)+' km/h':'',
   pl(n(/Limp-home started/g),'limp-home episode')+(lim.length?' ('+lim.join(', ')+')':''),pl(n(/Timing swing/g),'timing swing'),pl(n(/Engine stopped/g),'engine stop'),
   n(/possible stall/gi)?pl(n(/possible stall/gi),'possible stall'):'',n(/Risk of limp mode/g)?pl(n(/Risk of limp mode/g),'limp-mode risk warning'):'',
   cranks.length?'lowest cranking voltage '+f1(Math.min(...cranks))+' V':'',
@@ -1964,7 +1984,7 @@ function baseCard(){const el=$('#baseCard');if(!el)return;if(!logBase){el.innerH
  $('#baseClr').onclick=()=>{logBase=null;store.set('logbase',null);baseCard()}}
 
 /* ---------- drive report: one page per saved log, to save (and print as PDF) or share with a mechanic ---------- */
-function driveReport(l){const rows=l.rows,d=rows.filter(r=>Object.keys(r).some(k=>k!=='t'&&k!=='event')),st=logStats(l),m=l.meta||{};if(d.length<2)return null;
+function driveReport(l){const rows=fixOff(l.rows),d=rows.filter(carRow),st=logStats(l),m=l.meta||{};if(d.length<2)return null;
  const sum=csvSummary(rows).replace(/^Summary: /,''),t0=d[0].t,t1=d[d.length-1].t,span=t1-t0||1,W=760,P=36,f=(v,dd,u)=>v==null?'–':v.toFixed(dd)+(u?' '+u:'');
  const allEv=rows.filter(r=>r.event&&!/^(Logging started|Source:|Info:)/.test(r.event));
  /* Timing swings can be most of the events on a car with a leak, so they are one line and ticks on the timing graph,
@@ -1974,8 +1994,15 @@ function driveReport(l){const rows=l.rows,d=rows.filter(r=>Object.keys(r).some(k
  /* Fault codes with their status (stored, pending, permanent) as the engine computer reported them during the drive. */
  const evText=rows.map(r=>r.event||'').join('; '),codes=[...new Set(evText.match(/[PCBU][0-9A-F]{4}/g)||[])],stat={};
  for(const x of evText.matchAll(/([PCBU][0-9A-F]{4}) \((stored|pending|permanent)\)/g))(stat[x[1]]??=new Set()).add(x[2]);
- const mil=d.map(r=>r[0x21]).filter(x=>x!=null),milMin=d.map(r=>r[0x4D]).filter(x=>x!=null),milKm=mil.length?mil[mil.length-1]:null,milDrive=mil.length?mil[mil.length-1]-mil[0]:0;
- const milLine=milKm>0?trf('Warning light on: driven {k} km with it on, as counted by the engine computer.',{k:Math.round(milKm)})+(milDrive>=1?' '+trf('{k} km of that on this drive.',{k:Math.round(milDrive)}):'')+(milMin.length&&milMin[milMin.length-1]>0?' '+trf('Engine run time with it on: {m} min.',{m:Math.round(milMin[milMin.length-1])}):''):'';
+ /* The warning light: its own status when the log has it. The distance with the light on (0121) keeps its value after the
+    light goes out, so by itself it only proves the light was on if it went up during the drive. */
+ const mil=d.map(r=>r[0x21]).filter(x=>x!=null),milMin=d.map(r=>r[0x4D]).filter(x=>x!=null),milKm=mil.length?Math.round(mil[mil.length-1]):0,milDrive=mil.reduce((a,x,i)=>a+(i?Math.max(0,x-mil[i-1]):0),0);
+ const milEv=[...evText.matchAll(/Warning light(?:: (on|off)| (came on|went off))/g)].pop(),milNow=milEv?/on$/.test(milEv[0]):null,milOn=milNow??milDrive>=1;
+ const km=d.reduce((a,r,i)=>{const p=d[i-1],h=p?(r.t-p.t)/3.6e6:0;return a+(p?.[0x0D]!=null&&h*3.6e6<=GAP_MS?p[0x0D]*h:0)},0);
+ const milLine=[milOn?milKm>0?trf('Warning light on: driven {k} km with it on, as counted by the engine computer.',{k:milKm}):tx('Warning light on.')
+   :milNow===false?milKm>0?trf('Warning light off now; it was on for {k} km since codes were last cleared.',{k:milKm}):tx('Warning light off.')
+   :milKm>0?km>=3?trf('Warning light off on this drive: the distance with it on did not go up. It was on for {k} km since codes were last cleared.',{k:milKm}):trf('The warning light was on for {k} km since codes were last cleared. This log does not show whether it is on now.',{k:milKm}):'',
+  milDrive>=1&&milKm>0?trf('{k} km of that on this drive.',{k:Math.round(milDrive)}):'',milKm>0&&milMin.length&&milMin[milMin.length-1]>0?trf('Engine run time with it on: {m} min.',{m:Math.round(milMin[milMin.length-1])}):''].filter(Boolean).join(' ');
  /* Graph: one strip per reading on a shared time axis, so each keeps its own scale and the strips line up in time.
     Timing and manifold pressure show an idle or leak fault; speed, rpm and coolant give the context. */
  const ser=[[0x0C,'#d9480f','Engine speed (rpm)',0],[0x0D,'#1971c2','Vehicle speed (km/h)',0],[0x0E,'#7048e8','Ignition timing (°)',1],[0x0B,'#0c8599','Manifold pressure (kPa)',0],[0x05,'#2b8a3e','Coolant (°C)',0]].filter(([k])=>d.some(r=>r[k]!=null));
@@ -2005,7 +2032,7 @@ function driveReport(l){const rows=l.rows,d=rows.filter(r=>Object.keys(r).some(k
  <p class="mut">${st.n?esc(trf('Warm idle: {n} readings standing still with the coolant at 75 °C or more.',{n:st.n})):esc(tx('No warm idle in this drive, so the idle numbers are empty.'))}</p>
  <h2>${esc(tx('Graph'))}</h2><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(tx('Graph'))}">${ser.map(strip).join('')}${axis}</svg>
  <div class="lg mut"><span>${esc(tx('each on its own scale, lowest – highest on the right; dashed lines mark events'))}</span>${swT.length&&ser.some(([k])=>k===0x0E)?`<span><span style="color:#e03131">|</span> ${esc(tx('timing swing'))}</span>`:''}</div>
- <h2>${esc(tx('Events'))}</h2>${swT.length?`<p class="note">${esc(trf('{n} timing swing(s) ({r} per minute): the engine computer jumped the ignition timing by more than 25° with the throttle nearly closed. They are left out of the list below and marked on the timing graph.',{n:swT.length,r:swRate.toFixed(1)}))}</p>`:''}
+ <h2>${esc(tx('Events'))}</h2>${swT.length?`<p class="note">${esc(trf('{n} timing swing(s), {r} per minute over the whole drive: the engine computer jumped the ignition timing by more than 25° with the throttle nearly closed. They are left out of the list below and marked on the timing graph.',{n:swT.length,r:swRate.toFixed(1)}))}${st.leak!=null?' '+esc(trf('The leak score ({l} per minute) counts only the swings and the time while cruising at 15 km/h or more, so the two numbers can differ.',{l:st.leak.toFixed(2)})):''}</p>`:''}
  ${evs.length?`<table><tbody>${evs.slice(0,300).map(r=>`<tr><td class="r mut">${esc(clk(r.t))}</td><td>${esc(r.event)}</td></tr>`).join('')}</tbody></table>`:`<p class="mut">${esc(tx('No other events.'))}</p>`}${evs.length>300?`<p class="mut">${esc(trf('{n} more events are in the CSV.',{n:evs.length-300}))}</p>`:''}
  <p class="mut" style="margin-top:18px">${esc(tx('Readings come from the car over standard OBD2; air flow and fuel may be estimates. Guidance, not a diagnosis.'))}</p></div>`;
  return'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SuraObd2 drive report '+esc(dtStr(l.id))+'</title><style>'+css+'</style></head><body>'+html+'</body></html>'}

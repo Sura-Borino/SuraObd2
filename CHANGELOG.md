@@ -3,6 +3,19 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## Unreleased
+
+- **Drive report: the warning light's real status.** Logging now reads the warning light itself (PID 0101) every 30 s and
+  right after a new code, and logs when it comes on or goes off. The report says "Warning light off now; it was on for
+  5 km since codes were last cleared" instead of "on" whenever the distance counter was above 0. Reports from older logs
+  say "on" only if that distance went up during the drive.
+- **Switch-off time.** "Engine switched off" is logged at the engine computer's last answer, and its seconds are counted
+  to that same moment, not to the end of the wait that confirmed it. Reports and CSV files from older logs are corrected
+  too.
+- **No data.** The time after the engine was switched off no longer counts as "no data" or as driving time.
+- **Timing swings per minute.** The report says that its rate is for the whole drive and that the leak score counts
+  cruising only.
+
 ## v1.7.0
 
 - **The back button works like in an app.** The phone's back button or back gesture (and the Android app's) now steps
