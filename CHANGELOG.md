@@ -5,6 +5,11 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **A more polished layout.** Every home and tool menu uses one even three-column grid with cards of the same height.
+  Each tool in the Health tests, Trip & 0–100, Graphs & logging and Tools & settings menus has its own icon and a short
+  description. The home footer is centred. Scan history is back on the home screen as its own button.
+- **Service functions removed.** The page only pointed to other tools, so it is gone.
+- **English by default.** The app starts in English; choose another language with the globe button in the top bar.
 - **Every tool has its own button.** Health tests, Trip & 0–100, Graphs & logging and Tools & settings open as a menu
   with one button per tool (for example Battery and charging), and a button shows that tool alone. The back arrow
   returns to the menu. Live maps and Fault code lookup also have their own buttons on the home screen.
