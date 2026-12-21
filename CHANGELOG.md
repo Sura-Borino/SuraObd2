@@ -5,6 +5,11 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Every tool has its own button.** Health tests, Trip & 0–100, Graphs & logging and Tools & settings open as a menu
+  with one button per tool (for example Battery and charging), and a button shows that tool alone. The back arrow
+  returns to the menu. Live maps and Fault code lookup also have their own buttons on the home screen.
+- **Language button in the top bar.** A globe button with the current language opens the language list from any page.
+- **3D map: the up value.** The 3D view of Live maps has a height scale in the map's own units and a colour key.
 - **Live maps.** Graphs & logging has engine speed × load tables made from your own readings, like the map view of a
   tuning tool: ignition timing, fuel trims, air flow, manifold pressure, load, throttle or coolant per cell, as the
   average, lowest, highest or number of readings. Shown as a coloured table or a 3D surface you can turn, from the
