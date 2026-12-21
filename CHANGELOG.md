@@ -5,6 +5,10 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Live maps.** Graphs & logging has engine speed × load tables made from your own readings, like the map view of a
+  tuning tool: ignition timing, fuel trims, air flow, manifold pressure, load, throttle or coolant per cell, as the
+  average, lowest, highest or number of readings. Shown as a coloured table or a 3D surface you can turn, from the
+  running session or any saved log, and saved as CSV. Read-only: it never reads or changes the engine computer's maps.
 - **Tidier inside pages.** Long pages (Health tests, Trip & 0–100, Tools & settings) start with a row of buttons that
   jump to each part, and parts are divided by a line. Tools & settings starts with the adapter, settings and
   appearance; the disclaimer and legal notes moved to the end. Buttons that only opened another page are gone (Live
