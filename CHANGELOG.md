@@ -5,6 +5,27 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **The drive log CSV matches the drive report.** A saved log's CSV and report are now made from the log as it is at
+  the moment you tap Download, not from the copy the list read when it was drawn. That copy could be up to 10 s old,
+  so the CSV missed the last seconds and the "Logging stopped" line and its summary differed from the report's. A log
+  that is still recording is taken from memory up to that moment and ends with "Logging still running when this file
+  was saved", and the lists refresh by themselves when a log ends.
+- **A normal key-off is no longer called a possible stall.** When the engine stops, the log now only notes the facts
+  ("Engine stopped", with the speed, throttle and manifold pressure) and waits for what the engine computer does next.
+  If it goes quiet within 10 s, the ignition was switched off and the log says "Engine switched off". It is a possible
+  stall only if the engine computer still answers 10 s after the stop (ignition still on), if the engine is restarted
+  within 30 s, or if the car was still moving at 5 km/h or more. With the ignition left on, the log now ends after 30 s
+  at 0 rpm instead of 5 s, so a restart after a stall is still caught.
+- **Drive report: timing swings in one line.** On a car with a leak most events were timing swings. They are now one
+  line ("63 timing swings, 4.4 per minute") and red ticks on the timing graph, and the events list keeps the rest.
+- **Drive report: timing and manifold pressure on the graph.** The graph is now one strip per reading on a shared time
+  axis (engine speed, speed, ignition timing, manifold pressure, coolant), each with its lowest and highest value, and a
+  gap in the readings breaks the line instead of drawing across it.
+- **Drive report: code status and the warning light.** Each fault code shows whether it was stored, pending or
+  permanent, and the report gives the distance driven with the warning light on (and the engine run time with it on,
+  when the car reports it).
+- **Drive report: compared with your baseline.** With a baseline saved under Saved logs, the report shows each idle and
+  leak number as baseline → this drive, with the change (for example idle speed 1,759 → 850 rpm after a repair).
 - **Drive logs and the connection log have different file names.** Both were saved as `suraobd2-…`, so in Files the
   two looked alike. A drive log is now `suraobd2-drive-log-1.6.0-20261220-2135.csv` and the connection log is
   `suraobd2-connection-log-1.6.0-20261220-2135.txt` (demo logs keep `demo-` in front). The connection log's time is
