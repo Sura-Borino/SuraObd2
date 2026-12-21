@@ -5,6 +5,21 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Live maps.** Graphs & logging has engine speed × load tables made from your own readings, like the map view of a
+  tuning tool: ignition timing, fuel trims, air flow, manifold pressure, load, throttle or coolant per cell, as the
+  average, lowest, highest or number of readings. Shown as a coloured table or a 3D surface you can turn, from the
+  running session or any saved log, and saved as CSV. Read-only: it never reads or changes the engine computer's maps.
+- **Tidier inside pages.** Long pages (Health tests, Trip & 0–100, Tools & settings) start with a row of buttons that
+  jump to each part, and parts are divided by a line. Tools & settings starts with the adapter, settings and
+  appearance; the disclaimer and legal notes moved to the end. Buttons that only opened another page are gone (Live
+  gauges and Health tests on Auto scan, GhostGlass HUD on Gauges, the Open buttons on Service functions, which now name
+  the page instead), as is the Support the project section (Donate is in the top bar). On a computer the top bar is one
+  row, so Disconnect no longer drops to a second line.
+- **A clearer home screen.** The tiles are grouped under Diagnose, Drive & record, Check & service and More tools,
+  and each one says in a line what it does. Auto scan, Fault codes and Live data come first and are larger. Shortcuts
+  that only led somewhere else are gone: the Open auto scan button (the Auto scan tile does the same), the Scan history
+  tile (it is in Settings & tools), and the donation card, language picker and Report a problem button (Donate stays
+  in the top bar, now also on phones as a heart, and the other two are in Settings & tools).
 - **The drive log CSV matches the drive report.** A saved log's CSV and report are now made from the log as it is at
   the moment you tap Download, not from the copy the list read when it was drawn. That copy could be up to 10 s old,
   so the CSV missed the last seconds and the "Logging stopped" line and its summary differed from the report's. A log
