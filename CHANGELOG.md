@@ -5,6 +5,12 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Tidier inside pages.** Long pages (Health tests, Trip & 0–100, Tools & settings) start with a row of buttons that
+  jump to each part, and parts are divided by a line. Tools & settings starts with the adapter, settings and
+  appearance; the disclaimer and legal notes moved to the end. Buttons that only opened another page are gone (Live
+  gauges and Health tests on Auto scan, GhostGlass HUD on Gauges, the Open buttons on Service functions, which now name
+  the page instead), as is the Support the project section (Donate is in the top bar). On a computer the top bar is one
+  row, so Disconnect no longer drops to a second line.
 - **A clearer home screen.** The tiles are grouped under Diagnose, Drive & record, Check & service and More tools,
   and each one says in a line what it does. Auto scan, Fault codes and Live data come first and are larger. Shortcuts
   that only led somewhere else are gone: the Open auto scan button (the Auto scan tile does the same), the Scan history

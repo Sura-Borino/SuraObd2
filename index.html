@@ -193,7 +193,7 @@ nav.tabs,#subtabs{display:none!important}
 #stat{font-size:13px;opacity:.9}.strip select{border-color:#ffffff80}
 
 .hsec{margin-top:22px}.hh{font:500 14px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:0 0 10px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.tiles.lead{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1180px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.tiles.lead{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tiles.four{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:960px){.tiles.lead{grid-template-columns:1fr}}@media(max-width:1180px){.tiles.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{position:relative;display:flex;align-items:center;gap:14px;min-height:76px;padding:12px 14px;text-align:start;text-transform:none;letter-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);transition:border-color .15s,transform .08s,box-shadow .15s;color:var(--ink);font-weight:600}.tile:hover,.tile:focus-visible{border-top-color:var(--hot)}
 
 .ico{width:62px;height:62px;border-radius:4px;display:grid;place-items:center;background:color-mix(in srgb,var(--hot) 12%,transparent);border:1px solid color-mix(in srgb,var(--hot) 40%,transparent)}.ico svg{width:34px;height:34px;fill:none;stroke:var(--hot);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -214,6 +214,11 @@ nav.tabs,#subtabs{display:none!important}
 .empty{padding:24px;text-align:center;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:var(--radius)}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.dot.busy{animation:p 1s infinite alternate}.gauge .val{transition:stroke-dasharray .3s}@keyframes p{to{opacity:.3}}}
+.view>h2:not(:first-child){margin-top:36px;padding-top:26px;border-top:1px solid var(--line)}.view>.jump+h2{margin-top:8px;padding-top:0;border-top:0}.view h2{scroll-margin-top:110px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}.jump button{min-height:34px;padding:0 12px;border-radius:20px;font-size:13px;text-transform:none;letter-spacing:0;font-weight:600}.jump button:hover{border-color:var(--hot);color:var(--hot)}
+@media(max-width:700px){.jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px;padding:0 4px 4px}.jump button{flex:none}}
+@media(min-width:701px) and (max-width:999px){.strip select{flex:1 1 200px;width:auto;min-width:0}}@media(min-width:1000px){.strip .wrap{flex-wrap:nowrap}.strip .donate.sm{flex:none}.strip select{flex:0 1 280px;width:auto;min-width:0;margin-inline-start:auto}#stat{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}}
+
 </style>
 <script>/* Crash catcher: keeps the last few errors in memory on this device only. Nothing is sent anywhere;
    the user can choose to include them in a problem report (see "Report a problem"). */
@@ -274,7 +279,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 </div>
 <div id="ov" hidden>
 <div id="ovHero"></div><div id="ovHealth"></div>
-<div class="qa"><button id="btnFull">Scan again</button><button id="btnClear2">Clear fault codes</button><button data-free data-goto="live">Live gauges</button><button data-free data-goto="tests">Health tests</button><button data-free id="btnOdo" hidden>Add odometer</button><button data-free id="btnReport">Copy report</button><button data-free id="btnDl">Download report</button></div><p id="repMsg" class="mut"></p>
+<div class="qa"><button id="btnFull" class="pri">Scan again</button><button id="btnClear2">Clear fault codes</button><button data-free id="btnOdo" hidden>Add odometer</button><button data-free id="btnReport">Copy report</button><button data-free id="btnDl">Download report</button></div><p id="repMsg" class="mut"></p>
 <h3>Details</h3><div class="grid" id="ovGrid"></div>
 <h3>Readiness monitors</h3><div id="ovReady"></div>
 </div>
@@ -289,7 +294,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 </section>
 
 <section class="view" id="v-live">
-<div class="row"><button class="pri" id="btnLive" data-free>Start live data</button><button id="btnHud" data-free>GhostGlass HUD</button><button id="btnGHold" data-free>Reset min/max</button><span class="mut" id="liveRate"></span></div>
+<div class="row"><button class="pri" id="btnLive" data-free>Start live data</button><button id="btnGHold" data-free>Reset min/max</button><span class="mut" id="liveRate"></span></div>
 <div class="grid gauges" id="gauges"></div>
 <p class="tip" style="margin:4px 0 0">Each gauge holds its lowest and highest reading. Tap a gauge marked ⇄ to switch just that gauge between metric and imperial units.</p>
 <details style="margin-top:14px"><summary>Choose sensor tiles (<span id="pidCount">0</span> selected)</summary><div class="pidpick" id="pidPick"></div></details>
@@ -302,7 +307,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <div class="row"><label for="gWin" class="k">Time window</label><select id="gWin"><option value="60">Last minute</option><option value="300" selected>Last 5 minutes</option><option value="0">Whole session</option></select></div>
 <div class="fig" id="gFig"><svg id="gSvg"></svg></div>
 <div class="grid" id="gLeg" style="margin-top:10px"></div>
-<h2 style="margin-top:28px">Data logger</h2><p class="mut">Records every live reading with a timestamp, in your chosen units, ready to open in Excel or Google Sheets.</p>
+<h2>Data logger</h2><p class="mut">Records every live reading with a timestamp, in your chosen units, ready to open in Excel or Google Sheets.</p>
 <div class="row"><button data-free id="btnRec">Start recording</button><button data-free id="btnMark">Mark event</button><button data-free id="btnCsvCopy">Copy CSV</button><button data-free id="btnCsvDl">Download CSV</button><span id="recMsg" class="mut"></span></div>
 <div class="row" id="markBar" style="align-items:center"><span class="mut">Mark as:</span><button data-free data-mk="Limp">Limp</button><button data-free data-mk="Jerk">Jerk</button><button data-free data-mk="Spray hit">Spray hit</button><button data-free data-mk="Other">Other</button><input id="markNote" maxlength="60" placeholder="Note (optional)" style="flex:1;min-width:140px"></div>
 <h3 style="margin-top:18px">Saved logs</h3><p class="mut">Every live data session is saved on this device automatically, so you can download it later, even after closing the app. Nothing is uploaded. The newest 20 are kept. Tick a log to save it as a baseline (for example before a repair) and compare later drives with it.</p><div id="baseCard"></div><div id="slogList"></div>
@@ -314,13 +319,13 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <section class="view" id="v-trip">
 <h2>Trip computer</h2><p class="mut">Counts while live data runs. Fuel use comes from the car's fuel-rate sensor when it has one, otherwise it is calculated from the mass air flow (petrol engines).</p>
 <div class="grid" id="tripGrid"></div><div class="row"><button data-free id="btnTripReset">Reset trip</button></div>
-<h2 style="margin-top:28px">Fuel &amp; cost log</h2><p class="mut">Running totals while live data is on. Cost uses the fuel price in Settings.</p><div class="grid" id="costGrid"></div><div class="row"><button data-free id="btnCostReset">Reset log</button></div>
-<h2 style="margin-top:28px">Performance timer</h2>
+<h2>Fuel &amp; cost log</h2><p class="mut">Running totals while live data is on. Cost uses the fuel price in Settings.</p><div class="grid" id="costGrid"></div><div class="row"><button data-free id="btnCostReset">Reset log</button></div>
+<h2>Performance timer</h2>
 <div class="note bad">Use only on a closed road or track, with a passenger operating the phone. Timing starts by itself when the car leaves standstill or passes the start speed.</div>
 <div class="row"><button data-free class="pri" id="btnPerf">Start performance mode</button><span id="perfState" class="mut"></span></div><div id="perfTbl"></div>
-<h2 style="margin-top:28px">Dyno &#8212; power &amp; torque</h2><p class="mut">Estimates crank horsepower and torque from a full-throttle pull, using your car&#39;s weight (set it in Settings). It is an estimate, not a rolling road, but it is repeatable for before/after comparisons.</p>
+<h2>Dyno &#8212; power &amp; torque</h2><p class="mut">Estimates crank horsepower and torque from a full-throttle pull, using your car&#39;s weight (set it in Settings). It is an estimate, not a rolling road, but it is repeatable for before/after comparisons.</p>
 <div class="row"><button data-free class="pri" id="btnDyno">Start dyno pull</button><span id="dynoState" class="mut"></span></div><div id="dynoOut"></div>
-<h2 style="margin-top:28px">G-force meter</h2><p class="mut">Uses the phone&#39;s motion sensor. Shows acceleration, braking and cornering g, with peaks.</p>
+<h2>G-force meter</h2><p class="mut">Uses the phone&#39;s motion sensor. Shows acceleration, braking and cornering g, with peaks.</p>
 <div class="row"><button data-free id="btnG">Start g-meter</button><button data-free id="btnGReset" hidden>Reset peaks</button><span id="gState" class="mut"></span></div><div id="gOut"></div>
 </section>
 
@@ -329,7 +334,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <div class="row" style="align-items:center;gap:8px;margin:-2px 0 10px"><label for="motCountry" class="mut" style="font-size:14px">Your country</label><select id="motCountry" style="flex:0 1 260px"></select><label for="motNext" class="mut" style="font-size:14px">Next inspection</label><input type="date" id="motNext" data-free style="flex:0 1 170px"><span class="mut" id="motDays"></span></div>
 <div id="motInfo" class="card" style="margin-bottom:14px"></div>
 <div id="smog"><div class="empty">Connect to see whether the car is ready for the inspection.</div></div>
-<h2 style="margin-top:28px">Vacuum leak spray test</h2>
+<h2>Vacuum leak spray test</h2>
 <p class="mut">For hunting an air leak at idle. Warm engine, idling. Press Start, then spray short bursts of carb or brake cleaner around the intake hoses, the intake manifold gasket, the crankcase breather (PCV) hoses and the throttle body. Where there is a leak the spray is sucked in and burns: short fuel trim drops fast or the idle jumps, and the app beeps and marks the moment. Keep clear of the fan, belts and hot exhaust, and keep a fire extinguisher close.</p>
 <div class="row"><button data-free id="btnSpray">Start spray test</button><button data-free id="btnSprayMark">Mark spot</button><input id="sprayLabel" maxlength="60" placeholder="What you did (e.g. oil cap off)" style="flex:1;min-width:160px"><span id="sprayMsg" class="mut"></span></div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))"><div class="card" id="sprayRpmC"><div class="k">Engine speed</div><div class="big" style="font-size:clamp(44px,9vw,72px)" id="sprayRpm">–</div></div><div class="card" id="sprayStC"><div class="k">Short fuel trim B1</div><div class="big" style="font-size:clamp(44px,9vw,72px)" id="spraySt">–</div></div><div class="card"><div class="k">Air flow</div><div class="big" style="font-size:clamp(44px,9vw,72px)" id="sprayAir">–</div></div><div class="card"><div class="k">Manifold pressure</div><div class="big" style="font-size:clamp(44px,9vw,72px)" id="sprayMap">–</div></div></div>
@@ -337,28 +342,28 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <div class="fig" style="height:170px;min-height:0;margin-top:10px"><svg id="spraySvg" style="width:100%;height:100%"></svg></div>
 <p class="tip"><span style="color:#ff6a2b">■</span> <span>Engine speed</span> <span style="color:#2bb7d9">■</span> <span>Short fuel trim</span> · <span>last 30 seconds</span></p>
 <div id="sprayHits"></div>
-<h2 style="margin-top:28px">Idle health check</h2>
+<h2>Idle health check</h2>
 <p class="mut">Warm engine, idling, all loads off. Measures 30 seconds of idle (speed, manifold pressure, air flow, fuel trims, timing, throttle) and compares it with your saved baseline, or with typical values if you have none. Save a baseline when the car runs well, then check again after a repair or when something feels wrong. The verdict is guidance, not a diagnosis.</p>
 <div class="row"><button data-free id="btnIhc">Run idle health check</button><span id="ihcMsg" class="mut"></span></div><div id="ihcOut"></div>
-<h2 style="margin-top:28px">MAP and intake temperature sensor check</h2>
+<h2>MAP and intake temperature sensor check</h2>
 <p class="mut">Engine off, ignition on. With the engine stopped the manifold pressure should equal the air pressure outside (about 98 to 103 kPa near sea level), and after the car has stood for a few hours the intake temperature should be close to the outside or coolant temperature. Guidance only.</p>
 <div class="row"><button id="btnTmap">Check sensors (engine off)</button></div><div id="tmapOut"></div>
-<h2 style="margin-top:28px">Limp-home recordings</h2>
+<h2>Limp-home recordings</h2>
 <p class="mut">When live data sees the throttle stuck in its limp-home position, the app keeps the 20 seconds before it and the 10 seconds after. The last 3 are kept on this device.</p>
 <div id="limpList"></div>
-<h2 style="margin-top:28px">Idle relearn guide</h2>
+<h2>Idle relearn guide</h2>
 <p class="mut">An idle relearn for petrol cars with an electronic throttle, after cleaning the throttle body, fixing a vacuum leak or disconnecting the battery. You do it with the key and by idling; the app guides each step and, when connected, checks the battery, the throttle fault codes and the idle with live data. It never writes to the engine computer. The 2004–2012 Volvo S40 has its own steps. This is guidance, not the maker's official procedure: that is in the service information (for Volvo, VIDA), and some cars need a workshop tool to reset the adaptation.</p>
 <div class="row"><label for="relCar" class="k">Steps for</label><select id="relCar"><option value="auto">The connected car</option><option value="gen">Most petrol cars with an electronic throttle</option><option value="s40">Volvo S40 2004–2012 (P1)</option></select><span class="mut" id="relShow"></span></div>
 <div class="card" id="relCard"></div>
-<h2 style="margin-top:28px">On-board monitor test results (Mode 06)</h2><p class="mut">The raw results of the engine computer's own self-tests (catalyst, O2 sensors, misfire counts per cylinder, EVAP and more) with their pass limits. These often show a problem before a fault code is set.</p>
+<h2>On-board monitor test results (Mode 06)</h2><p class="mut">The raw results of the engine computer's own self-tests (catalyst, O2 sensors, misfire counts per cylinder, EVAP and more) with their pass limits. These often show a problem before a fault code is set.</p>
 <button id="btn06">Read test results</button><div id="m06" style="margin-top:10px"></div>
-<h2 style="margin-top:28px">Misfire counter per cylinder</h2><p class="mut">Live misfire counts for each cylinder from the engine computer's misfire monitor, refreshed every few seconds, like the misfire view of a workshop scan tool. Run the engine and watch which cylinder counts up. Only for cars on CAN (most cars from 2008 on), and not every car reports it.</p>
+<h2>Misfire counter per cylinder</h2><p class="mut">Live misfire counts for each cylinder from the engine computer's misfire monitor, refreshed every few seconds, like the misfire view of a workshop scan tool. Run the engine and watch which cylinder counts up. Only for cars on CAN (most cars from 2008 on), and not every car reports it.</p>
 <div class="row"><button id="btnMf" data-free>Start misfire monitor</button><span class="mut" id="mfMsg" aria-live="polite"></span></div><div id="mfOut" style="margin-top:10px"></div>
-<h2 style="margin-top:28px">Diesel particulate filter (DPF)</h2><p class="mut">For diesel cars with a DPF. Reads filter temperature and regeneration state from standard OBD2, plus soot and distance since the last regeneration where the car reports them.</p>
+<h2>Diesel particulate filter (DPF)</h2><p class="mut">For diesel cars with a DPF. Reads filter temperature and regeneration state from standard OBD2, plus soot and distance since the last regeneration where the car reports them.</p>
 <div class="row"><button id="btnDpf">Read DPF status</button><span class="mut" id="dpfMsg" aria-live="polite"></span></div><div id="dpfOut" style="margin-top:10px"></div>
-<h2 style="margin-top:28px">Battery and charging</h2><p class="mut">Measured at the diagnostic socket by the adapter.</p>
+<h2>Battery and charging</h2><p class="mut">Measured at the diagnostic socket by the adapter.</p>
 <div class="row"><button id="btnBatRest">Resting voltage (engine off)</button><button id="btnBatCrank">Cranking test</button><button id="btnBatChg">Charging test (engine running)</button></div><div id="bat"></div>
-<h2 style="margin-top:28px">Oxygen sensor test</h2><p class="mut">For petrol cars with a switching (narrowband) front O2 sensor. Warm engine, parked, in neutral or P. Press Start and hold the engine at about 2,500 rpm for 10 seconds. The front sensor (PID 0114) should switch between about 0.1 and 0.9 V several times; the rear sensor (PID 0115) should stay steady around 0.5 to 0.7 V. Live data must be off.</p>
+<h2>Oxygen sensor test</h2><p class="mut">For petrol cars with a switching (narrowband) front O2 sensor. Warm engine, parked, in neutral or P. Press Start and hold the engine at about 2,500 rpm for 10 seconds. The front sensor (PID 0114) should switch between about 0.1 and 0.9 V several times; the rear sensor (PID 0115) should stay steady around 0.5 to 0.7 V. Live data must be off.</p>
 <div class="row"><button id="btnO2">Start O2 sensor test</button><span class="mut" id="o2Msg" aria-live="polite"></span></div><div id="o2Out" style="margin-top:10px"></div>
 </section>
 
@@ -369,39 +374,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 </section>
 
 <section class="view" id="v-tools">
-<h2>Fault code lookup</h2><form class="row" id="lkForm"><input id="lkIn" placeholder="For example P0171" autocomplete="off" style="flex:0 1 240px;text-transform:uppercase"><button data-free class="pri">Look up</button></form><div id="lkOut"></div>
-<h2 style="margin-top:28px">Scan history</h2><p class="mut">Each full scan is saved in this browser, so you can see which codes are new since last time.</p><div id="hist"></div><div class="row"><button data-free id="btnHistClr">Clear history</button></div>
-<h2 style="margin-top:28px">GhostGlass HUD</h2><p class="mut">Layout, readings, race dash panels, shift lights, gears, warning limits and more.</p><div class="row"><button data-free data-tile="hudset">HUD settings</button></div>
-<h2 style="margin-top:28px">Adapter console</h2><p class="mut">For advanced users: type raw ELM327 commands and see the replies.</p><div class="row"><button data-free data-tile="term">Open console</button></div>
-<h2 style="margin-top:28px">Custom PIDs</h2><p class="mut">For advanced users: send your own request to a module and decode the reply with a formula using A, B, C, D (the reply data bytes). Example: header 7E0, request 0146, formula A-40, unit °C.</p>
-<form class="row" id="cpForm"><input id="cpN" placeholder="Name" required style="flex:1 1 140px"><input id="cpH" placeholder="Header (7E0)" required style="flex:0 1 120px"><input id="cpR" placeholder="Request (0146)" required style="flex:0 1 140px"><input id="cpF" placeholder="Formula (A-40)" required style="flex:1 1 140px"><input id="cpU" placeholder="Unit" style="flex:0 1 90px"><button data-free>Add</button></form>
-<div id="cpList"></div>
-<h2 style="margin-top:28px">Report a problem or send feedback</h2><p class="mut">Found a bug or have an idea? You see the whole report first, and nothing is sent until you choose to send it.</p>
-<div class="row" style="align-items:center"><button data-free class="pri fbOpen">Report a problem</button><button data-free id="wnShow">What's new</button><span class="mut"><span>Version</span> <span id="verTxt"></span></span></div>
-<h2 style="margin-top:28px">Support the project</h2><p class="mut">The scanner is free. Donations go to the developer through PayPal.</p><a class="donate" href="https://paypal.me/Suraobd2" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.6 5 7 5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8C19.5 16.4 12 21 12 21z"/></svg>Donate with PayPal</a>
-<h2 style="margin-top:28px">EU rules and your rights</h2><p class="mut">Checked against EU sources in December 2026. Rules change, so check your national inspection body for details.</p>
-<div class="grid">
-<div class="card"><div class="k">EOBD (European OBD)</div><p>Compulsory on petrol cars from 2001 and diesel cars from 2004 (Directive 98/69/EC). SuraObd2 speaks EOBD, which is the same diagnostic language as OBD2.</p></div>
-<div class="card"><div class="k">Euro 7</div><p>Applies to new car types from 29 November 2026 (Regulation (EU) 2024/1257), with all new cars following later. It adds on-board monitoring of emissions, brake dust and tyre limits, and battery durability rules for electric cars.</p></div>
-<div class="card"><div class="k">Real fuel use (OBFCM)</div><p>Cars first registered from 2021 record lifetime fuel use and distance (Regulation (EU) 2021/392). Some countries read it at the roadworthiness test, for example Norway since January 2025.</p></div>
-<div class="card"><div class="k">Your data (EU Data Act)</div><p>Since 12 September 2025, owners of connected cars have the right to access the data their car generates and share it with a repairer of their choice.</p></div>
-<div class="card"><div class="k">Roadworthiness test</div><p>Directive 2014/45/EU sets the minimum test in every EU country. With EOBD, a lit engine warning light is a fail point. See <b>Health tests</b> for a readiness check.</p></div>
-</div>
-<h2 style="margin-top:28px">Privacy</h2><p class="mut">SuraObd2 follows EU privacy rules (GDPR). It has no account, no cookies, no ads and no tracking. Scan history, settings and your own car photos stay in this browser on this device. Nothing leaves the device unless you switch on the online lookup in Settings below. The downloaded app (Windows, Mac, Linux, Android) also asks GitHub about once a day whether a newer version is out; it sends nothing about you or your car, and you can switch it off in Settings. Fonts are served with the app, so there is no request to Google either.</p>
-<div class="row"><button data-free id="btnWipe">Delete all my data on this device</button><span class="mut" id="wipeMsg" aria-live="polite"></span></div>
-<h2 style="margin-top:28px">Disclaimer</h2>
-<div class="note bad"><p style="margin:0 0 8px"><b>Use at your own risk.</b> SuraObd2 is a free diagnostic aid, not a substitute for a qualified mechanic. Readings and estimates are for guidance only and may be wrong, especially with low-cost adapters. The developer accepts no liability for any damage to your vehicle, adapter or device, or for any loss, cost or injury arising from use of this app.</p>
-<p style="margin:0 0 8px"><b>Do not use while driving.</b> Do not operate the app, change settings or read the GhostGlass HUD while you are driving. Have a passenger do it, or use the car parked. Driving distracted is dangerous and illegal.</p>
-<p style="margin:0 0 8px"><b>Performance features are for closed roads only.</b> The 0–100, quarter-mile, braking, dyno and g-meter tools are for a track or private land. Always obey speed limits and local law on public roads.</p>
-<p style="margin:0 0 8px"><b>Clearing codes is not a repair.</b> Erasing fault codes does not fix the underlying fault, resets emissions readiness monitors, and may remove information a mechanic or an emissions test needs. Only clear codes once the fault has been diagnosed.</p>
-<p style="margin:0 0 8px"><b>Estimates are not certified.</b> Power and torque (dyno), Euro emission class, fuel use and running cost are approximations, not official or legally valid figures.</p>
-<p style="margin:0 0 8px"><b>Adapter care.</b> Use a good-quality ELM327 adapter and unplug it when you finish — some cheap adapters keep modules awake and can drain the battery if left in the socket. The dealer-level and expert-console tools send real requests to your car; use them only if you understand them.</p>
-<p style="margin:0"><b>Not affiliated.</b> SuraObd2 is independent and not affiliated with, endorsed by or connected to any vehicle manufacturer. Brand and model names are used only to identify vehicles.</p></div>
-<h2 style="margin-top:28px">Appearance</h2><p class="mut">Change the colours of the whole app. Your choice is saved on this device.</p>
-<h3>Accent colour</h3><div class="swr" id="apAcc"></div>
-<h3>Background</h3><div class="bgo" id="apBg"></div>
-<div class="row" style="margin-top:12px"><button data-free id="apReset">Reset colours</button></div>
-<h2 style="margin-top:28px">OBD adapter</h2>
+<h2>OBD adapter</h2>
 <div class="row" style="align-items:center"><label for="sVia" class="k">Connection type</label><select id="sVia" data-free style="flex:0 1 320px"></select></div>
 <div class="row" style="align-items:center" id="sDevRow"><span class="k">Bluetooth adapter</span><b id="sDev">None chosen</b><button data-free id="sDevPick">Choose adapter</button><button data-free id="sDevForget" hidden>Forget</button></div>
 <p class="mut" id="sDevMsg" style="margin-top:0">Choose your adapter once. After that, Connect goes straight to it.</p>
@@ -414,7 +387,7 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <div class="row" style="align-items:center"><label class="k" for="sZ">Full reset on connect (ATZ)</label><input type="checkbox" id="sZ" data-free style="width:22px;height:22px"><span class="mut" style="font-size:14px">Turn off only if your adapter stops answering after a reset; a lighter reset (ATWS) is used instead.</span></div>
 <div class="row" style="align-items:center"><label for="sInit" class="k">Extra setup commands</label><input id="sInit" data-free placeholder="For example ATSH7E0;ATCAF1" autocomplete="off" style="flex:1 1 220px;text-transform:uppercase"></div>
 <p class="mut" style="margin-top:0;font-size:14px">Sent after setup, separated by semicolons. Only AT commands are allowed. Leave empty unless you know you need them.</p></details>
-<h2 style="margin-top:28px">Settings</h2>
+<h2>Settings</h2>
 <div class="row" style="align-items:center"><label for="sLang" class="k">Language</label><select id="sLang" class="langSel" style="flex:0 1 260px"></select></div>
 <p class="tip" style="margin-top:0">Menus, buttons, settings and fault codes are translated. Brand guides and some help texts are still in English.</p>
 <div class="row"><label for="sUnits" class="k">Units</label><select id="sUnits"><option value="metric">Metric (km/h, °C, L/100km)</option><option value="imperial">Imperial (mph, °F, mpg US)</option></select>
@@ -430,6 +403,37 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <label class="row" style="gap:10px"><input type="checkbox" id="sVibe" style="min-height:0;width:20px;height:20px"> Vibrate on warnings (phones that support it)</label>
 <div id="alList"></div>
 <form class="row" id="alForm"><select id="alP" style="flex:1 1 200px"></select><select id="alO"><option>&gt;</option><option>&lt;</option></select><input id="alV" type="number" step="any" required placeholder="Limit" style="flex:0 1 110px"><button data-free>Add alert</button></form>
+<h2>Appearance</h2><p class="mut">Change the colours of the whole app. Your choice is saved on this device.</p>
+<h3>Accent colour</h3><div class="swr" id="apAcc"></div>
+<h3>Background</h3><div class="bgo" id="apBg"></div>
+<div class="row" style="margin-top:12px"><button data-free id="apReset">Reset colours</button></div>
+<h2>Scan history</h2><p class="mut">Each full scan is saved in this browser, so you can see which codes are new since last time.</p><div id="hist"></div><div class="row"><button data-free id="btnHistClr">Clear history</button></div>
+<h2>Fault code lookup</h2><form class="row" id="lkForm"><input id="lkIn" placeholder="For example P0171" autocomplete="off" style="flex:0 1 240px;text-transform:uppercase"><button data-free class="pri">Look up</button></form><div id="lkOut"></div>
+<h2>Custom PIDs</h2><p class="mut">For advanced users: send your own request to a module and decode the reply with a formula using A, B, C, D (the reply data bytes). Example: header 7E0, request 0146, formula A-40, unit °C.</p>
+<form class="row" id="cpForm"><input id="cpN" placeholder="Name" required style="flex:1 1 140px"><input id="cpH" placeholder="Header (7E0)" required style="flex:0 1 120px"><input id="cpR" placeholder="Request (0146)" required style="flex:0 1 140px"><input id="cpF" placeholder="Formula (A-40)" required style="flex:1 1 140px"><input id="cpU" placeholder="Unit" style="flex:0 1 90px"><button data-free>Add</button></form>
+<div id="cpList"></div>
+<h2>GhostGlass HUD</h2><p class="mut">Layout, readings, race dash panels, shift lights, gears, warning limits and more.</p><div class="row"><button data-free data-tile="hudset">HUD settings</button></div>
+<h2>Adapter console</h2><p class="mut">For advanced users: type raw ELM327 commands and see the replies.</p><div class="row"><button data-free data-tile="term">Open console</button></div>
+<h2>Report a problem or send feedback</h2><p class="mut">Found a bug or have an idea? You see the whole report first, and nothing is sent until you choose to send it.</p>
+<div class="row" style="align-items:center"><button data-free class="pri fbOpen">Report a problem</button><button data-free id="wnShow">What's new</button><span class="mut"><span>Version</span> <span id="verTxt"></span></span></div>
+<h2>Privacy</h2><p class="mut">SuraObd2 follows EU privacy rules (GDPR). It has no account, no cookies, no ads and no tracking. Scan history, settings and your own car photos stay in this browser on this device. Nothing leaves the device unless you switch on the online lookup in Settings below. The downloaded app (Windows, Mac, Linux, Android) also asks GitHub about once a day whether a newer version is out; it sends nothing about you or your car, and you can switch it off in Settings. Fonts are served with the app, so there is no request to Google either.</p>
+<div class="row"><button data-free id="btnWipe">Delete all my data on this device</button><span class="mut" id="wipeMsg" aria-live="polite"></span></div>
+<h2>EU rules and your rights</h2><p class="mut">Checked against EU sources in December 2026. Rules change, so check your national inspection body for details.</p>
+<div class="grid">
+<div class="card"><div class="k">EOBD (European OBD)</div><p>Compulsory on petrol cars from 2001 and diesel cars from 2004 (Directive 98/69/EC). SuraObd2 speaks EOBD, which is the same diagnostic language as OBD2.</p></div>
+<div class="card"><div class="k">Euro 7</div><p>Applies to new car types from 29 November 2026 (Regulation (EU) 2024/1257), with all new cars following later. It adds on-board monitoring of emissions, brake dust and tyre limits, and battery durability rules for electric cars.</p></div>
+<div class="card"><div class="k">Real fuel use (OBFCM)</div><p>Cars first registered from 2021 record lifetime fuel use and distance (Regulation (EU) 2021/392). Some countries read it at the roadworthiness test, for example Norway since January 2025.</p></div>
+<div class="card"><div class="k">Your data (EU Data Act)</div><p>Since 12 September 2025, owners of connected cars have the right to access the data their car generates and share it with a repairer of their choice.</p></div>
+<div class="card"><div class="k">Roadworthiness test</div><p>Directive 2014/45/EU sets the minimum test in every EU country. With EOBD, a lit engine warning light is a fail point. See <b>Health tests</b> for a readiness check.</p></div>
+</div>
+<h2>Disclaimer</h2>
+<div class="note bad"><p style="margin:0 0 8px"><b>Use at your own risk.</b> SuraObd2 is a free diagnostic aid, not a substitute for a qualified mechanic. Readings and estimates are for guidance only and may be wrong, especially with low-cost adapters. The developer accepts no liability for any damage to your vehicle, adapter or device, or for any loss, cost or injury arising from use of this app.</p>
+<p style="margin:0 0 8px"><b>Do not use while driving.</b> Do not operate the app, change settings or read the GhostGlass HUD while you are driving. Have a passenger do it, or use the car parked. Driving distracted is dangerous and illegal.</p>
+<p style="margin:0 0 8px"><b>Performance features are for closed roads only.</b> The 0–100, quarter-mile, braking, dyno and g-meter tools are for a track or private land. Always obey speed limits and local law on public roads.</p>
+<p style="margin:0 0 8px"><b>Clearing codes is not a repair.</b> Erasing fault codes does not fix the underlying fault, resets emissions readiness monitors, and may remove information a mechanic or an emissions test needs. Only clear codes once the fault has been diagnosed.</p>
+<p style="margin:0 0 8px"><b>Estimates are not certified.</b> Power and torque (dyno), Euro emission class, fuel use and running cost are approximations, not official or legally valid figures.</p>
+<p style="margin:0 0 8px"><b>Adapter care.</b> Use a good-quality ELM327 adapter and unplug it when you finish — some cheap adapters keep modules awake and can drain the battery if left in the socket. The dealer-level and expert-console tools send real requests to your car; use them only if you understand them.</p>
+<p style="margin:0"><b>Not affiliated.</b> SuraObd2 is independent and not affiliated with, endorsed by or connected to any vehicle manufacturer. Brand and model names are used only to identify vehicles.</p></div>
 </section>
 
 <section class="view" id="v-info">
@@ -454,10 +458,10 @@ new MutationObserver(()=>{if(!_lblQ)_lblQ=requestAnimationFrame(_labelStack)}).o
 <div class="note">Included: find all modules, read and clear their fault codes, and read part, software and hardware numbers. Not included: coding, adaptations, key and immobiliser programming, and software updates. Those need the maker's own dealer software.</div>
 <div class="row"><button class="pri" id="dlScan">Scan all modules</button><button id="dlClearAll" disabled>Clear codes in all modules</button><button id="dlExport" data-free disabled>Save report</button><span class="mut" id="dlMsg" aria-live="polite"></span></div>
 <div id="dlSum"></div><div id="dlList" class="dl"></div>
-<h2 style="margin-top:28px">Repair report</h2><p class="mut">Like a workshop's pre-scan and post-scan. Save a scan before the repair, then scan again afterwards: the report shows which codes were fixed, which are still there and which are new, in the engine and in every module the dealer tool found.</p>
+<h2>Repair report</h2><p class="mut">Like a workshop's pre-scan and post-scan. Save a scan before the repair, then scan again afterwards: the report shows which codes were fixed, which are still there and which are new, in the engine and in every module the dealer tool found.</p>
 <div class="row"><button id="rpPre">Save as pre-repair scan</button><button class="pri" id="rpBuild">Build report</button><button data-free id="rpPrint" disabled>Print or save as PDF</button><button data-free id="rpSave" disabled>Save report file</button><button data-free id="rpDrop" hidden>Forget pre-repair scan</button><span class="mut" id="rpMsg" aria-live="polite"></span></div>
 <div id="rpOut"></div>
-<h2 style="margin-top:28px">Expert console</h2><p class="mut">Send a raw UDS request to one module and see the decoded reply. Reading is always allowed. Requests that change a module need Expert write mode below.</p>
+<h2>Expert console</h2><p class="mut">Send a raw UDS request to one module and see the decoded reply. Reading is always allowed. Requests that change a module need Expert write mode below.</p>
 <div class="note"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dlWrite"> <b>Expert write mode</b></label><p style="margin:6px 0">Lets the console send requests that change a module: write data (2E), actuator tests (2F), routines such as relearns and calibrations (31), module reset (11), security access (27), communication control (28) and fault code setting (85). Use only requests from your car's service information or a source you trust: a wrong request can switch off airbags, ABS or the engine until a workshop repairs it. You confirm every request twice before it is sent.</p><p style="margin:6px 0"><b>Safety checks.</b> A request that changes a module is only sent when the battery reads at least 12.5 V at the adapter, checked right before sending: a voltage drop during a write is a classic way to ruin a module. The airbag (SRS) module never gets one, not even in this mode. Every request and every adapter answer goes into the expert log below.</p><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="dlExt" checked> Start an extended session (10 03) first</label><p class="tip" style="margin:6px 0 0">Always blocked: flashing (34 to 37, 3D) and the programming session (10 02). If the Bluetooth link drops during a transfer, the module can be left dead, and an ELM327 adapter cannot send the long messages flashing needs.</p></div>
 <form class="row" id="dlCon"><select id="dlMod" aria-label="Module" style="flex:1 1 220px"><option value="">Scan first</option></select><input id="dlReq" placeholder="Request, e.g. 22 F1 90" autocomplete="off" style="flex:1 1 200px;font-family:monospace"><button class="pri" data-free>Send</button></form>
 <div id="dlOut"></div>
@@ -911,7 +915,10 @@ $('#subtabs').innerHTML=GROUPS.map(([g,,it])=>it.map(([k,t])=>`<button role="tab
 function show(k){if(!TABS.some(t=>t[0]===k))k='home';const G=GROUPS.find(g=>g[2].some(x=>x[0]===k));lastIn[G[0]]=k;
  TABS.forEach(([x])=>{$('#v-'+x).classList.toggle('on',x===k);const b=$('#t-'+x);b.setAttribute('aria-selected',x===k);b.hidden=b.dataset.g!==G[0]});
  GROUPS.forEach(([g])=>$('#g-'+g).setAttribute('aria-selected',g===G[0]));$('#subtabs').hidden=G[2].length<2;
- if(location.hash.slice(1)!==k)history.replaceState(null,'','#'+k);$('#ttl').textContent=k==='home'?'SuraObd2':TABS.find(t=>t[0]===k)[1].replace('Overview','Auto scan');$('#navBack').hidden=k==='home';if(k==='home')renderHome();if(k==='hudset')renderHudSet();if(k==='tests')renderMot?.();if(k==='service')renderService?.();scrollTo({top:0});if(k==='graph')drawGraph?.();if(k==='trip')renderTrip?.();if(k==='files')renderFiles?.();if(k==='info'&&S.conn&&!busyNow&&!$('#info').dataset.read)$('#btnInfo').click()}
+ if(location.hash.slice(1)!==k)history.replaceState(null,'','#'+k);$('#ttl').textContent=k==='home'?'SuraObd2':TABS.find(t=>t[0]===k)[1].replace('Overview','Auto scan');$('#navBack').hidden=k==='home';if(k==='home')renderHome();buildJump(k);if(k==='hudset')renderHudSet();if(k==='tests')renderMot?.();if(k==='service')renderService?.();scrollTo({top:0});if(k==='graph')drawGraph?.();if(k==='trip')renderTrip?.();if(k==='files')renderFiles?.();if(k==='info'&&S.conn&&!busyNow&&!$('#info').dataset.read)$('#btnInfo').click()}
+function buildJump(k){const v=$('#v-'+k);if(!v)return;v.querySelector(':scope>.jump')?.remove();const hs=[...v.querySelectorAll(':scope>h2')].filter(h=>!h.hidden);if(hs.length<3)return;
+ const j=document.createElement('nav');j.className='jump';j.setAttribute('aria-label','On this page');
+ hs.forEach(h=>{const b=document.createElement('button');b.type='button';b.dataset.free='';b.textContent=h.textContent;b.onclick=()=>h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});j.append(b)});v.prepend(j)}
 function renderHome(){const el=$('#homeCar');if(!el)return;const n=S.codes?new Set([...S.codes.stored,...S.codes.pending,...S.codes.perm].map(c=>c.code)).size:0;const b=$('#codeBadge');b.hidden=!n;b.textContent=n;
  if(!S.conn){el.innerHTML=`<div><div class="k">No vehicle connected</div><div style="font-weight:700;font-size:20px">Plug in the adapter, turn the ignition on, then press Connect at the top</div></div><div class="row" style="margin:0"><button class="pri" data-free data-tut>How to connect</button><button data-free data-go2="demo-s40">Try a demo car</button></div>${isApple()?`<div class="note" style="margin:10px 0 0">${isIOS()?'On iPhone and iPad, Safari and Chrome cannot use Bluetooth. Install the free <b>Bluefy</b> browser from the App Store and open this page in it to connect an adapter.':'On a Mac, Safari cannot use Bluetooth. Open this page in <b>Chrome</b> or <b>Edge</b> to connect an adapter.'} Demo mode works right here.</div>`:''}`;return}
  const vd=veh();el.innerHTML=`<div><div class="k">Connected vehicle</div><div style="font-weight:700;font-size:22px">${esc(vd.name||'Unknown vehicle')}${vd.year?' · '+vd.year:''}</div><div class="mut" style="font-family:monospace">${esc(S.vin||'VIN not reported')}</div></div><div class="row" style="margin:0"><span class="tag ${n?'hot':'ok'}">${n?n+' fault code'+(n>1?'s':''):'No fault codes'}</span></div>`}
@@ -936,7 +943,7 @@ function renderService(){const el=$('#svcBody');if(!el)return;
  ];
  el.innerHTML=`${!S.conn?'<div class="note" style="margin:0 0 14px">Connect to a car to run these. In demo mode the buttons open the matching tool.</div>':''}
  <h3>You can do this now</h3>
- <div style="${G}">${can.map(([t,d,b,k])=>`<div class="card"><b>${t}</b><p class="mut" style="margin:6px 0 10px">${d}</p><button data-free data-tile="${k}">${b}</button></div>`).join('')}</div>
+ <div style="${G}">${can.map(([t,d,b,k])=>`<div class="card"><b>${t}</b><p class="mut" style="margin:6px 0 10px">${d}</p><span class="tag">${TABS.find(t=>t[0]===k)?.[1]||''}</span></div>`).join('')}</div>
  <h3 style="margin-top:28px">Needs a professional tool</h3>
  <p class="mut">A standard ELM327 and a browser cannot do these safely. A dedicated scanner — a dealer tool or an Autel-style handheld — has the car maker's validated routines for them.</p>
  <p class="note">Doing it yourself: if you have the exact request for your car from its service information or a trusted community source, you can send it in the dealer tool\'s expert console with Expert write mode on. You confirm it twice before it is sent.</p>
@@ -1537,7 +1544,7 @@ let hudIdle=null;function hudWake(){const h=$('#hud');h.classList.remove('idle')
 let wakeLock=null,shiftBeeped=false;
 function hudBeep(r){const sh=+HCFG.shift;if(!HCFG.beep||!(sh>0)||r==null){return}if(r>=sh&&!shiftBeeped){shiftBeeped=true;try{audio??=new AudioContext();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=1400;g.gain.value=.12;o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+.12)}catch(e){}}else if(r<sh*0.92)shiftBeeped=false}
 function openHud(){applyHud();$('#hud').hidden=false;if(HCFG.wake&&navigator.wakeLock)navigator.wakeLock.request('screen').then(l=>wakeLock=l).catch(()=>{});hudWake();try{$('#hud').requestFullscreen?.().catch(()=>{})}catch(e){}renderHud();if(HCFG.gps&&HCFG.style==='race')startGps();else stopGps();if(S.conn&&!liveOn)startLive()}
-$('#btnHud').onclick=openHud;
+
 $('#hud').addEventListener('pointermove',hudWake);$('#hud').addEventListener('click',hudWake);
 $('#hudX').onclick=()=>{$('#hud').hidden=true;stopGps();try{wakeLock?.release();wakeLock=null}catch(e){}$('#hudCfg').hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
 $('#hudMir').onclick=()=>{HCFG.mir=!HCFG.mir;saveHud();applyHud()};
