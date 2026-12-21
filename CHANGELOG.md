@@ -3,8 +3,18 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
-## Unreleased
+## v1.7.0
 
+- **The back button works like in an app.** The phone's back button or back gesture (and the Android app's) now steps
+  back one screen: from a tool to its menu, from a page to the home screen. Before, it left the app from any page.
+  Going back also closes the GhostGlass HUD, and on a computer Esc closes it. The address shows the page and tool
+  (for example `#tests/7`), so a link or a reload opens that tool.
+- **Translated tool names and home footer.** Roadworthiness test readiness, Oxygen sensor test, Fuel & cost log,
+  Dyno, Diesel particulate filter, the 3D map's label and the two lines at the bottom of the home screen were in
+  English in every language. They are now translated into all 11 other languages, and so is the load axis on the 3D
+  map.
+- **Live maps: the From list no longer jumps.** The list of saved logs is refreshed when the page opens, not while
+  you are choosing from it, which could close the list on phones.
 - **A more polished layout.** Every home and tool menu uses one even three-column grid with cards of the same height.
   Each tool in the Health tests, Trip & 0–100, Graphs & logging and Tools & settings menus has its own icon and a short
   description. The home footer is centred. Scan history is back on the home screen as its own button.
@@ -52,8 +62,8 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 - **Drive report: compared with your baseline.** With a baseline saved under Saved logs, the report shows each idle and
   leak number as baseline → this drive, with the change (for example idle speed 1,759 → 850 rpm after a repair).
 - **Drive logs and the connection log have different file names.** Both were saved as `suraobd2-…`, so in Files the
-  two looked alike. A drive log is now `suraobd2-drive-log-1.6.0-20261220-2135.csv` and the connection log is
-  `suraobd2-connection-log-1.6.0-20261220-2135.txt` (demo logs keep `demo-` in front). The connection log's time is
+  two looked alike. A drive log is now `suraobd2-drive-log-1.7.0-20261220-2135.csv` and the connection log is
+  `suraobd2-connection-log-1.7.0-20261220-2135.txt` (demo logs keep `demo-` in front). The connection log's time is
   now the phone's local time, like every other file, instead of UTC.
 
 ## v1.6.0

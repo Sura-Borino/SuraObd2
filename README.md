@@ -4,7 +4,7 @@
 
 SuraObd2 runs in your browser, or as an app on Android, Windows, macOS and Linux. There is no account and nothing to sign up for.
 
-**Current version: 1.6.0** · [What's new](CHANGELOG.md) · [Installers](https://github.com/Sura-Borino/SuraObd2/releases) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
+**Current version: 1.7.0** · [What's new](CHANGELOG.md) · [Installers](https://github.com/Sura-Borino/SuraObd2/releases) · **[Download page](https://sura-borino.github.io/SuraObd2/)** · [Open the web app](https://sura-borino.github.io/SuraObd2/app/)
 
 > **Tested on a real car.** SuraObd2 has been tested on a 2006 Volvo S40 1.8 (CAN, 29-bit) with a Sparco SPT503 Bluetooth LE adapter, on an iPhone in Bluefy. Other cars and adapters can still show rough edges, so try it on a parked car first, and please use **Report a problem** in the app if anything looks wrong. Reports from more cars and adapters help the most.
 
@@ -39,9 +39,9 @@ Each release has a `SHA256SUMS.txt` so you can check your download. The Android 
 |---|---|
 | ![Fault codes explained](screens/codes.png) | ![Live data gauges](screens/live.png) |
 
-| Health tests & country rules | Service functions |
+| Health tests: one button per test | Live maps (engine speed × load) |
 |---|---|
-| ![Health tests and inspection rules](screens/tests.png) | ![Service functions](screens/service.png) |
+| ![Health tests menu with one button per test](screens/tests.png) | ![Live maps table of ignition timing by engine speed and load](screens/live-maps.png) |
 
 | Dealer tool | Report a problem |
 |---|---|
@@ -55,9 +55,9 @@ Each release has a `SHA256SUMS.txt` so you can check your download. The Android 
 |---|---|
 | ![Car info with split Volvo calibration IDs and Copy buttons](screens/car-info.png) | ![Inspection readiness with the next inspection date](screens/inspection.png) |
 
-| Saved logs, baseline and maintenance log | |
+| Saved logs, baseline and maintenance log | Tools & settings |
 |---|---|
-| ![Saved logs with report, baseline, zip download and the maintenance log](screens/saved-logs.png) | |
+| ![Saved logs with report, baseline, zip download and the maintenance log](screens/saved-logs.png) | ![Tools and settings menu](screens/tools.png) |
 
 **GhostGlass HUD — landscape**
 
@@ -119,14 +119,16 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 - **Built-in drive warnings** with sound and vibration for limp-home, not charging (under 13.2 V for 10 s with the engine running) and coolant over 105 °C. They can be switched off in Settings, and so can the vibration
 - **Summary line** at the top of every export: length, top rpm and speed, limp-home episodes, timing swings, engine stops and codes seen
 - **Idle health check** and **vacuum leak spray test**, and an automatic MAP sensor check when the engine is switched off
+- **Live maps**: engine speed × load tables made from your own readings, like the map view of a tuning tool (ignition timing, fuel trims, air flow, manifold pressure, load, throttle or coolant per cell, as the average, lowest, highest or number of readings), as a coloured table or a 3D surface you can turn, from the running session or any saved log, and saved as CSV. Read-only: it never reads or changes the engine computer's own maps
 - **Trip computer** and **0–100 km/h** timing
 - **Alerts** that beep when a value crosses your limit
 - **Custom PIDs** for advanced users
 
 ### Everyday use
-- **12 languages**: English, Danish, German, Spanish, French, Portuguese, Russian, Arabic (right to left), Hindi, Thai, Chinese and Japanese, picked from your device and changeable in Settings. Menus, buttons, settings and fault-code descriptions are translated; brand guides and some help texts are in English.
+- **Easy to find your way**: the home screen groups the tools under Diagnose, Drive & record, Checks and More tools. Pages with several tools (Health tests, Trip & 0–100, Graphs & logging, Tools & settings) open as a menu with one button per tool. The phone's back button or gesture steps back one screen (tool, menu, home) instead of leaving the app, and closes the HUD
+- **12 languages**: English, Danish, German, Spanish, French, Portuguese, Russian, Arabic (right to left), Hindi, Thai, Chinese and Japanese, in English by default; pick another with the globe button in the top bar. Menus, buttons, settings and fault-code descriptions are translated; brand guides and some help texts are in English.
 - **Saved files**: one page with every drive log, recording, scan, report and log the app keeps on the device, each with a Download button, plus one zip with all of them
-- **Report a problem**: a button on the home screen and in Settings builds a report with the app version, platform and recent errors, shows it to you in full, and lets you send it as a GitHub issue or copy it. If something goes wrong, the app notices and offers to report it. Nothing is sent automatically and the VIN is never included.
+- **Report a problem**: a button in Tools & settings builds a report with the app version, platform and recent errors, shows it to you in full, and lets you send it as a GitHub issue or copy it. If something goes wrong, the app notices and offers to report it. Nothing is sent automatically and the VIN is never included.
 - **What's new**: after an update, the home screen lists what changed in every version you skipped. You can open it again from Settings.
 - **One-tap updates** in the Android, Windows, macOS and Linux apps: about once a day the app asks GitHub for the latest version number and shows a card when a newer one is out. It sends nothing about you or your car, and you can turn it off in Settings, or press **Check for updates now**.
   - **Windows, macOS, Linux (AppImage):** **Download and install** downloads the installer for your computer with a progress bar, checks it against the release's `SHA256SUMS.txt`, and **Restart to update** installs it and opens the new version. Settings, logs and scans are kept. On a Mac where the app can't replace itself (not in Applications, or no write access), it opens the downloaded `.dmg` instead.

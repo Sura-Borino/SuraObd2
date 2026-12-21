@@ -1,6 +1,6 @@
 {
   "name": "suraobd2-native",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
   "description": "Native (iOS/Android) build of SuraObd2 using Capacitor + a native BLE plugin",
@@ -15,9 +15,10 @@
   },
   "dependencies": {
     "@capacitor/core": "^6.1.0",
+    "@capacitor-community/bluetooth-le": "^6.0.0",
     "@capacitor/android": "^6.1.0",
-    "@capacitor/ios": "^6.1.0",
-    "@capacitor-community/bluetooth-le": "^6.0.0"
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/ios": "^6.1.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.1.0",

@@ -54,7 +54,7 @@ a{color:var(--hot)}
 <div><h1>Get SuraObd2</h1></div>
 </header>
 <p class="sub">Free OBD2 diagnostic software for any car. Plug in a Bluetooth adapter, read and clear check-engine codes, watch live gauges, and drive with a HUD. No ads, no tracking, 12 languages. <span class="tag free">free</span> · no account</p>
-<p class="sub" style="margin-top:-18px;font-size:14px"><span id="verTxt">Latest version: <b id="verLbl">v1.6.0</b></span> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
+<p class="sub" style="margin-top:-18px;font-size:14px"><span id="verTxt">Latest version: <b id="verLbl">v1.7.0</b></span> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
 
 <div role="note" style="margin:16px 0;padding:12px 14px;border:1px solid #2fbf71;border-radius:8px;background:rgba(47,191,113,.08);color:var(--fg);font-size:14px;line-height:1.5">
 <b>✅ Tested on a real car.</b> SuraObd2 has been tested on a 2006 Volvo S40 1.8 with a Sparco SPT503 Bluetooth LE adapter, on an iPhone in Bluefy. Other cars and adapters may still show rough edges, so try it on a parked car first, and please use <b>Report a problem</b> in the app if anything looks odd. Not a substitute for professional diagnosis.
@@ -108,7 +108,7 @@ a{color:var(--hot)}
 <a href="screens/codes.png" target="_blank" rel="noopener" class="shot"><img src="screens/codes.png" alt="Fault codes in plain English" loading="lazy"><span>Fault codes, explained</span></a>
 <a href="screens/live.png" target="_blank" rel="noopener" class="shot"><img src="screens/live.png" alt="Live data gauges" loading="lazy"><span>Live gauges</span></a>
 <a href="screens/tests.png" target="_blank" rel="noopener" class="shot"><img src="screens/tests.png" alt="Health tests and inspection rules" loading="lazy"><span>Health tests &amp; country rules</span></a>
-<a href="screens/service.png" target="_blank" rel="noopener" class="shot"><img src="screens/service.png" alt="Service functions" loading="lazy"><span>Service functions</span></a>
+<a href="screens/live-maps.png" target="_blank" rel="noopener" class="shot"><img src="screens/live-maps.png" alt="Live maps: ignition timing by engine speed and load" loading="lazy"><span>Live maps</span></a>
 <a href="screens/dealer-tool.png" target="_blank" rel="noopener" class="shot"><img src="screens/dealer-tool.png" alt="Dealer tool" loading="lazy"><span>Dealer tool</span></a>
 <a href="screens/report.png" target="_blank" rel="noopener" class="shot"><img src="screens/report.png" alt="Report a problem" loading="lazy"><span>Report a problem</span></a>
 <a href="screens/repair-report.png" target="_blank" rel="noopener" class="shot"><img src="screens/repair-report.png" alt="Repair report before and after" loading="lazy"><span>Repair report</span></a>
@@ -116,6 +116,7 @@ a{color:var(--hot)}
 <a href="screens/car-info.png" target="_blank" rel="noopener" class="shot"><img src="screens/car-info.png" alt="Car info with calibration IDs, CVN and Copy buttons" loading="lazy"><span>Car info &amp; calibration IDs</span></a>
 <a href="screens/inspection.png" target="_blank" rel="noopener" class="shot"><img src="screens/inspection.png" alt="Inspection readiness with the next inspection date" loading="lazy"><span>Inspection readiness</span></a>
 <a href="screens/saved-logs.png" target="_blank" rel="noopener" class="shot"><img src="screens/saved-logs.png" alt="Saved logs with report, baseline, zip download and maintenance log" loading="lazy"><span>Saved logs &amp; maintenance</span></a>
+<a href="screens/tools.png" target="_blank" rel="noopener" class="shot"><img src="screens/tools.png" alt="Tools and settings menu" loading="lazy"><span>Tools &amp; settings</span></a>
 <a href="screens/hud-landscape.png" target="_blank" rel="noopener" class="shot wide"><img src="screens/hud-landscape.png" alt="GhostGlass HUD in landscape" loading="lazy"><span>GhostGlass HUD — landscape</span></a>
 <a href="screens/ghostglass.png" target="_blank" rel="noopener" class="shot"><img src="screens/ghostglass.png" alt="GhostGlass HUD" loading="lazy"><span>GhostGlass HUD</span></a>
 </div>
@@ -160,7 +161,7 @@ a{color:var(--hot)}
 const APP_URL = new URL('app/', location.href).href;
 // The Pages workflow fills these in from the newest published release, so the links
 // always match files that exist. The fallbacks are for opening this file locally.
-const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.6.0';
+const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.7.0';
 // Version of the web app at app/ (from APP_VERSION in index.html). It can be newer than the installers.
 const APPV = /^\d/.test('__APPVERSION__') ? '__APPVERSION__' : V;
 const APK = /\.apk$/.test('__APK__') ? '__APK__' : 'SuraObd2-' + V + '.apk';
