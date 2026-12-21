@@ -20,8 +20,8 @@ npm install
 npm run dist:mac
 ```
 
-The installers appear in **`desktop/dist/`** as `SuraObd2-1.6.0-arm64.dmg` (Apple
-Silicon) and `SuraObd2-1.6.0-x64.dmg` (Intel).
+The installers appear in **`desktop/dist/`** as `SuraObd2-1.7.0-arm64.dmg` (Apple
+Silicon) and `SuraObd2-1.7.0-x64.dmg` (Intel).
 Double-click it, drag SuraObd2 to Applications, done.
 
 To try it without packaging first: `npm start`.
