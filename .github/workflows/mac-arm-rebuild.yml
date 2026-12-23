@@ -75,6 +75,6 @@ jobs:
           mkdir rel && cd rel
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.exe' --pattern '*.AppImage' --pattern '*.apk'
           cp ../desktop/dist/SuraObd2-1.7.0-arm64.dmg ../desktop/dist/SuraObd2-1.7.0-x64.dmg .
-          sha256sum * > SHA256SUMS.txt
+          shasum -a 256 * > SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$TAG" SuraObd2-1.7.0-arm64.dmg SuraObd2-1.7.0-x64.dmg SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
