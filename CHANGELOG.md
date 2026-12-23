@@ -5,6 +5,15 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Car won't start.** A new guide under Health tests: pick what happens when you turn the key and get the checks in order.
+  It opens without an adapter. When connected it reads the battery voltage and points out the codes that can stop an
+  engine from starting. For a car that cranks but does not start it can watch engine speed while cranking, after a
+  warning about the timing belt. In all 12 languages.
+- **Peugeot 206 (2006).** The Peugeot brand guide has a section for this car: which protocol each engine uses, where the
+  socket is and what owners report when it won't start. Not yet tested on a real 206. A new demo car shows a 206 with a
+  weak battery.
+- **Peugeot and Citroën model year.** The app no longer guesses the year from the VIN of European Peugeots and Citroëns,
+  where that character is not a dependable year.
 - **Faster live data.** The six fastest-changing readings are asked in one request every round and the slower ones take
   turns, so rows come more often on cars that allow combined requests.
 - **Limp-home from the pedal.** On cars that report the accelerator pedal, limp-home means the pedal moves and the throttle
