@@ -5,6 +5,21 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Car won't start.** A new guide under Health tests: pick what happens when you turn the key and get the checks in order.
+  It opens without an adapter. When connected it reads the battery voltage and points out the codes that can stop an
+  engine from starting. For a car that cranks but does not start it can watch engine speed while cranking, after a
+  warning about the timing belt. In all 12 languages.
+- **Stall recorder.** When the engine dies by itself during live data, the last minute is saved with speed, coolant and
+  the likely cause: engine speed gone at once, lean mixture, voltage drop or a gradual fall. The page under Health tests
+  shows whether the stalls share a pattern, and the app offers the start check straight away.
+- **A sudden stall is no longer called limp-home.** With a steady foot, the fall to 0 rpm could start a limp-home warning.
+- **Older K-line cars.** Engine speed and road speed are read every round and the other readings take turns, so a stall is
+  caught sooner on cars that answer one reading at a time.
+- **Peugeot 206 (2006).** The Peugeot brand guide has a section for this car: which protocol each engine uses, where the
+  socket is and what owners report when it won't start. Not yet tested on a real 206. A new demo car shows a 206 with a
+  weak battery.
+- **Peugeot and Citroën model year.** The app no longer guesses the year from the VIN of European Peugeots and Citroëns,
+  where that character is not a dependable year.
 - **One line that says what is wrong.** Every drive report, scan report and saved log starts with a plain verdict, for
   example "Idle 1,690 rpm with the timing pinned at −10°: consistent with an air leak. See Idle health check."
 - **Trends across drives.** Warm idle, manifold pressure, timing swings and long fuel trim, one point per drive, with
