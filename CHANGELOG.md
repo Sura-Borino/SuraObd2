@@ -5,6 +5,8 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Version on the home screen.** The home screen shows which version you have. The web app also shows when it was last
+  updated, so you can tell whether a reload got you the newest one. Tap it to see what's new.
 - **Car won't start.** A new guide under Health tests: pick what happens when you turn the key and get the checks in order.
   It opens without an adapter. When connected it reads the battery voltage and points out the codes that can stop an
   engine from starting. For a car that cranks but does not start it can watch engine speed while cranking, after a

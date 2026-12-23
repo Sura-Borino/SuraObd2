@@ -41,6 +41,9 @@ jobs:
           cp index.html sw.js manifest.webmanifest apple-touch-icon.png \
              favicon-32.png icon-192.png icon-512.png site/app/
           cp -r fonts site/app/
+          # when this version of the app was made, shown next to the version on its home screen
+          sed -i "s|<meta name=\"app-updated\" content=\"\">|<meta name=\"app-updated\" content=\"$(git log -1 --format=%cI)\">|" site/app/index.html
+          grep -o '<meta name="app-updated"[^>]*>' site/app/index.html
           ls -R site | head -40
       - name: Point the page at the newest release
         env:
