@@ -49,19 +49,26 @@ const jobs=[
   p=await page(ctx,T+240000);const r=await p.evaluate(async rows=>{await __real(300);await __run(1500);const cut=!!slogCut;replayLog({id:Date.now(),rows});DEMOS.replay.replay.skip=60000;$('#btnConn').click();await __run(30000,()=>liveOn);const on=liveOn;await __run(30000);await __real(100);await slogFlush();const all=await slogTx('readonly',s=>s.getAll());
    return{cut,on,n:all.length,ev:all.flatMap(l=>l.rows).filter(r=>r.event).map(r=>r.event)}},L);
   ok(r.cut,'cut log not found');ok(r.on,'live data did not start again by itself');ok(r.n===1,r.n+' logs instead of 1');ok(r.ev.filter(e=>/Logging started/.test(e)).length===1&&r.ev.some(e=>/Logging continues/.test(e))&&r.ev.some(e=>/No data for \d+ s \(.*the app was closed/.test(e)),r.ev.filter(e=>!/^Timing/.test(e)).join(' | '))}],
+ /* Made-up stalls: 60 s at 60 km/h, then the engine dies in four different ways while the car rolls on. */
+ ['stall while driving: saved with the likely cause, and the pattern counted',async ok=>{const mk=f=>{const R=[];for(let t=0;t<80000;t+=250){const d=t-60000,on=d<0;R.push({t,4:30,5:91,6:1,7:2,11:on?45:99,12:on?2400:0,13:on?60:Math.max(0,60-d/500),14:20,15:30,17:20,volt:on?14.2:12.3,...f(t,d,on)})}return R};
+  const cases={signal:()=>({}),lean:(t,d,on)=>on&&d>-6000?{6:1+(d+6000)/300,12:2400+(d>-3000?-(d+3000)/2.5:0)}:{},volt:(t,d,on)=>on&&d>-6000?{volt:11.6}:{},sag:(t,d,on)=>on&&d>-3000?{12:2400-(d+3000)/1.6}:{}};
+  const p=await page();for(const[c,f]of Object.entries(cases)){const r=await drive(p,mk(f),{stopAt:30000+78000}),q=await p.evaluate(()=>({c:stallRecs[0]?.c,ect:stallRecs[0]?.ect,n:stallRecs.length,span:stallRecs[0]?.rows?(stallRecs[0].rows.at(-1).t-stallRecs[0].rows[0].t)/1000:0,toast:!$('#stallToast').hidden}));
+   ok(has(r,/stopped while moving/).length===1,c+': stall not seen'+show(r));ok(q.c===c,c+': taken for '+q.c);if(c==='signal')ok(!has(r,/Limp-home/).length,'a stall taken for limp-home'+show(r));ok(q.ect===91&&q.span>=60&&q.span<=71&&q.toast,c+': '+JSON.stringify(q));await p.evaluate(async()=>{$('#stX').click();$('#btnConn').click();await __run(3000)})}
+  const s=await p.evaluate(()=>[stallRecs.length,stallRecs.filter(x=>x.rows).length,stallPattern(stallRecs)[0]]);ok(s[0]===4&&s[1]===3&&/^4 stalls, all with the coolant at 91/.test(s[2]),'pattern '+s);ok(!p.errs.length,p.errs.join())}],
+ ['normal key-off: no stall saved',async ok=>{const p=await page();await drive(p,load('key-off'));const n=await p.evaluate(()=>stallRecs.length);ok(n===0,n+' stalls saved')}],
  ['small checks',async ok=>{const p=await page(),r=await p.evaluate(async()=>{const o={};await __run(500);
    /* thermostat, on made-up drives: [minutes, km/h, coolant] */
    const mk=S=>{const R=[];let t=0;for(const[m,v,a,b]of S)for(let s=0;s<m*60;s++,t+=1000)R.push({t,12:2000,13:v,5:a+(b-a)*s/(m*60)});return R};
    o.p0128=(r=>{const a=reportChecks(r)[0]?.[1];r[5].event='Codes: P0128 (stored)';return[a,reportChecks(r)[0]?.[1]]})(mk([[6,50,20,88],[5,110,88,90]]));
    o.th=[mk([[6,50,20,88],[5,110,88,90]]),mk([[8,50,20,88],[6,110,88,66]]),mk([[20,60,10,68]]),mk([[4,50,20,55]])].map(x=>thermoCheck(x)?.v);
    const be=(...n)=>n.flatMap(x=>[x>>8,x&255]);o.ipt=decodeIpt(be(520,1304,410,498,0,0,455,502),false);
-   S.supported=new Set([1,4,5,6,7,11,12,13,14,15,17,33]);elm.proto=7;S.noMulti=false;const ps=[5,13,12,11,4,33,6,7,17,15,14];o.plan=[0,1,2,3].map(i=>livePlan(ps,i));
+   S.supported=new Set([1,4,5,6,7,11,12,13,14,15,17,33]);elm.proto=7;S.noMulti=false;const ps=[5,13,12,11,4,33,6,7,17,15,14];o.plan=[0,1,2,3].map(i=>livePlan(ps,i));elm.proto=4;o.kl=[0,1,2,3].map(i=>livePlan(ps,i));elm.proto=7;
    S.vin='YV1MS999999123456';o.vin=hideVin('VIN YV1MS999999123456');o.log=hideVinLog(['[1s] > 0902','[1s] 18 DA F1 10 10 14 49 02 01 59 56 31','[1s] > 010C','[1s] 18 DA F1 10 04 41 0C 1A F8']);
    S.supported=new Set([5]);const real=elm.send,bad=new Set(['ATCRA','ATFCSM0','ATPPS']);let n=0;elm.send=async c=>{n++;return bad.has(c)?'?':'OK'};S.conn=true;S.name='OBDII';S.elmVer='ELM327 v1.5';await adpCheck();o.adp=S.adp;o.txt=adpText();const m=n;await adpCheck();o.again=n-m;
    S.name='Good';bad.clear();S.adp=null;await adpCheck();o.good=adpText();elm.send=real;S.conn=false;o.copy=['ELM327 v1.4b','ELM327 v2.3','ELM327 v1.5','ELM327 v2.5'].map(adpCopy);return o});
   ok(r.p0128.join()==='ok,warn','thermostat with P0128 stored '+r.p0128);  ok(r.th.join()==='ok,bad,bad,','thermostat '+r.th);ok(r.ipt.cond===520&&r.ipt.ign===1304&&r.ipt.list.length===2&&r.ipt.list[0].done===410,'counters '+JSON.stringify(r.ipt));
   ok(r.plan[0].length===11&&r.plan[1].length===6&&r.plan[3].length===11&&[12,13,17,14,11,6].every(k=>r.plan[1].includes(k)),'plan '+JSON.stringify(r.plan));
-  ok(r.vin==='VIN YV1MS999999******',r.vin);ok(/hidden/.test(r.log[1])&&/1A F8/.test(r.log[3]),r.log.join());
+  ok(r.kl.every(x=>x[0]===12&&x[1]===13&&x.length<=5)&&new Set(r.kl.flat()).size===11,'K-line plan '+JSON.stringify(r.kl));ok(r.vin==='VIN YV1MS999999******',r.vin);ok(/hidden/.test(r.log[1])&&/1A F8/.test(r.log[3]),r.log.join());
   ok(r.adp.need.join()==='ATFCSM0,ATCRA'&&r.txt[0]==='warn'&&r.again===0,'adapter '+JSON.stringify([r.adp,r.txt,r.again]));ok(r.good[0]===''&&/copy/.test(r.good[1]),r.good[1]);ok(r.copy.join()==='false,false,true,true','copy '+r.copy);ok(!p.errs.length,p.errs.join())}]];
 const only=process.argv[2];await Promise.all(jobs.filter(j=>!only||j[0].includes(only)).map(j=>test(...j)));
 await browser.close();srv.close();console.log(fails?fails+' of '+done+' failed':'All '+done+' passed');process.exit(fails?1:0);
