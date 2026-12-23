@@ -143,7 +143,7 @@ A full-screen head-up display. Put your phone on the dashboard and use **mirror 
 
 ### Appearance
 - 9 accent colours plus a **custom colour picker**
-- 6 backgrounds: Graphite, Black (OLED), Carbon, Midnight blue, Olive and Light
+- 7 backgrounds: Graphite, Black (OLED), Carbon, Midnight blue, Olive, Night red and Light
 - Works on **phones, tablets and computers**
 
 ## Compared with professional scan tools
