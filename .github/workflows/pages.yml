@@ -38,7 +38,7 @@ jobs:
           # screenshots shown on the download page
           cp -r screens site/
           # a GitHub-hosted copy of the web app at /app/
-          cp index.html manifest.webmanifest apple-touch-icon.png \
+          cp index.html sw.js manifest.webmanifest apple-touch-icon.png \
              favicon-32.png icon-192.png icon-512.png site/app/
           cp -r fonts site/app/
           ls -R site | head -40

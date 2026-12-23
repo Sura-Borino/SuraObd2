@@ -56,12 +56,14 @@ things can't be added; see "Out of scope" below.
 | Path | What it is |
 |---|---|
 | `index.html` | The whole web app: HTML, CSS and JavaScript in one file, with no build step |
+| `sw.js` | Service worker: keeps a copy of the app so it opens without internet |
+| `tests/` | Replays real drive logs through the app and checks what it detects |
 | `fonts/`, `*.png`, `manifest.webmanifest` | Fonts, icons and the PWA manifest served with the app |
 | `get/` | The download page published to GitHub Pages |
 | `screens/` | Screenshots used in the README and download page |
 | `desktop/` | Electron wrapper for macOS, Windows and Linux ([BUILD-DMG.md](desktop/BUILD-DMG.md), [BUILD-WINDOWS.md](desktop/BUILD-WINDOWS.md)) |
 | `native/` | Capacitor wrapper for Android and iOS, with the native BLE bridge in `src/ble-bridge.js` ([BUILD-NATIVE.md](native/BUILD-NATIVE.md)) |
-| `.github/workflows/` | `pages.yml` publishes the site; `release.yml` builds and releases installers when a `v*` tag is pushed |
+| `.github/workflows/` | `pages.yml` publishes the site; `tests.yml` runs `tests/`; `release.yml` builds and releases installers when a `v*` tag is pushed |
 
 Almost every change to the app itself is a change to `index.html`. The
 desktop and native apps copy that file in at build time, so they pick up
@@ -83,6 +85,15 @@ won't connect to an adapter.
 
 No car or adapter to hand? Choose a **Demo** car from the connection menu.
 Demo mode exercises every screen and works in any browser, Safari included.
+
+To replay the real drive logs through the app's detectors (limp-home, key-off,
+gaps and so on) after a change:
+
+```bash
+cd tests && npm install && npx playwright install chromium && npm test
+```
+
+Before adding a log to `tests/logs/`, remove the VIN, the date and the time of day.
 
 To work on the wrappers you need **Node.js 22 or newer** (the release
 workflow uses 22):

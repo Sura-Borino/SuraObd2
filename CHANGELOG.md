@@ -5,6 +5,25 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Faster live data.** The six fastest-changing readings are asked in one request every round and the slower ones take
+  turns, so rows come more often on cars that allow combined requests.
+- **Limp-home from the pedal.** On cars that report the accelerator pedal, limp-home means the pedal moves and the throttle
+  does not. The log says whether the car reports its pedal. Cars that don't are still judged from engine speed and load.
+- **Vacuum from the real air pressure.** Vacuum uses the car's own barometric reading, or the manifold sensor with the
+  engine off, instead of a fixed value. The log says which one was used.
+- **Inspection check: how often each monitor has run.** Reads the engine computer's own counters (Mode 09).
+- **Thermostat and battery checks in the drive report.** How long the engine took to warm up, whether it cooled down on
+  the motorway, and how low the battery went while starting.
+- **Logs survive the app closing.** If the app closes during a drive, logging carries on in the same log when the same car
+  connects again within 15 minutes. Very long drives continue in a new log instead of dropping the start.
+- **Works without internet.** The web app keeps a copy of itself, in browsers that allow it. Settings says whether it did.
+- **VIN hidden when sharing.** The last 6 characters are hidden in everything you save, copy or share. Settings can turn
+  that off.
+- **Adapter check.** On the first connection the app tests which commands the adapter really handles and warns if it
+  behaves like a poor copy.
+- **Drive report in the app.** It opens on screen with Share, Copy log and Save report.
+- **"Delete all my data" also deletes saved drive logs.** Before, they stayed on the device.
+- **Top bar.** A long warning no longer runs over the connection menu on a computer.
 - **Idle baseline from warm readings only.** The summary line of the drive report and the CSV used every idle reading, so
   warm-up shifted it. It now uses the same readings and averages as the warm idle table (coolant 75 °C or more), so
   drives compare fairly.
