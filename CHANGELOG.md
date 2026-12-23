@@ -5,6 +5,13 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Idle baseline from warm readings only.** The summary line of the drive report and the CSV used every idle reading, so
+  warm-up shifted it. It now uses the same readings and averages as the warm idle table (coolant 75 °C or more), so
+  drives compare fairly.
+- **Why a gap happened.** "No data for 14 s" now says the cause: adapter not answering, Bluetooth link dropped and
+  reconnected, no readings from the car, or the app paused (for example Bluefy in the background).
+- **Cold start.** When the coolant starts under 50 °C, the drive report opens with the cold idle, for example "Cold
+  start: idle 1,684 rpm at 33 °C", and how long the coolant took to reach 75 °C. The CSV has the same line.
 - **Drive report: the warning light's real status.** Logging now reads the warning light itself (PID 0101) every 30 s and
   right after a new code, and logs when it comes on or goes off. The report says "Warning light off now; it was on for
   5 km since codes were last cleared" instead of "on" whenever the distance counter was above 0. Reports from older logs

@@ -680,6 +680,30 @@ class DemoT{
  async close(){}
 }
 
+/* ---------- why a log has a gap ----------
+   Everything that can hold up the readings is counted from the last reading on, so when they come back the log can say
+   what happened: the app was paused (timers stood still, as when Bluefy goes to the background or the phone locks), the
+   link dropped, the adapter did not answer, or the adapter answered but passed on no readings from the car. */
+const gapW={beat:Date.now(),paused:0,hidden:false,link:'',adN:0,adMs:0,carN:0,carMs:0,carSay:''};
+/* A timer that should run every second: a beat more than 2.5 s late means the app itself stood still. */
+function gapBeat(){const n=Date.now(),d=n-gapW.beat;if(d>2500)gapW.paused+=d;gapW.beat=n}
+setInterval(gapBeat,1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')gapW.hidden=true});
+function gapReplies(){Object.assign(gapW,{adN:0,adMs:0,carN:0,carMs:0,carSay:''})}
+function gapReset(){gapReplies();Object.assign(gapW,{beat:Date.now(),paused:0,hidden:document.visibilityState==='hidden',link:''})}
+function gapNote(r,ms){if(/TIMEOUT$|WRITE FAILED/.test(r)){gapW.adN++;gapW.adMs+=ms;return}
+ const m=/NO DATA|UNABLE TO CONNECT|CAN ERROR|BUS ERROR|BUS BUSY|BUFFER FULL|DATA ERROR|STOPPED/i.exec(r);if(m){gapW.carN++;gapW.carMs+=ms;gapW.carSay=m[0].toUpperCase()}}
+/* The cause of a gap of ms milliseconds that ends now. No "; " in the text: that separates events in a log row. */
+function gapCause(ms){gapBeat();const w=gapW,out=[],pause=Math.min(w.paused,ms);
+ if(pause)out.push('app paused for '+Math.round(pause/1000)+' s'+(w.hidden?' in the background':''));
+ if(w.link)out.push(w.link);
+ /* A few failed requests are normal right after a pause or a dropped link, so they are a cause only when there is no
+    other, or when they alone took longer than a gap. */
+ if(!out.length||w.adMs+w.carMs-pause>GAP_MS){
+  if(w.adN&&w.adMs>=w.carMs)out.push('adapter not answering, retried'+(w.adN>1?' '+w.adN+' times':''));
+  else if(w.carN)out.push('adapter answering, but no readings from the car: '+w.carSay)}
+ return out.join(', ')||'cause unknown'}
+
 /* ---------- ELM327 layer ---------- */
 /* One command at a time: write, then collect everything up to the '>' prompt. If a command times out the adapter may
    still be busy and its late answer would be mixed into the next reply, so the next command first resyncs:
@@ -701,7 +725,7 @@ const elm={t:null,pending:null,buf:'',wait:null,q:Promise.resolve(),proto:0,stal
     if(!L.length)log('(empty reply, '+(Date.now()-t0)+' ms)');
     // STOPPED = a stray character interrupted the adapter: send the command once more
     if(n===0&&/^\s*STOPPED\s*$/i.test(r)){log('Adapter reported STOPPED, sending again','ev');await sleep(150);continue}break}
-   this.stale=/TIMEOUT$/.test(r);if(this.stale)log(cmd+' got no prompt within '+ms+' ms','ev');
+   gapNote(r,Date.now()-t0);this.stale=/TIMEOUT$/.test(r);if(this.stale)log(cmd+' got no prompt within '+ms+' ms','ev');
    return r};
   const n=this.q.then(run,run);this.q=n.catch(()=>{});return n}};
 
@@ -1027,7 +1051,7 @@ $('#btnConn').onclick=async()=>{
  logT0=Date.now();log('--- Connecting via '+($('#via').selectedOptions[0]?.textContent||via)+' · SuraObd2 '+appVer()+' · '+navigator.userAgent,'ev');
  status('Connecting…','busy');elm.pending=t;refreshBtns();
  try{S.name=await t.open();if(t.cancelled)throw new Error('cancelled');elm.t=t;elm.stale=false;elm.buf='';await init();if(t.cancelled)throw new Error('cancelled');elm.pending=null;S.conn=true;if($('#info').dataset.read){delete $('#info').dataset.read;$('#info').textContent=''}$('#connLog').hidden=true;log('Connected in '+((Date.now()-logT0)/1000).toFixed(1)+' s','ev');refreshBtns();if(location.hash==='#home'||!location.hash)show('overview');await fullScan();
-  if(liveParked){if(S.conn&&Date.now()-liveParked.at<PARK_MS&&(S.vin||'')===liveParked.vin){log('Continuing the paused log','ev');liveResume=liveParked.at;liveParked=null;if(!liveOn)startLive()}else closeParked()}}
+  if(liveParked){if(S.conn&&Date.now()-liveParked.at<PARK_MS&&(S.vin||'')===liveParked.vin){log('Continuing the paused log','ev');gapReplies();gapW.link=linkName(t)+' dropped, connected again by hand';liveResume=liveParked.at;liveParked=null;if(!liveOn)startLive()}else closeParked()}}
  catch(e){if(elm.pending===t)elm.pending=null;if(t.cancelled){if(!elm.t)S.conn=false;status('Not connected','');refreshBtns();return}log('Connection failed: '+errText(e),'ev');if(!/NotFoundError|AbortError|cancel/i.test(errText(e)))noteFail('Connect',e);elm.t=null;S.conn=false;t.closing=true;try{await t.close()}catch(_){}let m=((e&&e.message)||errText(e)||'').trim();if(e&&e.name==='SecurityError')m='The browser blocked Bluetooth/serial access in this embedded preview. Open the standalone OBD scanner file in Chrome or Edge to connect a real adapter; Demo works here.';else if(e&&e.name==='NotFoundError')m='No adapter chosen. Press Connect and pick your ELM327 adapter from the list.';else if(!m||m.length<4||/^[-\d.\s]+$/.test(m)){const raw=errText(e);m=(via==='serial'?'Couldn\'t open the adapter. Check the cable and that the ignition is on, then try again.':'Couldn\'t connect to the adapter. Make sure Bluetooth is on and the adapter is plugged into the car with the ignition on, then press Connect and choose it from the list.')+(raw?' ('+raw+')':'')}status(m,'');showConnHelp(e);refreshBtns()}};
 /* After a failed connection (not a cancelled device list), point to the connection log. */
 function showConnHelp(e){const el=$('#connLog');if(!el)return;el.hidden=!!(e&&/NotFoundError|AbortError/.test(e.name||''))}
@@ -1099,6 +1123,7 @@ function parkLog(t0){liveDrop=false;liveParked={at:t0,vin:S.vin||''};logEvent('L
  const p=liveParked;setTimeout(()=>{if(liveParked===p)closeParked()},PARK_MS)}
 function closeParked(){if(!liveParked)return;liveParked=null;liveKeep=null;if(slogCur){const last=slogCur.rows[slogCur.rows.length-1];slogCur.rows.push({t:last?.t??Date.now(),event:'Logging stopped: adapter link lost'})}slogFlush(true)}
 const within=(p,ms,what)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error(what+' took longer than '+ms/1000+' s')),ms))]);
+const linkName=t=>t instanceof BleT||t instanceof NativeBleT?'Bluetooth link':'adapter link';
 async function autoReconnect(t){if(reconnecting||!t.reopen)return false;reconnecting=true;const wasLive=liveOn,t0=Date.now(),MS=wasLive?RECONNECT_LIVE_MS:RECONNECT_MS;let ok=false;
  if(wasLive){liveDrop=true;liveOn=false;log('Adapter link dropped while logging; the log stays open while reconnecting','ev')}
  try{if(wasLive&&liveTask)await liveTask;
@@ -1112,7 +1137,7 @@ async function autoReconnect(t){if(reconnecting||!t.reopen)return false;reconnec
     // the adapter may have been reset: run the full setup again
     if(!carAnswered(r))await within(init(),45000,'Adapter setup');
     S.conn=true;ok=true;const s=((Date.now()-t0)/1000).toFixed(0);log('Reconnected after '+s+' s','ev');refreshBtns();status(carLabel()+' · reconnected','on');
-    if(wasLive){liveDrop=false;liveResume=t0;setTimeout(startLive,0)}return true}
+    if(wasLive){gapReplies();gapW.link=linkName(t)+' dropped, reconnected';liveDrop=false;liveResume=t0;setTimeout(startLive,0)}return true}
    catch(e){log('Reconnect attempt '+i+' failed: '+(e.message||e),'ev')}}
   noteFail('Reconnect','the adapter link dropped and reconnecting failed for '+MS/1000+' s');return false}
  finally{reconnecting=false;
@@ -1320,7 +1345,7 @@ let liveResume=null,liveDrop=false,liveTask=null,liveKeep=null;
 const LIMP_DTC=new Set(['P2104','P2105','P2106','P2110','P2111','P2112','P2118','P2119','P2135','P2138','P0638']);
 const FF_PIDS=[0x0C,0x0D,0x04,0x05,0x0E,0x0B,0x11,0x06,0x07,0x0F,0x10,0x42];
 async function startLive(){if(liveOn||!S.conn)return;liveOn=true;liveWhy=null;gHold={};let done;liveTask=new Promise(r=>done=r);
- const resumed=liveResume;liveResume=null;if(resumed)logEvent('Reconnected after '+((Date.now()-resumed)/1000).toFixed(0)+' s; logging continues');else{logEvent('Logging started');liveKeep=null}$('#btnLive').textContent='Stop live data';liveGrid();busy(true);
+ const resumed=liveResume;liveResume=null;if(resumed)logEvent('Reconnected after '+((Date.now()-resumed)/1000).toFixed(0)+' s; logging continues');else{logEvent('Logging started');liveKeep=null;gapReset()}$('#btnLive').textContent='Stop live data';liveGrid();busy(true);
  try{audio??=new AudioContext()}catch(e){}
  /* Keep the screen on while logging, so the phone doesn't sleep and stop the log. */
  lockScreen();
@@ -1495,8 +1520,8 @@ async function startLive(){if(liveOn||!S.conn)return;liveOn=true;liveWhy=null;gH
   /* A round where the car answered nothing makes no row (the adapter's own voltage alone is not a reading of the car). */
   if(!Object.keys(raw).length&&!row.event){try{renderLive()}catch(e){}continue}
   /* A silent stretch of more than 5 s (the car or the adapter stopped answering) is written into the log where the
-     readings come back, so a gap can't hide inside a session that looks continuous. */
-  if(Object.keys(raw).length){if(K.dataT!=null&&row.t-K.dataT>GAP_MS){const g=Math.round((row.t-K.dataT)/1000);row.event=(row.event?row.event+'; ':'')+'No data for '+g+' s';log('Live data: no readings for '+g+' s','ev')}K.dataT=row.t}
+     readings come back, with its cause, so a gap can't hide inside a session that looks continuous. */
+  if(Object.keys(raw).length){if(K.dataT!=null&&row.t-K.dataT>GAP_MS){const g=Math.round((row.t-K.dataT)/1000),why=' ('+gapCause(row.t-K.dataT)+')';row.event=(row.event?row.event+'; ':'')+'No data for '+g+' s'+why;log('Live data: no readings for '+g+' s'+why,'ev')}K.dataT=row.t;gapReset()}
   /* A row is written only when a reading changed: the same values again within a second (the car or the simulator had
      nothing new yet) add nothing to the log. At least one row a second is kept, so a steady engine still shows. */
   {const ks=Object.keys(row).filter(k=>k!=='t'&&k!=='event'),L=K.lastRow;
@@ -1713,22 +1738,38 @@ function metaLine(m,noVin){if(!m)return'';return'Info: '+['SuraObd2 '+m.app,m.ad
    o.noVin leaves the VIN out (for problem reports). */
 function csv(rows,o){const live=!rows;rows=rows||(recRows.length?recRows:ring);if(!rows.length)return'';o=o||{};const mt=o.meta!==undefined?o.meta:live||rows===recRows||rows===ring?logMeta():null;rows=fixOff(rows);
  const keys=[...new Set([...CSV_CORE.map(String),...rows.flatMap(r=>Object.keys(r))])].filter(k=>k!=='t'&&k!=='event'&&(CSV_CORE.map(String).includes(k)||rows.some(r=>r[k]!=null))).sort((a,b)=>csvOrder(a)-csvOrder(b));
- const t0=rows[0].t,sum=csvSummary(rows),info=metaLine(mt,o.noVin);if(sum)rows=[{t:t0,event:sum},...rows];if(info)rows=[{t:t0,event:info},...rows];if(mt)rows=[{t:t0,event:isDemoMeta(mt)?'Source: demo (simulated car, not a real drive)':'Source: car'},...rows];
+ const t0=rows[0].t,sum=csvSummary(rows),cold=coldStart(rows),info=metaLine(mt,o.noVin);if(cold)rows=[{t:t0,event:cold},...rows];if(sum)rows=[{t:t0,event:sum},...rows];if(info)rows=[{t:t0,event:info},...rows];if(mt)rows=[{t:t0,event:isDemoMeta(mt)?'Source: demo (simulated car, not a real drive)':'Source: car'},...rows];
  const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
  return[['time_s','time_iso','clock',...keys.map(k=>`${csvLabel(k,rows)} (${conv(0,meta(k)[1])[1]})`),'event'].map(q).join(','),
   ...rows.map(r=>[((r.t-t0)/1000).toFixed(2),new Date(r.t).toISOString(),clk(r.t),...keys.map(k=>r[k]==null?'':fv(k,r[k])[0]),r.event?q(r.event):''].join(','))].join('\n')}
 /* Numbers that sum up how the engine ran, for the summary line and the before/after comparison:
-   idle baseline: medians of engine speed, manifold pressure, timing and air flow while standing still with the engine running;
    leak score: timing swings per minute while cruising (15 km/h or more), the engine computer fighting a leak;
    floor: seconds the timing sat at its -20° floor with the engine running. Gaps over 2 s between readings are not counted. */
-function driveStats(rows){const med=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
- const idle={rpm:[],map:[],tim:[],air:[]};let spd=null,tim=null,rpm=null,prevT=null,cruiseS=0,cruiseSw=0,floorS=0;
+function driveStats(rows){let spd=null,tim=null,rpm=null,prevT=null,cruiseS=0,cruiseSw=0,floorS=0;
  for(const r of rows){const data=Object.keys(r).some(k=>k!=='t'&&k!=='event');
   if(data&&prevT!=null){const d=(r.t-prevT)/1000;if(d>0&&d<=2){if(spd>=15)cruiseS+=d;if(tim!=null&&tim<=-19&&rpm>300)floorS+=d}}
   if(r[0x0D]!=null)spd=r[0x0D];if(r[0x0E]!=null)tim=r[0x0E];if(r[0x0C]!=null)rpm=r[0x0C];if(data)prevT=r.t;
-  if(r.event&&/Timing swing/.test(r.event)&&spd>=15)cruiseSw++;
-  if(r[0x0D]===0&&r[0x0C]>300){idle.rpm.push(r[0x0C]);if(r[0x0B]!=null)idle.map.push(r[0x0B]);if(r[0x0E]!=null)idle.tim.push(r[0x0E]);const a=r[0x10]??r.air;if(a!=null)idle.air.push(a)}}
- return{idleN:idle.rpm.length,idleRpm:med(idle.rpm),idleMap:med(idle.map),idleTim:med(idle.tim),idleAir:med(idle.air),cruiseMin:cruiseS/60,leak:cruiseS>=60?cruiseSw/(cruiseS/60):null,floorS}}
+  if(r.event&&/Timing swing/.test(r.event)&&spd>=15)cruiseSw++}
+ return{cruiseMin:cruiseS/60,leak:cruiseS>=60?cruiseSw/(cruiseS/60):null,floorS}}
+/* Idle readings (standing still, engine running), each with the coolant temperature at that moment. A row without a
+   coolant reading gets the last one from the minute before; null when there is none. */
+const WARM_C=75,COLD_C=50;
+function idleRows(rows){const out=[];let ct=null,at=0;for(const r of rows){if(r[0x05]!=null){ct=r[0x05];at=r.t}
+  if(r[0x0D]===0&&r[0x0C]>300)out.push({r,ct:ct!=null&&r.t-at<=60000?ct:null})}return out}
+/* The idle baseline used by the summary, the warm idle table and the comparisons: averages over warm readings only
+   (coolant 75 °C or more), so warm-up doesn't shift it and drives compare fairly. A car that never reports the coolant
+   temperature gets all its idle readings, marked with noCt. */
+function warmIdle(rows){const noCt=!rows.some(r=>r[0x05]!=null),all=idleRows(rows),id=all.filter(x=>noCt||x.ct>=WARM_C).map(x=>x.r);
+ const av=f=>{const v=id.map(f).filter(x=>x!=null&&!isNaN(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+ return{n:id.length,all:all.length,noCt,rpm:av(r=>r[0x0C]),map:av(r=>r[0x0B]),tim:av(r=>r[0x0E]),air:av(r=>r[0x10]??r.air),stft:av(r=>r[0x06]),ltft:av(r=>r[0x07]),tps:av(r=>r[0x11])}}
+/* Cold start: the first coolant reading is under 50 °C. The idle is the median of the first 30 s of idling while still
+   under 50 °C, so the short flare as the engine catches does not count. Empty when the engine never ran. */
+function coldStart(rows){const c0=rows.find(r=>r[0x05]!=null),run=rows.find(r=>r[0x0C]>300);if(!c0||c0[0x05]>=COLD_C||!run)return'';
+ const id=idleRows(rows).filter(x=>x.ct!=null&&x.ct<COLD_C),w=id.filter(x=>x.r.t-id[0].r.t<=30000).map(x=>x.r);
+ const med=k=>{const v=w.map(k).filter(x=>x!=null).sort((a,b)=>a-b),m=v.length>>1;return v.length?v.length%2?v[m]:(v[m-1]+v[m])/2:null};
+ const map=med(r=>r[0x0B]),tim=med(r=>r[0x0E]),air=med(r=>r[0x10]??r.air),from=w.length?w[0].t:run.t,warm=rows.find(r=>r.t>from&&r[0x05]>=WARM_C),s=warm?Math.round((warm.t-from)/1000):0;
+ return'Cold start: '+(w.length?['idle '+Math.round(med(r=>r[0x0C])).toLocaleString('en-US')+' rpm at '+Math.round(id[0].ct)+' °C',map!=null?Math.round(map)+' kPa':'',tim!=null?'timing '+tim.toFixed(1)+'°':'',air!=null?'air '+air.toFixed(1)+' g/s':''].filter(Boolean).join(' / ')
+  :'coolant '+Math.round(c0[0x05])+' °C, no cold idle in this log')+(warm?'. Coolant reached '+WARM_C+' °C after '+Math.floor(s/60)+' min '+s%60+' s':'')}
 /* A row with an answer from the car (the adapter's own voltage alone is not one). */
 const carRow=r=>Object.keys(r).some(k=>k!=='t'&&k!=='event'&&k!=='volt');
 const offText=q=>'Engine switched off (the engine computer went quiet '+Math.max(0,q).toFixed(1)+' s after the engine stopped)';
@@ -1747,7 +1788,7 @@ function csvSummary(rows){const d=rows.filter(r=>!r.event||Object.keys(r).length
  const lim=[...ev.matchAll(/Limp-home ended after (\d+) s/g)].map(m=>m[1]+' s');
  const codes=[...new Set([...ev.matchAll(/(?:New code|Codes at start):? ([^;]*)/g)].flatMap(m=>m[1].match(/[PCBU][0-9A-F]{4}/g)||[]))];
  const cranks=[...ev.matchAll(/lowest cranking voltage (\d+(?:\.\d+)?) V/g)].map(m=>+m[1]);
- const min=(rows[rows.length-1].t-rows[0].t)/60000,r=mx(0x0C),v=mx(0x0D),st=driveStats(rows);const f1=x=>x.toFixed(1);
+ const min=(rows[rows.length-1].t-rows[0].t)/60000,r=mx(0x0C),v=mx(0x0D),st=driveStats(rows),wi=warmIdle(rows);const f1=x=>x.toFixed(1);
  /* Silent stretches over 5 s between readings: the time logged and the time with no data are given apart. */
  /* The time after the engine was switched off is neither: the car is meant to be quiet then. */
  let gapS=0,offS=0,pt=null,off=false;const last=rows[rows.length-1].t;for(const x of rows){const car=carRow(x);if(car){const g=pt==null?0:(x.t-pt)/1000;if(off)offS+=g;else if(g*1000>GAP_MS)gapS+=g;pt=x.t;off=false}if(OFF_RE.test(x.event||''))off=true}
@@ -1758,7 +1799,7 @@ function csvSummary(rows){const d=rows.filter(r=>!r.event||Object.keys(r).length
   n(/possible stall/gi)?pl(n(/possible stall/gi),'possible stall'):'',n(/Risk of limp mode/g)?pl(n(/Risk of limp mode/g),'limp-mode risk warning'):'',
   cranks.length?'lowest cranking voltage '+f1(Math.min(...cranks))+' V':'',
   'codes seen: '+(codes.length?codes.join(' '):'none'),
-  st.idleN?'idle baseline ('+st.idleN+' readings standing still): '+[Math.round(st.idleRpm)+' rpm',st.idleMap!=null?Math.round(st.idleMap)+' kPa':'',st.idleTim!=null?'timing '+f1(st.idleTim)+'°':'',st.idleAir!=null?'air '+f1(st.idleAir)+' g/s':''].filter(Boolean).join(' / '):'idle baseline: no standstill readings',
+  wi.n?'idle baseline ('+wi.n+(wi.noCt?' readings standing still, coolant temperature not reported): ':' warm readings standing still, coolant '+WARM_C+' °C or more): ')+[Math.round(wi.rpm)+' rpm',wi.map!=null?Math.round(wi.map)+' kPa':'',wi.tim!=null?'timing '+f1(wi.tim)+'°':'',wi.air!=null?'air '+f1(wi.air)+' g/s':''].filter(Boolean).join(' / '):wi.all?'idle baseline: no warm readings standing still (coolant '+WARM_C+' °C or more)':'idle baseline: no standstill readings',
   st.leak!=null?'leak score '+st.leak.toFixed(2)+' swings/min over '+f1(st.cruiseMin)+' min cruising':'leak score: under 1 min of cruising',
   'time at timing floor (-20°): '+Math.round(st.floorS)+' s'].filter(Boolean).join(', ')}
 /* Local date and time for file names: 20261216-0942 (with seconds: 20261216-094213). */
@@ -1893,10 +1934,9 @@ addEventListener('pagehide',()=>{if(!slogCur)return;if(liveOn){liveWhy='app clos
 slogRepair().finally(slogList);
 /* Before/after: the warm idle (standing still, engine running, coolant 75 °C or more) of two logs side by side, plus a few
    numbers about the whole drive. Pick one log from before a repair and one from after. */
-function logStats(l){const R=l.rows.filter(r=>!r.event||Object.keys(r).length>2),id=R.filter(r=>r[0x0D]===0&&r[0x0C]>300&&(r[0x05]==null||r[0x05]>=75));
- const av=(rs,f)=>{const v=rs.map(f).filter(x=>x!=null&&!isNaN(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+function logStats(l){const R=l.rows.filter(r=>!r.event||Object.keys(r).length>2);
  const ev=l.rows.map(r=>r.event||'').join('; '),cnt=re=>(ev.match(re)||[]).length,mx=k=>{const v=R.map(r=>r[k]).filter(x=>x!=null);return v.length?Math.max(...v):null};
- return{n:id.length,rpm:av(id,r=>r[0x0C]),map:av(id,r=>r[0x0B]),tim:av(id,r=>r[0x0E]),air:av(id,r=>r[0x10]??r.air),stft:av(id,r=>r[0x06]),ltft:av(id,r=>r[0x07]),tps:av(id,r=>r[0x11]),
+ return{...warmIdle(l.rows),
   min:(l.t1-l.id)/60000,maxrpm:mx(0x0C),limp:cnt(/Limp-home (started|suspected)/g),tsw:cnt(/Timing swing/g),...(d=>({leak:d.leak,floor:d.floorS}))(driveStats(l.rows))}}
 /* a and b: saved logs, or a saved baseline ({id, st}). */
 /* No % for readings that already are a percentage or cross zero (timing, fuel trims, throttle). */
@@ -1985,7 +2025,7 @@ function baseCard(){const el=$('#baseCard');if(!el)return;if(!logBase){el.innerH
 
 /* ---------- drive report: one page per saved log, to save (and print as PDF) or share with a mechanic ---------- */
 function driveReport(l){const rows=fixOff(l.rows),d=rows.filter(carRow),st=logStats(l),m=l.meta||{};if(d.length<2)return null;
- const sum=csvSummary(rows).replace(/^Summary: /,''),t0=d[0].t,t1=d[d.length-1].t,span=t1-t0||1,W=760,P=36,f=(v,dd,u)=>v==null?'–':v.toFixed(dd)+(u?' '+u:'');
+ const sum=csvSummary(rows).replace(/^Summary: /,''),cold=coldStart(rows),t0=d[0].t,t1=d[d.length-1].t,span=t1-t0||1,W=760,P=36,f=(v,dd,u)=>v==null?'–':v.toFixed(dd)+(u?' '+u:'');
  const allEv=rows.filter(r=>r.event&&!/^(Logging started|Source:|Info:)/.test(r.event));
  /* Timing swings can be most of the events on a car with a leak, so they are one line and ticks on the timing graph,
     and the events list keeps the things that matter. An event row can hold several events joined with "; ". */
@@ -2022,14 +2062,15 @@ function driveReport(l){const rows=fixOff(l.rows),d=rows.filter(carRow),st=logSt
  const B=logBase&&logBase.t!==l.id?logBase.st:null,nf=(v,dd)=>v==null?'–':Math.abs(v)>=1000?Math.round(v).toLocaleString('en-US'):v.toFixed(dd);
  const cmp=B?[['rpm','Idle speed','rpm',0],['map','Manifold pressure at idle','kPa',0],['tim','Ignition timing at idle','°',1],['air','Air flow at idle','g/s',1],['stft','Short fuel trim at idle','%',1],['ltft','Long fuel trim at idle','%',1],['leak','Leak score (timing swings per minute cruising)','/min',2],['floor','Time at the timing floor (-20°)','s',0],['limp','Limp-home episodes','',0]]
   .filter(([k])=>B[k]!=null||st[k]!=null).map(([k,n,u,dd])=>{const a=B[k],b=st[k],ch=a!=null&&b!=null?b-a:null;return`<tr><td>${esc(tx(n))}</td><td class="r">${esc(nf(a,dd)+' → '+nf(b,dd)+(u?' '+u:''))}</td><td class="r mut">${ch==null?'–':esc((ch>0?'+':ch<0?'−':'±')+nf(Math.abs(ch),dd))}</td></tr>`}).join(''):'';
- const css='body{font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;margin:0;background:#fff}.pg{max-width:800px;margin:0 auto;padding:24px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:20px 0 6px;border-bottom:1px solid #ddd;padding-bottom:3px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:3px 6px;border-bottom:1px solid #eee;vertical-align:top}td.r{text-align:right;white-space:nowrap}.mut{color:#555}.code{font-family:ui-monospace,monospace;font-weight:700}.tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:0 6px;border-radius:4px;margin:0 6px 0 4px;background:#e9ecef;color:#333}.tag.stored,.tag.permanent{background:#ffe3e3;color:#c92a2a}.tag.pending{background:#fff3bf;color:#8a6100}.lg span{margin-right:14px}.demo{background:#fff3bf;padding:6px 10px;border-radius:6px}.note{background:#f1f3f5;padding:6px 10px;border-radius:6px}@media print{.pg{padding:0}}';
+ const css='body{font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#111;margin:0;background:#fff}.pg{max-width:800px;margin:0 auto;padding:24px}h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:20px 0 6px;border-bottom:1px solid #ddd;padding-bottom:3px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:3px 6px;border-bottom:1px solid #eee;vertical-align:top}td.r{text-align:right;white-space:nowrap}.mut{color:#555}.code{font-family:ui-monospace,monospace;font-weight:700}.tag{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;padding:0 6px;border-radius:4px;margin:0 6px 0 4px;background:#e9ecef;color:#333}.tag.stored,.tag.permanent{background:#ffe3e3;color:#c92a2a}.tag.pending{background:#fff3bf;color:#8a6100}.lg span{margin-right:14px}.demo{background:#fff3bf;padding:6px 10px;border-radius:6px}.note{background:#f1f3f5;padding:6px 10px;border-radius:6px}.cold{background:#e7f5ff;color:#0b4a7a;font-weight:600;padding:6px 10px;border-radius:6px}@media print{.pg{padding:0}}';
  const html=`<div class="pg"><h1>${esc(tx('Drive report'))}</h1><div class="mut">${esc(dtStr(l.id))} · SuraObd2 ${esc(m.app||appVer())}${m.vin?' · VIN '+esc(m.vin):''}${m.adapter?' · '+esc(m.adapter):''}</div>
  ${isDemoMeta(m)?`<p class="demo">${esc(tx('Demo: this drive came from the simulated car, not from a real car.'))}</p>`:''}
+ ${cold?`<p class="cold">${esc(cold)}.</p>`:''}
  <h2>${esc(tx('Summary'))}</h2><p>${esc(sum)}</p>
  <h2>${esc(tx('Fault codes'))}</h2><p>${codes.length?codes.map(c=>`<span class="code">${esc(c)}</span>${[...(stat[c]||[])].map(x=>`<span class="tag ${x}">${esc(tx(x[0].toUpperCase()+x.slice(1)))}</span>`).join('')||' '}${esc(describe(c))}`).join('<br>'):esc(tx('None seen during this drive.'))}</p>${milLine?`<p class="note">${esc(milLine)}</p>`:''}
  ${B?`<h2>${esc(tx('Compared with the baseline'))}</h2><p class="mut">${esc(tx('Baseline'))}: ${esc(dtStr(logBase.t))} → ${esc(tx('this drive'))}: ${esc(dtStr(l.id))}</p><table><tbody>${cmp}</tbody></table><p class="mut">${esc(tx('A vacuum leak that is fixed usually shows as a lower idle speed, lower manifold pressure at idle and ignition timing back above 0°.'))}</p>`:''}
  <h2>${esc(tx('Warm idle'))}</h2><table><tbody>${base.map(([k,v])=>`<tr><td>${esc(tx(k))}</td><td class="r">${esc(v)}</td></tr>`).join('')}</tbody></table>
- <p class="mut">${st.n?esc(trf('Warm idle: {n} readings standing still with the coolant at 75 °C or more.',{n:st.n})):esc(tx('No warm idle in this drive, so the idle numbers are empty.'))}</p>
+ <p class="mut">${st.n&&st.noCt?esc(trf('{n} reading(s) standing still. This car does not report the coolant temperature, so warm-up may be included.',{n:st.n})):st.n?esc(trf('Warm idle: {n} readings standing still with the coolant at 75 °C or more.',{n:st.n})):esc(tx('No warm idle in this drive, so the idle numbers are empty.'))}</p>
  <h2>${esc(tx('Graph'))}</h2><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(tx('Graph'))}">${ser.map(strip).join('')}${axis}</svg>
  <div class="lg mut"><span>${esc(tx('each on its own scale, lowest – highest on the right; dashed lines mark events'))}</span>${swT.length&&ser.some(([k])=>k===0x0E)?`<span><span style="color:#e03131">|</span> ${esc(tx('timing swing'))}</span>`:''}</div>
  <h2>${esc(tx('Events'))}</h2>${swT.length?`<p class="note">${esc(trf('{n} timing swing(s), {r} per minute over the whole drive: the engine computer jumped the ignition timing by more than 25° with the throttle nearly closed. They are left out of the list below and marked on the timing graph.',{n:swT.length,r:swRate.toFixed(1)}))}${st.leak!=null?' '+esc(trf('The leak score ({l} per minute) counts only the swings and the time while cruising at 15 km/h or more, so the two numbers can differ.',{l:st.leak.toFixed(2)})):''}</p>`:''}
