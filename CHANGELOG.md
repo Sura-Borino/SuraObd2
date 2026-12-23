@@ -5,6 +5,22 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **One line that says what is wrong.** Every drive report, scan report and saved log starts with a plain verdict, for
+  example "Idle 1,690 rpm with the timing pinned at −10°: consistent with an air leak. See Idle health check."
+- **Trends across drives.** Warm idle, manifold pressure, timing swings and long fuel trim, one point per drive, with
+  your repairs marked and the numbers before and after. The numbers stay when the log is deleted.
+- **Find the cause with live data.** For throttle, idle and lean codes such as P2110, the app takes you through a short
+  check on the parked car and ends in a verdict, such as "Likely air leak" or "Likely throttle body".
+- **Fuel use calibrated at the pump.** Type in each full tank under Trip & 0–100, and the fuel and air estimates are
+  corrected for your car.
+- **More from the VIN, offline.** Engine, body and factory for Volvo, and the factory for Volkswagen and Audi.
+- **Reminders on the home screen.** Oil change by distance or date from the maintenance log, and the inspection date.
+- **Backup and restore.** One file with logs, scans, maintenance, photos and settings, under Saved files.
+- **Night red.** A dark red look, by choice or by itself between 20:00 and 06:00.
+- **Graphs without relying on colour.** Each line has its own dash pattern and timing swings are triangles.
+- **Voice alarms** use a voice in the app's language and no longer repeat themselves within 5 seconds.
+- **Report a problem** names the last adapter and its firmware when connecting fails.
+- **Translations.** The new texts are in all 12 languages, and several Danish texts are corrected.
 - **Faster live data.** The six fastest-changing readings are asked in one request every round and the slower ones take
   turns, so rows come more often on cars that allow combined requests.
 - **Limp-home from the pedal.** On cars that report the accelerator pedal, limp-home means the pedal moves and the throttle
