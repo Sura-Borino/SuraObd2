@@ -3,7 +3,7 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
-## Unreleased
+## v1.8.0
 
 - **Version on the home screen.** The home screen shows which version you have. The web app also shows when it was last
   updated, so you can tell whether a reload got you the newest one. Tap it to see what's new.
