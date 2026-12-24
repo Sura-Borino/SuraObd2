@@ -54,7 +54,7 @@ a{color:var(--hot)}
 <div><h1>Get SuraObd2</h1></div>
 </header>
 <p class="sub">Free OBD2 diagnostic software for any car. Plug in a Bluetooth adapter, read and clear check-engine codes, watch live gauges, and drive with a HUD. No ads, no tracking, 12 languages. <span class="tag free">free</span> · no account</p>
-<p class="sub" style="margin-top:-18px;font-size:14px"><span id="verTxt">Latest version: <b id="verLbl">v1.7.0</b></span> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
+<p class="sub" style="margin-top:-18px;font-size:14px"><span id="verTxt">Latest version: <b id="verLbl">v1.8.0</b></span> · <a id="relNotes" href="https://github.com/Sura-Borino/SuraObd2/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What's new</a></p>
 
 <div role="note" style="margin:16px 0;padding:12px 14px;border:1px solid #2fbf71;border-radius:8px;background:rgba(47,191,113,.08);color:var(--fg);font-size:14px;line-height:1.5">
 <b>✅ Tested on a real car.</b> SuraObd2 has been tested on a 2006 Volvo S40 1.8 with a Sparco SPT503 Bluetooth LE adapter, on an iPhone in Bluefy. Other cars and adapters may still show rough edges, so try it on a parked car first, and please use <b>Report a problem</b> in the app if anything looks odd. Not a substitute for professional diagnosis.
@@ -161,7 +161,7 @@ a{color:var(--hot)}
 const APP_URL = new URL('app/', location.href).href;
 // The Pages workflow fills these in from the newest published release, so the links
 // always match files that exist. The fallbacks are for opening this file locally.
-const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.7.0';
+const V = /^\d/.test('__VERSION__') ? '__VERSION__' : '1.8.0';
 // Version of the web app at app/ (from APP_VERSION in index.html). It can be newer than the installers.
 const APPV = /^\d/.test('__APPVERSION__') ? '__APPVERSION__' : V;
 const APK = /\.apk$/.test('__APK__') ? '__APK__' : 'SuraObd2-' + V + '.apk';
