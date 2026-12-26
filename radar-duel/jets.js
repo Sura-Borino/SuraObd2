@@ -5,12 +5,12 @@ class B{ constructor(){this.p=[];this.n=[];this.l=[];}
     for(const [v,m] of [[a,na||n],[b,nb||n],[c,nc||n]]){this.p.push(v.x,v.y,v.z);this.n.push(m.x,m.y,m.z);}}
   line(a,b){this.l.push(a.x,a.y,a.z,b.x,b.y,b.z);}
   // sections: [z, cy, halfW, up, down, exponent]; rings = seam indexes; longs = ring vertex indexes drawn lengthwise
-  loft(S,{cx=0,rings=[],longs=[],N=32,sub=4}={}){
+  loft(S,{cx=0,rings=[],longs=[],N=32,sub=4,warp=null}={}){
     const f=[];const at=u=>{const i=Math.min(S.length-2,Math.floor(u)),k=u-i,s=k*k*(3-2*k);return S[i].map((v,j)=>v+(S[i+1][j]-v)*(j==0?k:(k*.5+s*.5)));};
     const M=(S.length-1)*sub;
     for(let i=0;i<=M;i++){const [z,cy,w,u,d,e]=at(i/sub),r=[];
       for(let j=0;j<N;j++){const a=j/N*Math.PI*2,c=Math.cos(a),s=Math.sin(a);
-        r.push(V(cx+w*Math.sign(c)*Math.abs(c)**(2/e),cy+(s>0?u:d)*Math.sign(s)*Math.abs(s)**(2/e),z));}f.push(r);}
+        r.push(V(cx+w*Math.sign(c)*Math.abs(c)**(2/e),cy+(s>0?u:d)*Math.sign(s)*Math.abs(s)**(2/e),z));}if(warp)r.forEach(warp);f.push(r);}
     const nm=(i,j)=>{const a=f[Math.min(M,i+1)][j],b=f[Math.max(0,i-1)][j],c=f[i][(j+1)%N],d=f[i][(j+N-1)%N];
       return c.clone().sub(d).cross(a.clone().sub(b)).normalize().multiplyScalar(1);};
     const ns=f.map((r,i)=>r.map((_,j)=>nm(i,j)));
@@ -58,16 +58,20 @@ export function f16(){const b=new B(),d=new B();
   b.fin(V(0,.95,3.85),V(0,.95,6.5),V(0,3.2,6.29),V(0,3.2,7.45),V(1,0,0),.1,.04,[.76]);
   b.fin(V(0,.7,1.8),V(0,.7,4.6),V(0,1.12,4.0),V(0,1.12,4.6),V(1,0,0),.07,.05,[]);
   return{body:b.done(),canopy:can.done(),dark:d.done(),noz:6.9,nozR:.42,tip:[4.86,.05,3.57]};}
+// F-35C (long wing, fold line), proportions measured from the user's second reference set; own geometry, gear up, no markings
 export function f35(){const b=new B(),d=new B();
-  b.loft([[-7.8,-.1,.02,.02,.02,1.6],[-7.0,-.08,.42,.26,.26,1.6],[-5.7,-.04,.82,.46,.5,1.6],[-4.2,0,1.12,.6,.68,1.7],[-2.8,0,1.3,.68,.8,1.9],[0,0,1.4,.72,.86,2.4],[3,0,1.3,.7,.8,2.4],[5.2,0,.92,.66,.7,2.1],[6.1,0,.72,.64,.64,2]],{rings:[1,3,5,7,8],longs:[0,16,8,24]});
-  b.loft([[6.1,0,.68,.62,.62,2],[6.7,0,.62,.57,.57,2],[7.2,0,.52,.48,.48,2]],{rings:[1,2],longs:[0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30]});
-  b.loft([[-2.6,.55,.55,.5,.3,2],[-.8,.5,.75,.52,.3,2],[1.6,.45,.7,.4,.3,2],[4.8,.4,.4,.25,.2,2]],{rings:[1,2]});
-  const can=new B();can.loft([[-5.5,.32,.05,.04,.05,2],[-4.8,.4,.42,.32,.2,2],[-3.7,.46,.52,.6,.2,2],[-2.6,.5,.52,.55,.2,2]],{rings:[1,3],longs:[1,15]});
+  b.loft([[-7.8,-.1,.03,.03,.03,1.7],[-7.3,-.08,.25,.19,.19,1.7],[-6.6,-.05,.48,.37,.36,1.7],[-5.2,0,.68,.52,.58,1.7],[-4.0,0,.84,.68,.8,1.75],[-3.0,0,1.0,.84,.95,1.9],[-.5,0,1.1,.95,1.02,2.1],[2.8,0,1.02,.85,1.12,2.1],[4.7,0,.82,.7,.82,2],[5.76,0,.67,.64,.64,2]],{rings:[2,4,5,6,7,8,9],longs:[0,16,8,20,28]});
+  b.loft([[5.76,0,.64,.61,.61,2],[6.05,0,.58,.55,.55,2],[6.35,0,.49,.47,.47,2]],{rings:[1,2],longs:Array.from({length:16},(_,i)=>i*2)});
+  b.loft([[-3.15,.52,.52,.6,.3,2],[-1.6,.5,.66,.57,.3,2],[1.5,.45,.66,.5,.3,2],[4.6,.4,.4,.3,.2,2]],{rings:[1,2]});
+  const can=new B();can.loft([[-5.98,.26,.05,.04,.05,2],[-5.2,.38,.44,.44,.2,2],[-4.3,.48,.56,.66,.2,2],[-3.6,.5,.56,.66,.2,2],[-3.05,.5,.5,.6,.2,2]],{rings:[1,4],longs:[1,15]});
   b.mir(s=>{
-    b.loft([[-2.9,-.05,.4,.46,.56,3.2],[-1.2,-.05,.62,.66,.74,3.4],[2.2,-.05,.6,.6,.72,3.2],[4.6,-.02,.42,.4,.5,3],[6.9,0,.22,.14,.2,2.6]],{cx:s*1.42,rings:[0,1,2,3],longs:[4,12,20,28]});
-    d.tri(V(s*1.08,.34,-2.88),V(s*1.76,.34,-2.88),V(s*1.76,-.52,-2.88));d.tri(V(s*1.08,.34,-2.88),V(s*1.76,-.52,-2.88),V(s*1.08,-.52,-2.88));
-    b.fin(V(s*1.6,.12,-1.5),V(s*1.6,.12,4.1),V(s*5.35,.05,1.6),V(s*5.35,.05,2.85),Y,.15,.04,[.28,.78]);
-    b.fin(V(s*1.45,0,4.6),V(s*1.45,0,7.6),V(s*3.5,-.02,6.3),V(s*3.5,-.02,7.35),Y,.07,.02,[]);
-    b.fin(V(s*1.35,.45,2.7),V(s*1.35,.45,5.7),V(s*2.35,2.75,4.75),V(s*2.35,2.75,6.05),V(.92,-.4*s,0),.09,.03,[.75]);
+    // side ducts: narrower at the bottom, lips swept forward to an outer point
+    const wp=p=>{const q=Math.min(1,Math.max(0,(-1.5-p.z)/1.6));p.x-=s*Math.max(0,-p.y-.05)*.5;p.z-=(Math.abs(p.x)-.95)*.8*q;return p;};
+    b.loft([[-3.1,-.15,.5,.48,.74,4.5],[-2,-.12,.56,.5,.8,3.8],[-.6,-.08,.62,.44,.84,3],[2.5,-.06,.62,.4,.86,2.6],[4.6,-.02,.55,.3,.55,2.4],[6.2,0,.42,.15,.24,2.4],[7.7,0,.16,.05,.05,2.4]],{cx:s*1.2,rings:[0,1,2,3,4,5],longs:[4,12,20,28],warp:wp});
+    const c=[[.8,.27],[1.62,.27],[1.62,-.82],[.8,-.82]].map(([X,Yy])=>wp(V(s*X,Yy,-3.06)));d.tri(c[0],c[1],c[2]);d.tri(c[0],c[2],c[3]);
+    b.fin(V(s*1.62,.06,-.72),V(s*1.62,.06,5.2),V(s*6.58,.2,2.63),V(s*6.58,.2,4.03),Y,.16,.03,[.8]);
+    for(const e of [.13,-.05])b.line(V(s*4.52,.14+e,1.36),V(s*4.52,.14+e,4.5));                                                         // wing fold
+    b.fin(V(s*1.5,0,4.72),V(s*1.06,0,7.9),V(s*4.02,.03,6.4),V(s*4.02,.03,7.36),Y,.07,.02,[]);
+    b.fin(V(s*1.42,.35,3.8),V(s*1.42,.35,6.1),V(s*2.28,2.8,6.27),V(s*2.28,2.8,7.58),V(.943,-.33*s,0),.09,.03,[.74]);
   });
-  return{body:b.done(),canopy:can.done(),dark:d.done(),noz:7.1,nozR:.47,tip:[5.35,.05,2.6]};}
+  return{body:b.done(),canopy:can.done(),dark:d.done(),noz:6.3,nozR:.45,tip:[6.58,.2,4.0]};}

@@ -173,7 +173,7 @@ function overlay(t,s,F,G){x.clearRect(0,0,W,H);TX=[];const dist=F.distanceTo(G),
   const over=n>8.6;x.globalAlpha=1;x.strokeStyle=over?RC:'#fff';x.lineWidth=4;x.beginPath();x.arc(X,Y,r+9,an(1),an(cl(n,1,9.4))*k+an(1)*(1-k));x.stroke();
   wr('g',n.toFixed(1),X-62,Y+26,PX(88),over?RC:C1,t,22.1,25.45,{live:1});wr('gu','G LOAD',X-46,Y+62,JB(17),C2,t,22.2,25.45,{sp:2.2});const a9=an(9);wr('gl','9 G LIMIT',X+Math.cos(a9)*r+24,Y+Math.sin(a9)*r+4,JB(17,400),RC,t,22.5,25.45,{sp:1.6});}
  if(s.id==8&&t>30.15){const q=pj(G.clone().add(v3(0,.3,0)));if(t<32)tag('h',G.clone().add(v3(0,0,7)),150,-110,'HEAT',null,t,30.2,33.4,WC);
-  if(t>=32){const k=eo(seg(t,32.3,33)),c=ss(seg(t,34.9,36.4)),r=mix(mix(260,118,k),250,c);if(t>32.3&&t<37.4)bracket(q,r,WC,1,2.5);
+  if(t>=32){const k=eo(seg(t,32.3,33)),c=ss(seg(t,34.9,36.4)),r=mix(mix(260,130,k),325,c);if(t>32.3&&t<37.4)bracket(q,r,WC,1,2.5);
    if(t>33&&t<37.4){const aim=pj(F.clone().add(v3(0,0,-1).multiplyScalar(48))),ax=mix(aim.x,q.x,ss(seg(t,33.6,35.2))),ay=mix(aim.y,q.y,ss(seg(t,33.6,35.2)));x.strokeStyle='#fff';x.lineWidth=1.8;x.beginPath();x.arc(ax,ay,30,0,7);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(ax,ay,2.6,0,7);x.fill();}
    line(q.x+r,q.y-r,q.x+r+60,q.y-r-34,WC,.6*k);wr('t8',t<36.5?'F-35':'F-35 · HIT',q.x+r+68,q.y-r-40,JB(20,400),WC,t,32.4,37.45,{sp:2,live:1});wr('r8','RANGE '+D,q.x+r+68,q.y-r-12,JB(16),C2,t,32.5,37.45,{sp:1.6,live:1});}}
  if(s.id==10)tag('k',G.clone().add(v3(-1,1.5,0)),380,-300,'SIMULATED KILL','F-35 OUT OF THE FIGHT',t,37.8,40.95);
