@@ -10,6 +10,9 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
   three patterns: codes from unrelated parts that point to one fuse, relay or earth; a misfire or coil fault; and an air
   leak. When the car does not answer the request for codes, the app says so instead of showing "no codes". In all 12
   languages.
+- **No false all-clear.** Without fault codes, Scan my car now also reports a charging voltage above 15 V, a mixture that is
+  too lean or too rich, and an unsteady idle. A clean result reads "No engine faults found", and every result lists what
+  was checked and what was not, such as ABS and airbags or a reading the car did not give.
 - **Clearer urgency.** New level "Fix now" for faults where driving on can cause expensive damage: misfires, ignition
   coils and engine timing. Gearbox, charging and ABS or airbag codes are now "Fix soon".
 - **One card per code.** A code that is confirmed, pending and permanent, or reported by two control units, is one card.
