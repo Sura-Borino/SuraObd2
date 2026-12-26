@@ -5,6 +5,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:   # release.yml runs these before it builds anything
 
 permissions:
   contents: read
