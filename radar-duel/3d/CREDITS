@@ -1,0 +1,6 @@
+Blind Side 3D: third-party assets
+Fonts: IBM Plex Sans (IBM Corp.) and JetBrains Mono (JetBrains), SIL Open Font License 1.1
+3D: three.js (MIT). Rendered with the Lemo-Opuscar library's tools (github.com/lemomo-ai/lemo-opuscar).
+Jets, textures, terrain, clouds, score and sound effects are original, made in code. No voices.
+Jet proportions were checked against screenshots of "F-16 Fighting Falcon - Fighter Jet - Free" and
+"F-35 Lightning II - Fighter Jet - Free" by bohmerang on Sketchfab; none of those models' geometry or textures is used.
