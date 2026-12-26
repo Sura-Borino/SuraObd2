@@ -31,9 +31,9 @@ Each release has a `SHA256SUMS.txt` so you can check your download. The Android 
 
 ## Screenshots
 
-| Home screen | Auto scan |
+| Home screen | Scan my car |
 |---|---|
-| ![Home screen](screens/home.png) | ![Auto scan report](screens/autoscan.png) |
+| ![Home screen](screens/home.png) | ![Scan my car, with the verdict on top](screens/autoscan.png) |
 
 | Fault codes in plain English | Live gauges |
 |---|---|
@@ -89,14 +89,14 @@ No car nearby? Choose a **Demo** car from the same menu to try every feature.
 ## Features
 
 ### Diagnostics
-- **Auto scan**: VIN, make, model year, health summary, readiness monitors and fault codes in one tap
+- **Scan my car**: one button that connects, reads the fault codes, checks the running engine for a few seconds and gives one verdict: what is wrong, whether you can drive, what to do and roughly what it costs. It recognises patterns such as a shared power feed (fuse, relay, earth), a misfire or an air leak. VIN, readiness monitors and all codes are below it
 - **Fault codes**: stored, pending and permanent codes with plain-language meaning, severity, and likely causes for your brand
 - **Clear codes** and turn off the engine warning light, with a check that it worked
 - **Freeze frame**: what the engine was doing when the fault happened
 - **Health tests**: Mode 06 test results, a live **misfire counter per cylinder**, battery and charging test, an **oxygen sensor test** (front sensor switching and rear sensor steadiness at 2,500 rpm, with pass or fail and the likely cause), an **inspection readiness** check that lists each check on its own line (warning light, stored codes, pending codes, monitors) with warm-ups and distance since the codes were cleared and the days left to your **next inspection date**, and an **idle relearn guide** with its own steps for the 2004–2012 Volvo S40 that checks each step as you go (battery, throttle codes, idle speed, timing and coolant) without writing to the engine computer
 - **Car info**: VIN, calibration IDs (CALID), CVN, ECU names, and the minimum **Euro emission class**. It reads itself when you open it while connected, shows a 16-digit Volvo calibration ID as its two software part numbers, has a **Copy** button for each value, asks again when the engine computer needs time for the CVN, and keeps a **calibration ID history** so a software update at a workshop shows up
 - **Scan history**: every scan of your car is saved with the odometer (read from the car, or **typed in** on older cars that don't report it), the distance since codes were cleared (PID 0131), the warning light, codes and calibration ID. Codes that disappear and code clears are marked, and the whole history downloads as CSV. **Demo scans are kept in their own list** and file, so they never mix with your car's history
-- **Dealer tool**: a module scanner that reads and clears fault codes in every computer the adapter can reach (ABS, airbags, gearbox, body, climate, cluster and more) over UDS (ISO 14229) and KWP2000, reads each module's part, software and hardware numbers, and includes an expert UDS console. Reading is always allowed; with **Expert write mode** on, DIY users can send their own write, actuator test, routine and reset requests, each confirmed twice. Safety checks: a request that changes a module is only sent when the battery reads at least 12.5 V right before sending, the airbag (SRS) module is never sent one, and every request and adapter answer is kept in an **expert log** you can save. Flashing stays blocked. Works on 11-bit and 29-bit CAN cars. See [Which modules a standard adapter reaches](#which-modules-a-standard-adapter-reaches).
+- **Dealer tool**: a module scanner that reads and clears fault codes in every computer the adapter can reach (ABS, airbags, gearbox, body, climate, cluster and more) over UDS (ISO 14229) and KWP2000, reads each module's part, software and hardware numbers, and includes an expert UDS console. Reading is always allowed. **Expert write mode** is locked until you type UNLOCK, and locks again when the app closes; with it open, DIY users can send their own write, actuator test, routine and reset requests, each confirmed twice. Safety checks: a request that changes a module is only sent when the battery reads at least 12.5 V right before sending, airbag (SRS), ABS, brake, steering and unidentified modules are never sent one, and every request and adapter answer is kept in an **expert log** you can save. Flashing stays blocked. Works on 11-bit and 29-bit CAN cars. See [Which modules a standard adapter reaches](#which-modules-a-standard-adapter-reaches).
 - **Fault details** for every module code: all 8 status flags, the snapshot from when the fault was set and the occurrence counter, decoded where the layout is known and shown raw where it isn't
 - **Repair report**: save a scan before a repair, scan again afterwards, and print or save a report of fixed, remaining and new codes across all modules
 - **Module scan** to find which computers in the car answer
@@ -160,7 +160,7 @@ How SuraObd2 with a generic ELM327 adapter compares with workshop tools such as 
 | Live misfire counts per cylinder | Yes | Yes, from Mode 06 on CAN cars |
 | Live data graphs, logging and CSV export | Yes | Yes |
 | Maker-specific live data from other modules | Yes | No: needs the maker's data definitions (the expert console can read raw values) |
-| Actuator tests, coding, adaptations | Yes, built in | Partly: send your own requests in Expert write mode (each confirmed twice). No built-in maker routines, and security access needs the maker's key algorithm |
+| Actuator tests, coding, adaptations | Yes, built in | Partly: send your own requests in Expert write mode (locked by default, each confirmed twice). No built-in maker routines, and security access needs the maker's key algorithm |
 | Service resets (oil, EPB, steering angle, battery registration, DPF regeneration) | Yes, built in | Only if you know your car's request and send it in Expert write mode; no built-in routines |
 | Key programming, immobiliser, module programming | Yes, with licensed access | No |
 | Security gateway cars, CAN FD, DoIP | Yes, with licences and special hardware | No: an ELM327 can't reach them |

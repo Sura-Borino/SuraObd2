@@ -3,6 +3,27 @@
 The release workflow copies the section for each version tag into that release's notes on GitHub.
 The same list is shown in the app once after updating (`WHATS_NEW` in `index.html`), so keep the two in step.
 
+## Unreleased
+
+- **Scan my car.** One big button on the home screen connects, reads the fault codes, checks the running engine for a few
+  seconds and gives one verdict: what is wrong, whether you can drive, what to do and roughly what it costs. It knows
+  three patterns: codes from unrelated parts that point to one fuse, relay or earth; a misfire or coil fault; and an air
+  leak. When the car does not answer the request for codes, the app says so instead of showing "no codes". In all 12
+  languages.
+- **Clearer urgency.** New level "Fix now" for faults where driving on can cause expensive damage: misfires, ignition
+  coils and engine timing. Gearbox, charging and ABS or airbag codes are now "Fix soon".
+- **One card per code.** A code that is confirmed, pending and permanent, or reported by two control units, is one card.
+- **Engine size per car.** The engine size and the saved baselines belong to one car, so a Volvo's 1.8 litres no longer
+  end up in another car's fuel and air flow numbers.
+- **Cold and warm idle only with your foot off the pedal.** Revving a parked car no longer counts as idling.
+- **Switching off is not a stall.** When the engine stops while parked and the ignition stays on, the app asks whether
+  you switched it off. Before, it logged a possible stall.
+- **Expert write mode is locked.** Type UNLOCK to open it; it locks again when the app closes. ABS, brake, steering and
+  unidentified modules are now never written to, like the airbag module.
+- **Drive reports show the usual value** next to each warm idle number.
+- **Tested before every release.** The release now runs all tests first, with a new real log: a 2006 Peugeot 206 whose
+  P0351 was a cracked coil pack.
+
 ## v1.8.0
 
 - **Version on the home screen.** The home screen shows which version you have. The web app also shows when it was last

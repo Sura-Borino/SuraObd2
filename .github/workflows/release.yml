@@ -22,8 +22,14 @@ env:
   TAG: ${{ github.event.inputs.tag || github.ref_name }}
 
 jobs:
+  # The app's own tests, with the real drive logs. Nothing is built or published unless they pass.
+  test:
+    name: Tests
+    uses: ./.github/workflows/tests.yml
+
   desktop:
     name: Desktop (${{ matrix.os }})
+    needs: test
     strategy:
       fail-fast: false
       matrix:
@@ -103,6 +109,7 @@ jobs:
 
   android:
     name: Android (apk)
+    needs: test
     runs-on: ubuntu-latest
     continue-on-error: true   # never block the desktop release if Android tooling changes
     steps:
