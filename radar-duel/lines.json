@@ -1,0 +1,15 @@
+[
+{"id":"v1","who":"VIPER","at":3.0,"voice":"am_michael","speed":1.02,"text":"Viper One. Radar's clean. Nobody out here."},
+{"id":"g1","who":"GHOST","at":8.0,"voice":"af_heart","speed":0.98,"text":"Look behind you, Viper."},
+{"id":"g2","who":"GHOST","at":11.0,"voice":"af_heart","speed":1.05,"text":"Ghost has lock."},
+{"id":"v2","who":"VIPER","at":13.0,"voice":"am_michael","speed":1.2,"text":"Breaking left! Breaking left!"},
+{"id":"g3","who":"GHOST","at":17.0,"voice":"af_heart","speed":1.05,"text":"You can't shake me."},
+{"id":"v3","who":"VIPER","at":19.5,"voice":"am_michael","speed":1.2,"text":"Flares! Flares!"},
+{"id":"v4","who":"VIPER","at":22.6,"voice":"am_michael","speed":1.05,"text":"I can't see her on radar."},
+{"id":"v5","who":"VIPER","at":26.0,"voice":"am_michael","speed":1.0,"text":"Fine. Radar off."},
+{"id":"g4","who":"GHOST","at":28.8,"voice":"af_heart","speed":0.95,"text":"Viper? Where did you go?"},
+{"id":"v6","who":"VIPER","at":32.0,"voice":"am_michael","speed":1.0,"text":"There you are."},
+{"id":"v7","who":"VIPER","at":35.0,"voice":"am_michael","speed":1.2,"text":"Guns, guns, guns!"},
+{"id":"g5","who":"GHOST","at":38.0,"voice":"af_heart","speed":0.95,"text":"Good kill, Viper. Never saw you."},
+{"id":"v8","who":"VIPER","at":42.0,"voice":"am_michael","speed":0.98,"text":"Now we're even. Let's go home."}
+]

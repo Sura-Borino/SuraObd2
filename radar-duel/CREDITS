@@ -1,0 +1,7 @@
+Blind Side: third-party assets
+Fonts: IBM Plex Sans (IBM Corp.) and JetBrains Mono (JetBrains), SIL Open Font License 1.1, from github.com/google/fonts
+Voices: Kokoro-82M text-to-speech (Apache 2.0) via kokoro-onnx (MIT); voices am_michael, af_heart. Computer-generated.
+3D: three.js (MIT)
+Made with the Lemo-Opuscar library (github.com/lemomo-ai/lemo-opuscar): render tools, sound helpers, Radar Sweep Documentary style.
+Jets, terrain, score and sound effects are original, made in code. The F-16's proportions were checked against screenshots of
+"F-16 Fighting Falcon - Fighter Jet - Free" by bohmerang on Sketchfab; none of that model's geometry or textures is used.

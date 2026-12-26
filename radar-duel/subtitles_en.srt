@@ -1,0 +1,51 @@
+1
+00:00:02,880 --> 00:00:06,794
+VIPER: Viper One. Radar's clean. Nobody out here.
+
+2
+00:00:07,880 --> 00:00:10,029
+GHOST: Look behind you, Viper.
+
+3
+00:00:10,880 --> 00:00:12,800
+GHOST: Ghost has lock.
+
+4
+00:00:12,880 --> 00:00:15,098
+VIPER: Breaking left! Breaking left!
+
+5
+00:00:16,880 --> 00:00:18,800
+GHOST: You can't shake me.
+
+6
+00:00:19,380 --> 00:00:21,300
+VIPER: Flares! Flares!
+
+7
+00:00:22,480 --> 00:00:24,803
+VIPER: I can't see her on radar.
+
+8
+00:00:25,880 --> 00:00:27,974
+VIPER: Fine. Radar off.
+
+9
+00:00:28,680 --> 00:00:30,888
+GHOST: Viper? Where did you go?
+
+10
+00:00:31,880 --> 00:00:33,800
+VIPER: There you are.
+
+11
+00:00:34,880 --> 00:00:36,800
+VIPER: Guns, guns, guns!
+
+12
+00:00:37,880 --> 00:00:40,643
+GHOST: Good kill, Viper. Never saw you.
+
+13
+00:00:41,880 --> 00:00:44,569
+VIPER: Now we're even. Let's go home.
