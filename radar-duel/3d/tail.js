@@ -5,7 +5,7 @@ const chanAt=t=>{ // [previous channel, next channel, age]
 function render(t){t=cl(t,0,DUR-.001);const s=shot(t),mF16=pose(s.F,t),mG=pose(s.G,t),F=s.F(t),G=s.G(t),c=camera(t,s,F,G);
  cam.position.copy(c.p);cam.up.set(0,1,0);if(s.id==6||s.id==8&&t<34.5)cam.up.setFromMatrixColumn(mF16,1);cam.near=s.id==6||s.id==8&&t<34.5?.05:.5;
  cam.lookAt(c.l);if(cam.near>.1)cam.rotateZ(c.roll);cam.fov=c.fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();U.uCam.value.copy(c.p);U.uT.value=t;
- const [m0,m1,age]=chanAt(t),fin=seg(t,FIN,FIN+.45),out=t>46.3;U.uM0.value=m0;U.uM1.value=m1;U.uWC.value.copy(out?F:v3(0,0,-7).applyMatrix4(mF16));U.uWR.value=age<0?-1:out?60*age*age*(1+14*age*age)+.2:age>1.6?-1:24*age/.16*Math.min(1,age/.16)+(age>.16?22000*(age-.16)**2:0);
+ const [m0,m1,age]=chanAt(t),fin=seg(t,FIN,FIN+.45),out=t>46.3;U.uM0.value=m0;U.uM1.value=m1;U.uWC.value.copy(out?F:v3(0,0,-7).applyMatrix4(mF16));U.uWR.value=age<0?-1:out?60*age*age*(1+14*age*age)+.2:age>1.6?-1:24*age/.16*Math.min(1,age/.16)+(age>.16?(m1==0&&!out?160000:22000)*(age-.16)**2:0);
  if(age>1.6&&!out){U.uM0.value=m1;U.uWR.value=-1;}
  U.uSky.value=t<FIN?0:out?1-ss(seg(t,46.8,48)):ss(fin);
  // weather: into the cloud on "radar off", out through the top on "there you are"
@@ -47,7 +47,7 @@ function render(t){t=cl(t,0,DUR-.001);const s=shot(t),mF16=pose(s.F,t),mG=pose(s
  const dF=c.p.distanceTo(F),dG=c.p.distanceTo(G),[fo,kn,kf]=!real?[20,0,0]:ck?[.62,3.2,0]:s.id==1?[dF,5,4]:s.id==2?[mix(dF,dG,ss(seg(t,7.1,8.0))),7,6]:s.id==3?[mix(dG,dF,ss(seg(t,10.5,11.4))),7,7]:s.id==4?[dF,4,2.2]:s.id==5?[dF,3,2]:s.id==5.5?[dF,4,3]:s.id==7?[dF,4,3.5]:s.id==8?[mix(dF,dG,ss(seg(t,34.9,35.8))),9,5]:s.id==10?[dG,6,5]:[dF,4,3];
  mX.uniforms.fo.value=fo;mX.uniforms.kn.value=kn;mX.uniforms.kf.value=kf;pass(mX,T1);pass(mD,T2);mF.uniforms.a.value=T2.texture;
  blur(T2,q4[0],2/W,0,1.05);blur(q4[0],q4[1],0,4/H,0);blur(q4[1],q4[2],8/W,0,0);blur(q4[2],q4[3],0,8/H,0);
- mF.uniforms.fl.value=(t>=FIN&&t<6?.5*Math.exp(-(t-FIN)*7):0)+(t>=32&&t<33.5?.45*Math.exp(-(t-32)*4):0)+(t>=36.5&&t<38?.18*Math.exp(-(t-36.5)*8):0);mF.uniforms.ex.value=t<FIN?1:s.id==5||s.id==5.5?.66:mix(.56,.62,inC);pass(mF,null);
+ mF.uniforms.fl.value=(t>=FIN&&t<6?.5*Math.exp(-(t-FIN)*7):0)+(t>=32&&t<33.5?.45*Math.exp(-(t-32)*4):0)+(t>=36.5&&t<38?.18*Math.exp(-(t-36.5)*8):0);mF.uniforms.ex.value=t<FIN?1:s.id==5||s.id==5.5?.66:mix(.56,.62,inC);pass(mF,TF);pass(mAA,null);
  x.shadowColor='rgba(0,0,0,.65)';x.shadowBlur=t<FIN||t>47?0:9;overlay(t,s,F,G);chanUI(t);}
 const EYE=v3(0,1.02,-3.02);
 function cockpit(t,s,m,G){ckG.matrix.copy(m).multiply(new THREE.Matrix4().makeTranslation(EYE.x,EYE.y,EYE.z));ckG.matrixWorldNeedsUpdate=true;const L=SUN.clone().transformDirection(m.clone().invert());ckCam.position.copy(L).multiplyScalar(3).add(v3(0,-.4,-.3));ckCam.up.set(0,1,.01);ckCam.lookAt(0,-.4,-.3);ckCam.updateMatrixWorld();ckCam.updateProjectionMatrix();
