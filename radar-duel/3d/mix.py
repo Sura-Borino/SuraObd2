@@ -72,6 +72,9 @@ while at<36.45:add(fx,tone(.045,1320),at,.55,-.2);at+=max(.05,.30-(at-33)*.075)
 add(fx,whoosh(1.3,.9),27.1,.7);add(fx,lp(noise(1.6),700)*ar(1.6,.6,.9)*.22,27.2)
 add(fx,whoosh(.9,.9),31.7,.7)
 add(fx,ring(1.2),36.5,1,.1);add(fx,thump(1,50),36.5,.8)
+# rain on the canopy while inside the storm cloud
+_r=noise(5.2);_r=(_r-lp(_r,2600))*ar(5.2,.7,1.1)*.10+lp(noise(5.2),420)*ar(5.2,.6,1.0)*.30;add(fx,_r,27.3)
+for _i in range(150):add(fx,click(1.6+.8*((_i*37)%11)/11),27.8+4.3*((_i*.618034)%1),.05+.07*((_i*53)%7)/7,-.8+1.6*((_i*29)%13)/13)
 out=mus*.66+amb*.33+fx*.46
 out*=np.interp(T,[0,48.5,49.95],[1,1,0])[:,None]
 out=np.stack([limit(hp(out[:,c],28),.85) for c in(0,1)],1)

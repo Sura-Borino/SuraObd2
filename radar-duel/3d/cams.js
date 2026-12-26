@@ -1,5 +1,6 @@
 // ---- cameras
 const sh=(t,a,f=9)=>v3(Math.sin(t*f*1.9)+.6*Math.sin(t*f*4.3+1),Math.sin(t*f*2.3+2)+.6*Math.sin(t*f*5.1),0).multiplyScalar(a);
+const ckv=(t,m,a,G)=>{const e=v3(0,1.02,-3.02).add(v3(0,.065,.02)).add(sh(t,a*.35,13)),d=v3(.02*Math.sin(t*1.3),-.36+a*Math.sin(t*31),-1);if(G){const q=G.clone().applyMatrix4(m.clone().invert()).sub(e).normalize(),k=ss(seg(t,28.9,30))*.62;q.z=Math.min(q.z,-.5);d.x=mix(d.x,cl(q.x/-q.z,-.8,.8),k);d.y=mix(d.y,cl(q.y/-q.z,-.3,.9),k);}return{p:e.clone().applyMatrix4(m),l:e.clone().add(d).applyMatrix4(m),up:new THREE.Vector3().setFromMatrixColumn(m,1)};};
 function camera(t,s,F,G){let p,l,fov=40,roll=0;const f=F.clone(),g=G.clone();
  switch(s.id){
  case 1:{const k=ss(seg(t,0,6)),a=mix(-.95,-2.0,k),d=mix(17,21,k);p=f.clone().add(v3(Math.sin(a)*d,mix(3.5,7,k),Math.cos(a)*d));l=f.clone().add(v3(1.5,.6,0));fov=42;break;}
@@ -8,9 +9,9 @@ function camera(t,s,F,G){let p,l,fov=40,roll=0;const f=F.clone(),g=G.clone();
  case 4:{const k=ss(seg(t,13,17));p=f.clone().add(v3(mix(-17,-24,k),mix(5,9,k),mix(-17,4,k)));l=f.clone().lerp(g,.13);fov=46;roll=-.12*k;break;}
  case 5:p=canyon(t-.36).add(v3(mix(-3,4,seg(t,17,19.5)),8,0)).add(sh(t,.16));l=canyon(t-.08).add(v3(0,-1,0));fov=52;roll=.0035*(canyon(t+.3).x-2*canyon(t).x+canyon(t-.3).x);break;
  case 5.5:{const k=ss(seg(t,19.5,22));p=canyon(t+mix(.12,.075,k)).add(v3(mix(7,4,k),mix(-1,4,k),0)).add(sh(t,.1));l=canyon(t-.05).add(v3(0,1,0));fov=48;break;}
- case 6:{const m=pose(s.F,t),k=seg(t,22,25.5);p=v3(mix(-7.6,-6.2,k),mix(2.9,3.4,k),mix(-9.5,-8,k)).applyMatrix4(m).add(sh(t,mix(.02,.11,k),12));l=v3(1.2,.2,-1.6).applyMatrix4(m);fov=46;roll=1.0;break;}
+ case 6:{const m=pose(s.F,t),o=ckv(t,m,mix(.004,.014,seg(t,22,25.5)));p=o.p;l=o.l;fov=82;break;}
  case 7:{const k=ss(seg(t,25.8,28));p=f.clone().add(v3(mix(-22,-30,k),mix(3,-9,k),mix(-9,8,k)));l=f.clone().add(v3(0,mix(0,-1.5,k),0));fov=mix(48,36,k);break;}
- case 8:{const k=ss(seg(t,28,32)),q=ss(seg(t,34.6,36.4));p=f.clone().add(v3(mix(-6,-7.5,k),mix(1.2,4.2,k),mix(19,17,k)-q*3)).add(sh(t,t>36.5?.25*Math.exp(-(t-36.5)*4):.02));l=f.clone().add(v3(0,mix(4.5,2.2,k),-14)).lerp(g,.32*ss(seg(t,32,33)));l.lerp(g,q*.62);fov=mix(46,25,q);break;}
+ case 8:{if(t<34.5){const m=pose(s.F,t),o=ckv(t,m,t<32?.010:.004,G);p=o.p;l=o.l;fov=82;break;}const k=ss(seg(t,28,32)),q=ss(seg(t,34.6,36.4));p=f.clone().add(v3(mix(-6,-7.5,k),mix(1.2,4.2,k),mix(19,17,k)-q*3)).add(sh(t,t>36.5?.25*Math.exp(-(t-36.5)*4):.02));l=f.clone().add(v3(0,mix(4.5,2.2,k),-14)).lerp(g,.32*ss(seg(t,32,33)));l.lerp(g,q*.62);fov=mix(46,25,q);break;}
  case 10:{const k=ss(seg(t,37.5,41));p=g.clone().add(v3(mix(-13,-9,k),mix(2.5,4.5,k),mix(-13,-17,k)));l=g.clone().add(v3(mix(1,6,k),.3,2));fov=44;break;}
  case 11:{const k=ss(seg(t,41,49.5));p=f.clone().add(v3(mix(-15,-22,k),mix(4,46,k),mix(-15,78,k)));if(k>0){const a=mix(-2.35,-.28,k),d=mix(21,84,k);p=f.clone().add(v3(Math.sin(a)*d,mix(4,38,k),Math.cos(a)*d));}l=f.clone().lerp(g,.45).add(v3(0,mix(0,3,k),mix(0,-20,k)));fov=44;break;}}
  // never under the terrain
@@ -41,17 +42,11 @@ function overlay(t,s,F,G){x.clearRect(0,0,W,H);TX=[];const dist=F.distanceTo(G),
  if(s.id==3){const q=pj(F),k=eo(seg(t,10.3,11));if(t>10.3)bracket(q,mix(150,46,k),EC,.95);if(t>11&&Math.floor((t-11)*8)%2==0)bracket(q,58,'#fff',.9,2);
   if(t>10.4){line(q.x-48,q.y-40,q.x-110,q.y-88,EC,.5);wr('lk',t<11?'F-16':'F-16 · LOCKED',q.x-116,q.y-92,JB(20,400),C1,t,10.4,12.95,{sp:2,live:1,al:'right'});wr('r3','RANGE '+D,q.x-116,q.y-64,JB(16),C2,t,10.5,12.95,{sp:1.6,live:1,al:'right'});}}
  if(s.id==5||s.id==4&&t>14.4){const q=pj(G);if(q.ok&&s.id==5){tag('r5',F,170,-150,'F-16','RANGE '+D,t,17.15,19.45);}}
- if(s.id==6){const X=1500,Y=330,r=150,n=load(t),an=g=>Math.PI*(1-.0)+Math.PI*1.25*(g-1)/9-.3,k=eo(seg(t,22,22.6));
-  x.save();x.shadowBlur=0;x.globalAlpha=k*(1-ss(seg(t,25.1,25.45)));x.fillStyle='rgba(8,12,20,.58)';x.beginPath();x.roundRect(X-190,Y-190,510,300,14);x.fill();x.restore();
-  x.lineWidth=1.5;x.strokeStyle=EC;x.globalAlpha=.45;x.beginPath();x.arc(X,Y,r,an(1),an(1)+(an(10)-an(1))*k);x.stroke();
-  for(let g=1;g<=10;g++){if((g-1)/9>k)break;const a=an(g),L=g==9?26:12;line(X+Math.cos(a)*(r-L),Y+Math.sin(a)*(r-L),X+Math.cos(a)*r,Y+Math.sin(a)*r,g==9?RC:EC,g==9?1:.7,g==9?2.5:1.5);}
-  const over=n>8.6;x.globalAlpha=1;x.strokeStyle=over?RC:'#fff';x.lineWidth=4;x.beginPath();x.arc(X,Y,r+9,an(1),an(cl(n,1,9.4))*k+an(1)*(1-k));x.stroke();
-  wr('g',n.toFixed(1),X-62,Y+26,PX(88),over?RC:C1,t,22.1,25.45,{live:1});wr('gu','G LOAD',X-46,Y+62,JB(17),C2,t,22.2,25.45,{sp:2.2});const a9=an(9);wr('gl','9 G LIMIT',X+Math.cos(a9)*r+24,Y+Math.sin(a9)*r+4,JB(17,400),RC,t,22.5,25.45,{sp:1.6});}
- if(s.id==8&&t>30.15){const q=pj(G.clone().add(v3(0,.3,0)));if(t<32)tag('h',G.clone().add(v3(0,0,7)),150,-110,'HEAT',null,t,30.2,33.4,WC);
+ if(s.id==8&&t>29.75){const q=pj(G.clone().add(v3(0,.3,0)));if(t<32)tag('h',G.clone().add(v3(0,0,7)),150,-110,'HEAT',null,t,29.8,33.4,WC);
   if(t>=32){const k=eo(seg(t,32.3,33)),c=ss(seg(t,34.9,36.4)),r=mix(mix(260,130,k),325,c);if(t>32.3&&t<37.4)bracket(q,r,WC,1,2.5);
    if(t>33&&t<37.4){const aim=pj(F.clone().add(v3(0,0,-1).multiplyScalar(48))),ax=mix(aim.x,q.x,ss(seg(t,33.6,35.2))),ay=mix(aim.y,q.y,ss(seg(t,33.6,35.2)));x.strokeStyle='#fff';x.lineWidth=1.8;x.beginPath();x.arc(ax,ay,30,0,7);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(ax,ay,2.6,0,7);x.fill();}
    line(q.x+r,q.y-r,q.x+r+60,q.y-r-34,WC,.6*k);wr('t8',t<36.5?'F-35':'F-35 · HIT',q.x+r+68,q.y-r-40,JB(20,400),WC,t,32.4,37.45,{sp:2,live:1});wr('r8','RANGE '+D,q.x+r+68,q.y-r-12,JB(16),C2,t,32.5,37.45,{sp:1.6,live:1});}}
  if(s.id==10)tag('k',G.clone().add(v3(-1,1.5,0)),380,-300,'SIMULATED KILL','F-35 OUT OF THE FIGHT',t,37.8,40.95);
  if(s.id==11){const a=43.4,b=49.7;{const g=x.createLinearGradient(0,0,900,0);g.addColorStop(0,'rgba(8,12,20,.66)');g.addColorStop(1,'rgba(8,12,20,0)');x.save();x.shadowBlur=0;x.globalAlpha=ss(seg(t,a-.2,a+.1))*(1-ss(seg(t,47,48)));x.fillStyle=g;x.fillRect(0,160,900,165);x.restore();}wr('e1','F-16 wins',118,250,PX(68),C1,t,a,b);wr('e2','A FICTIONAL TRAINING DUEL',122,292,JB(17),C2,t,a+.4,b,{sp:2.4});}
- if(s.id==7)tag('ro',F.clone().add(v3(0,1,0)),300,-190,'F-16','RADAR OFF',t,25.6,27.95);if(s.id==8)tag('hd',F.clone().add(v3(0,1,0)),-560,-60,'F-16','HIDDEN IN CLOUD',t,28.2,31.2);if(t>49.2){x.fillStyle=`rgba(0,0,0,${ss(seg(t,49.2,49.9))})`;x.fillRect(0,0,W,H);}}
+ if(s.id==7)tag('ro',F.clone().add(v3(0,1,0)),300,-190,'F-16','RADAR OFF',t,25.6,27.95);if(t>49.2){x.fillStyle=`rgba(0,0,0,${ss(seg(t,49.2,49.9))})`;x.fillRect(0,0,W,H);}}
 
