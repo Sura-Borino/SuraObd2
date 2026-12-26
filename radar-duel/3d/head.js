@@ -14,12 +14,12 @@ const off=K=>{const T=K.map(k=>k[0]),f=[1,2,3].map(j=>spline(T,K.map(k=>k[j])));
 
 // ---- terrain: same formula in JS and GLSL
 const cx=z=>150*Math.sin(z/520)+55*Math.sin(z/230+1);
-const rg=x=>1-Math.abs(Math.sin(x));
-function height(x,z){const d=Math.abs(x-cx(z)),w=ss((d-75)/260);const a=x+60*Math.sin(z/170),b=z+70*Math.sin(x/210);
-  return w*(130+150*rg(a/310+b/520)*rg(b/420-a/700+.6)*1.3+85*rg(a/140-b/190)+34*rg(a/61+b/83)+12*rg(a/27-b/22))+6*Math.sin(x/31)*Math.sin(z/43)+9;}
-const HG=`float cx(float z){return 150.*sin(z/520.)+55.*sin(z/230.+1.);}float rg(float x){return 1.-abs(sin(x));}
-float height(vec2 q){float x=q.x,z=q.y,d=abs(x-cx(z)),w=smoothstep(75.,335.,d);float a=x+60.*sin(z/170.),b=z+70.*sin(x/210.);
-return w*(130.+150.*rg(a/310.+b/520.)*rg(b/420.-a/700.+.6)*1.3+85.*rg(a/140.-b/190.)+34.*rg(a/61.+b/83.)+12.*rg(a/27.-b/22.))+6.*sin(x/31.)*sin(z/43.)+9.;}`;
+const rg=x=>1.06-Math.sqrt(Math.sin(x)**2+.02);
+function height(x,z){const d=Math.abs(x-cx(z)),w=ss((d-75)/260);const a=x+60*Math.sin(z/170),b0=z+70*Math.sin(x/210),wa=a+46*Math.sin(z/97+1.7*Math.sin(x/143))+21*Math.sin(x/53+z/71+2*Math.sin(z/211)),b=b0+49*Math.sin(x/89+1.3*Math.sin(z/131))+19*Math.sin(z/47-x/67+2*Math.sin(x/173)),m1=.55+.45*Math.sin(x/391+2*Math.sin(z/277)),m2=.5+.5*Math.sin(z/163+2.3*Math.sin(x/119));
+  return w*(130+150*rg(wa/310+b/520)*rg(b/420-wa/700+.6)*1.3+85*rg(wa/140-b/190)*(.45+.6*m2)+34*rg(wa/61+b/83)*(.3+.8*m1)+13*rg(wa/31-b/37)*m2*(1.2-m1))+6*Math.sin(x/31)*Math.sin(z/43)+9;}
+const HG=`float cx(float z){return 150.*sin(z/520.)+55.*sin(z/230.+1.);}float rg(float x){float s=sin(x);return 1.06-sqrt(s*s+.02);}
+float height(vec2 q){float x=q.x,z=q.y,d=abs(x-cx(z)),w=smoothstep(75.,335.,d);float a=x+60.*sin(z/170.),b0=z+70.*sin(x/210.),wa=a+46.*sin(z/97.+1.7*sin(x/143.))+21.*sin(x/53.+z/71.+2.*sin(z/211.)),b=b0+49.*sin(x/89.+1.3*sin(z/131.))+19.*sin(z/47.-x/67.+2.*sin(x/173.)),m1=.55+.45*sin(x/391.+2.*sin(z/277.)),m2=.5+.5*sin(z/163.+2.3*sin(x/119.));
+return w*(130.+150.*rg(wa/310.+b/520.)*rg(b/420.-wa/700.+.6)*1.3+85.*rg(wa/140.-b/190.)*(.45+.6*m2)+34.*rg(wa/61.+b/83.)*(.3+.8*m1)+13.*rg(wa/31.-b/37.)*m2*(1.2-m1))+6.*sin(x/31.)*sin(z/43.)+9.;}`;
 
 // ---- flight paths, per shot
 const A=560,lead=(t,x=0,y=A)=>v3(x,y,-V*t);

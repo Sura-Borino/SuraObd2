@@ -9,7 +9,7 @@ class K{constructor(){this.p=[];this.n=[];this.c=[];this.r=[];}
   pr.unshift(new THREE.Vector2(.001,-.5*l-r0*.55),new THREE.Vector2(r0*.7,-.5*l-r0*.38));pr.push(new THREE.Vector2(r1*.75,.5*l+r1*.4),new THREE.Vector2(.001,.5*l+r1*.62));
   const g=new THREE.LatheGeometry(pr,22).toNonIndexed(),q=new THREE.Quaternion().setFromUnitVectors(v3(0,1,0),d.normalize());g.applyQuaternion(q);const m=a.add(b).multiplyScalar(.5);return this.add(g,[m.x,m.y,m.z],[],col,ro,0,ty);}
  geo(){const g=new THREE.BufferGeometry();for(const [k,a] of [['position',this.p],['normal',this.n],['col',this.c],['rm',this.r]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,3));return g;}}
-const CK=(()=>{const k=new K(),BL=[.018,.019,.021],GR=[.055,.058,.062],LG=[.30,.31,.31],OL=[.115,.120,.075],GL=[.10,.115,.085];
+const CK=(()=>{const k=new K(),BL=[.018,.019,.021],GR=[.055,.058,.062],LG=[.30,.31,.31],OL=[.115,.120,.075],GL=[.34,.215,.16];
  for(const s of [-1,1]){
   // canopy sill: two rails running forward and in, with fasteners and seal
   const a=v3(s*.47,-.25,.55),b=v3(s*.245,-.215,-1.12),d=b.clone().sub(a),L=d.length(),ry=Math.atan2(-d.x,-d.z),rx=Math.asin(d.y/L),m=a.clone().add(b).multiplyScalar(.5);
@@ -53,13 +53,17 @@ const ckMat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{...U,uShT:
   if(M.z>.5){float e=.015;vec2 q=vec2(O.x*2.1+O.y*1.3,O.z*2.6);float w=texture2D(uNz,q).r;vec3 d=vec3(w-texture2D(uNz,q+vec2(e,0.)).r,0.,w-texture2D(uNz,q+vec2(0.,e)).r);vec2 th=sin(vec2(O.x+O.y,O.z)*2600.);n=normalize(n+d*3.2+vec3(th.x,0.,th.y)*.03);}
   else n=normalize(n+vec3(a.g-.5,b.g-.5,0.)*.05);
   vec4 s4=uShM*vec4(O+n*.004,1.);vec3 s=s4.xyz*.5+.5;float sh=0.;for(int i=0;i<5;i++){vec2 o=i==0?vec2(0.):i==1?vec2(1.,.4):i==2?vec2(-.4,1.):i==3?vec2(-1.,-.4):vec2(.4,-1.);sh+=step(s.z-.002,texture2D(uShT,s.xy+o*1.6/1024.).r);}sh/=5.;
-  float ao=mix(.42,1.,smoothstep(-.70,-.12,O.y))*(M.z>.5?1.15:1.);vec3 bc=C*mix(.65,1.25,a.r)*(1.+.5*step(.72,a.g)*(1.-M.z));float ro=clamp(M.x+(b.r-.5)*.3,.08,1.);
-  vec3 c=pbr(bc,ro,M.y,mix(vec3(.04),bc,M.y),normalize(R3*n),normalize(R3*v),sh,ao*mix(1.9,1.1,uCloud));c+=bc*uGlow*max(n.y*.6+.4,0.)*ao;gl_FragColor=vec4(c,1.);}`.replace('uniform mat4 uShM,modelMatrix;','uniform mat4 uShM;uniform mat4 modelMatrix;')});
+  float ao=mix(.42,1.,smoothstep(-.70,-.12,O.y))*(M.z>.5?1.15:1.);vec3 bc=C*mix(.65,1.25,a.r)*(1.+.5*step(.72,a.g)*(1.-M.z));float ro=clamp(M.x+(b.r-.5)*.3,.08,1.);if(M.z<.5){vec3 aN=abs(N);vec2 q=aN.y>.6?O.xz:aN.x>.6?O.zy:O.xy;float gr_=nt(uNz,q*2.7).r,s1=smoothstep(.72,.79,texture2D(uNz,mat2(.94,.34,-.34,.94)*q*vec2(3.1,71.)).g)+smoothstep(.74,.80,texture2D(uNz,mat2(.77,-.64,.64,.77)*q*vec2(4.3,83.)).g);s1=clamp(s1*smoothstep(.40,.60,gr_),0.,1.);
+   float du=smoothstep(.48,.70,nt(uNz,q*7.1).g)*max(n.y,0.),chp=smoothstep(.70,.74,nt(uNz,q*9.7).g*.6+gr_*.45);bc=mix(bc,vec3(.26,.27,.27),s1*.5);bc=mix(bc,vec3(.30,.30,.28),chp*.7);bc=mix(bc,vec3(.16,.145,.12),du*.30);ro=clamp(ro-smoothstep(.5,.66,nt(uNz,q*5.3+.4).r)*.22+du*.2-s1*.15,.1,1.);}
+  vec3 c=pbr(bc,ro,M.y,mix(vec3(.04),bc,M.y),normalize(R3*n),normalize(R3*v),sh,ao*mix(1.9,1.1,uCloud));if(M.z>.5){ // light bleeding under skin and through cloth
+   vec3 wn=normalize(R3*n);float nl=dot(wn,uSun),sk=step(.3,C.r);vec3 sc=mix(vec3(.25,.24,.15),vec3(.75,.30,.17),sk);c+=bc*sc*SC*(1.-uCloud*.95)*(max((nl+.55)/1.55,0.)-max(nl,0.))*mix(.25,.42,sk)*mix(.35,1.,sh);c+=bc*sc*pow(1.-max(dot(n,v),0.),3.)*.35*sky(vec3(0.,1.,0.),1.);}
+  c+=bc*uGlow*max(n.y*.6+.4,0.)*ao;gl_FragColor=vec4(c,1.);}`.replace('uniform mat4 uShM,modelMatrix;','uniform mat4 uShM;uniform mat4 modelMatrix;')});
 {const m=new THREE.Mesh(CK,ckMat);m.frustumCulled=false;ckG.add(m);}
 // green read-out and head-up symbology
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const t=new THREE.CanvasTexture(c);t.anisotropy=4;return{c,x:c.getContext('2d'),t};},DSP=mk(256,280),HUD=mk(512,512);
 const lit=(t,o)=>new THREE.MeshBasicMaterial({map:t,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,opacity:o});
 {const m=new THREE.Mesh(new THREE.PlaneGeometry(.134,.147),lit(DSP.t,1));m.position.set(0,-.512,-.7035);m.rotation.x=-.12;ckG.add(m);}
+const MF=[mk(200,200),mk(200,200)];MF.forEach((q,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.115,.115),lit(q.t,1.5));m.position.set((i?1:-1)*.165,-.40,-.7345);m.rotation.x=-.1;ckG.add(m);});
 const comb=new THREE.CylinderGeometry(.30,.30,.17,28,1,true,Math.PI-.345,.69);comb.translate(0,0,.30);
 {const g=new THREE.Mesh(comb,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{...U,h:{value:HUD.t}},vertexShader:`varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
   fragmentShader:`varying vec2 q;uniform sampler2D h;uniform float uCloud;void main(){float top=smoothstep(.955,.965,q.y),sd=smoothstep(.485,.492,abs(q.x-.5));float e=max(top,sd);vec3 g=vec3(.10,.24,.17)*mix(.8,.25,uCloud);vec3 s=texture2D(h,vec2(1.-q.x,q.y)).rgb;vec3 c=mix(g+s*2.2,vec3(.62,.60,.22)*mix(1.,.45,uCloud),e);gl_FragColor=vec4(c,max(mix(.16,.95,e),s.g*.95));}`}));g.position.set(0,-.090,-.92);g.rotation.x=-.42;ckG.add(g);}

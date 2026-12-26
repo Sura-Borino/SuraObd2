@@ -32,7 +32,11 @@ class B{ constructor(){this.p=[];this.n=[];this.l=[];this.u=[];this.b=[];this.m=
   }
   mir(fn){for(const s of [1,-1])fn(s);}
   done(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));
-    g.setAttribute('aUV',new THREE.Float32BufferAttribute(this.u,2));g.setAttribute('aB',new THREE.Float32BufferAttribute(this.b,3));g.setAttribute('aM',new THREE.Float32BufferAttribute(this.m,1));const l=new THREE.BufferGeometry();l.setAttribute('position',new THREE.Float32BufferAttribute(this.l,3));return{solid:g,lines:l};}
+    const pp=this.p,nT=pp.length/9,ek=(i)=>[0,1,2].map(q=>Math.round(pp[i*3+q]*500)).join(),mp=new Map(),fn=[],E=[];
+  for(let f=0;f<nT;f++){const a=[0,1,2].map(q=>new THREE.Vector3(pp[f*9+q*3],pp[f*9+q*3+1],pp[f*9+q*3+2])),c=a[1].clone().sub(a[0]).cross(a[2].clone().sub(a[0])),ar=c.length();fn.push({n:c.normalize(),a,ar});for(let q=0;q<3;q++){const u=ek(f*3+(q+1)%3),v=ek(f*3+(q+2)%3);if(u==v)continue;const k=u<v?u+'|'+v:v+'|'+u;(mp.get(k)||mp.set(k,[]).get(k)).push([f,q]);}}
+  const H=new Float32Array(nT*3).fill(99);for(const l of mp.values()){if(l.length<2)continue;let sh=0;const dr=([f,q])=>{const a=fn[f].a,o=a[(q+1)%3],e=a[(q+2)%3].clone().sub(o).normalize(),w=a[q].clone().sub(o);return w.addScaledVector(e,-w.dot(e)).normalize();};for(let i=0;i<l.length;i++)for(let k=0;k<i;k++)if(fn[l[i][0]].ar>1e-5&&fn[l[k][0]].ar>1e-5){const c=dr(l[i]).dot(dr(l[k]));if(c>-.72&&c<.9999)sh=1;}if(sh)for(const [f,q] of l){const a=fn[f].a,L=a[(q+1)%3].distanceTo(a[(q+2)%3]);H[f*3+q]=fn[f].ar/Math.max(L,1e-4);}}
+  for(let f=0;f<nT;f++)for(let q=0;q<3;q++)E.push(H[f*3],H[f*3+1],H[f*3+2]);g.setAttribute('aE',new THREE.Float32BufferAttribute(E,3));
+  g.setAttribute('aUV',new THREE.Float32BufferAttribute(this.u,2));g.setAttribute('aB',new THREE.Float32BufferAttribute(this.b,3));g.setAttribute('aM',new THREE.Float32BufferAttribute(this.m,1));const l=new THREE.BufferGeometry();l.setAttribute('position',new THREE.Float32BufferAttribute(this.l,3));return{solid:g,lines:l};}
 }
 const Y=V(0,1,0);
 // proportions measured from the user's reference screenshots (top, side, front, rear); own geometry, gear up, no markings
