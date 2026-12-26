@@ -746,8 +746,9 @@ function gapCause(ms){gapBeat();const w=gapW,out=[],pause=Math.min(w.paused,ms);
 /* One command at a time: write, then collect everything up to the '>' prompt. If a command times out the adapter may
    still be busy and its late answer would be mixed into the next reply, so the next command first resyncs:
    it sends a bare CR (which stops a running search) and waits for the prompt. */
-const elm={t:null,pending:null,buf:'',wait:null,q:Promise.resolve(),proto:0,stale:false,
- feed(d){this.buf+=d;if(this.wait){const i=this.buf.indexOf('>');if(i>=0){const out=this.buf.slice(0,i);this.buf=this.buf.slice(i+1);const w=this.wait;this.wait=null;w(out)}}
+const elm={t:null,pending:null,buf:'',wait:null,q:Promise.resolve(),proto:0,stale:false,drops:0,
+ /* The ELM327 data sheet: a stray zero byte can slip into its replies and must be ignored. */
+ feed(d){this.buf+=d.replace(/\0/g,'');if(this.wait){const i=this.buf.indexOf('>');if(i>=0){const out=this.buf.slice(0,i);this.buf=this.buf.slice(i+1);const w=this.wait;this.wait=null;w(out)}}
   else if(this.buf.length>4096)this.buf=this.buf.slice(-1024)},
  /* the link dropped: answer the waiting command now instead of after its timeout */
  abort(){const w=this.wait;this.wait=null;this.buf='';w&&w('\nDISCONNECTED')},
@@ -1035,7 +1036,7 @@ function openSecOf(el){const v=el?.closest('.view');if(!v)return;let c=el;while(
 {const st=document.querySelector('.strip');if(st)new ResizeObserver(()=>document.documentElement.style.setProperty('--stripH',st.offsetHeight+'px')).observe(st)}
 function renderHome(){const el=$('#homeCar');if(!el)return;const n=S.codes?new Set([...S.codes.stored,...S.codes.pending,...S.codes.perm].map(c=>c.code)).size:0;setTimeout(renderRem,0);if(S.conn&&!isDemoConn()&&S.elmVer)store.set('lastAd',[S.name,S.elmVer,PROTO[elm.proto]].filter(Boolean).join(' · '));const b=$('#codeBadge');b.hidden=!n;b.textContent=n;
  if(!S.conn){el.innerHTML=`<div><div class="k">No vehicle connected</div><div style="font-weight:700;font-size:20px">Plug in the adapter, turn the ignition on, then press Scan my car</div></div><button class="pri scanBtn" data-free data-scan><span>Scan my car</span><small>Reads the fault codes, checks the running engine and tells you what to do.</small></button><div class="row" style="margin:0"><button data-free data-tut>How to connect</button><button data-free data-go2="demo-s40">Try a demo car</button></div>${isApple()?`<div class="note" style="margin:10px 0 0">${isIOS()?'On iPhone and iPad, Safari and Chrome cannot use Bluetooth. Install the free <b>Bluefy</b> browser from the App Store and open this page in it to connect an adapter.':'On a Mac, Safari cannot use Bluetooth. Open this page in <b>Chrome</b> or <b>Edge</b> to connect an adapter.'} Demo mode works right here.</div>`:''}`;return}
- const vd=veh(),sv=S.codes?scanSay():null;el.innerHTML=`<div><div class="k">Connected vehicle</div><div style="font-weight:700;font-size:22px">${esc(vd.name||'Unknown vehicle')}${vd.year?' · '+vd.year:''}</div><div class="mut" style="font-family:monospace">${esc(S.vin||'VIN not reported')}</div></div><div class="row" style="margin:0"><span class="tag ${n?'hot':'ok'}">${esc(n?tx('Fault codes')+': '+n:tx('No fault codes'))}</span></div>${sv?`<p class="homeSay">${sv.top.sev?`<span class="tag ${severityCls(sv.top.sev)}">${esc(tx(sv.top.sev))}</span> `:''}${esc(trf(...sv.top.say))}</p>`:''}<button class="pri scanBtn" data-free data-scan><span>Scan my car</span><small>Reads the fault codes, checks the running engine and tells you what to do.</small></button>`}
+ const vd=veh(),sv=S.codes?scanSay():null;el.innerHTML=`<div><div class="k">Connected vehicle</div><div style="font-weight:700;font-size:22px">${esc(vd.name||'Unknown vehicle')}${vd.year?' · '+vd.year:''}</div><div class="mut" style="font-family:monospace">${esc(S.vin||'VIN not reported')}</div></div><div class="row" style="margin:0"><span class="tag ${n?'hot':!S.codes||codesUnread()?'':'ok'}">${esc(n?tx('Fault codes')+': '+n:tx(!S.codes||codesUnread()?'Fault codes not read yet':'No fault codes'))}</span></div>${sv?`<p class="homeSay">${sv.top.sev?`<span class="tag ${severityCls(sv.top.sev)}">${esc(tx(sv.top.sev))}</span> `:''}${esc(trf(...sv.top.say))}</p>`:''}<button class="pri scanBtn" data-free data-scan><span>Scan my car</span><small>Reads the fault codes, checks the running engine and tells you what to do.</small></button>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tile]');if(t){const k=t.dataset.tile;if(k==='hud'){openHud();return}
     if(k==='lookup'){show('tools');openSecOf($('#lkForm'));$('#lkIn').focus();return}
   if(k==='lmap'){show('graph');openSecOf($('#lmBox'));return}show(t.dataset.tile==='hist'?'tools':t.dataset.tile);if(t.dataset.tile==='hist')openSecOf($('#hist'));return}
@@ -1108,7 +1109,7 @@ $('#btnConn').onclick=async()=>{
  if(S.conn){await disconnect();return}
  const via=$('#via').value;const t=via==='ble'?(hasNativeBLE()?new NativeBleT():new BleT()):via==='serial'?new SerialT():new DemoT(via.slice(5));S.turboHint=t.p?!!t.p.turbo:null;S.turbo=S.turboHint;setBoostGauge();
  t.onData=d=>elm.feed(d);
- t.onClose=async()=>{elm.abort();if(t.closing||elm.t!==t)return;const was=S.conn;S.conn=false;refreshBtns();
+ t.onClose=async()=>{elm.abort();if(t.closing||elm.t!==t)return;elm.drops++;const was=S.conn;S.conn=false;refreshBtns();
   if(was&&!t.reopen&&liveOn){const t0=Date.now();liveDrop=true;liveOn=false;try{await liveTask}catch(e){}parkLog(t0)}
   if(was&&await autoReconnect(t))return;if(elm.t===t&&!S.conn){status(liveParked?'Adapter disconnected · press Connect to continue the log':'Adapter disconnected','');log('Gave up: the adapter is disconnected. Press Connect to try again.','ev');refreshBtns()}};
  logT0=Date.now();log('--- Connecting via '+($('#via').selectedOptions[0]?.textContent||via)+' · SuraObd2 '+appVer()+' · '+navigator.userAgent,'ev');
@@ -1216,7 +1217,7 @@ async function autoReconnect(t){if(reconnecting||!t.reopen)return false;reconnec
     // the adapter may have been reset: run the full setup again
     if(!carAnswered(r))await within(init(),45000,'Adapter setup');
     S.conn=true;ok=true;const s=((Date.now()-t0)/1000).toFixed(0);log('Reconnected after '+s+' s','ev');refreshBtns();status(carLabel()+' · reconnected','on');
-    if(wasLive){gapReplies();gapW.link=linkName(t)+' dropped, reconnected';liveDrop=false;liveResume=t0;setTimeout(startLive,0)}return true}
+    if(wasLive){gapReplies();gapW.link=linkName(t)+' dropped, reconnected';liveDrop=false;liveResume=t0;setTimeout(startLive,0)}else if(scanCut)setTimeout(rescan,0);return true}
    catch(e){log('Reconnect attempt '+i+' failed: '+(e.message||e),'ev')}}
   noteFail('Reconnect','the adapter link dropped and reconnecting failed for '+MS/1000+' s');return false}
  finally{reconnecting=false;
@@ -1229,10 +1230,11 @@ async function supported(){const s=new Set();for(let base=0;base<0xE0;base+=0x20
 async function readCodes(mode,ms){const resp=0x40+mode;const m=parse(await elm.send(hex(mode),ms||6000));const out=[];
  for(const id in m){let bytes=[];for(const p of m[id]){if(p[0]!==resp)continue;bytes.push(...(isCan(elm.proto)?p.slice(2):p.slice(1)))}
   for(let i=0;i+1<bytes.length;i+=2){if(!bytes[i]&&!bytes[i+1])continue;out.push({ecu:id,code:dtcStr(bytes[i],bytes[i+1])})}}
- /* 7F <mode> 11 (service not supported) from every ECU and no positive answer: the car does not have this service. */
- const ps=Object.values(m).flat();out.na=ps.length>0&&ps.every(p=>p[0]===0x7F&&p[1]===mode);
- /* Nothing answered (NO DATA, timeout): not the same as no codes. */
- out.none=!ps.length;
+ /* Only refusals (7F <mode> ..) for pending or permanent codes: the car does not have this service. Every OBD2 car has stored
+    codes (mode 03), so a refusal there means they could not be read now. */
+ const ps=Object.values(m).flat();out.na=mode!==3&&ps.length>0&&ps.every(p=>p[0]===0x7F&&p[1]===mode);
+ /* No list of codes came back (NO DATA, timeout, refused): not the same as no codes. */
+ out.none=!out.na&&!ps.some(p=>p[0]===resp);
  return out}
 /* An ECU that needs time for the answer (typically the CVN, a checksum over the whole calibration) first replies
    7F 09 78, "response pending". The adapter may stop listening before the real answer comes, so the request is sent
@@ -1250,11 +1252,14 @@ function decodeReady(d){const [A,B,C,D]=d;const diesel=!!(B&8);
  const non=names.map((n,b)=>({n,av:!!(C&(1<<b)),done:!(D&(1<<b))})).filter(x=>x.n);
  return{mil:!!(A&128),count:A&127,diesel,list:[...cont,...non]}}
 
-async function fullScan(){busy(true);S.sample=null;try{
- status('Reading supported data…','busy');S.supported=await supported();
- const r1=await mode01(1);S.ready=r1?decodeReady(r1.d):null;
+/* A scan that the adapter link drops out of stops there. What it had read is thrown away and nothing is saved; once the link is
+   back it starts over (scanCut). */
+let scanCut=false;
+async function fullScan(){busy(true);S.sample=null;scanCut=false;const t=elm.t,drops=elm.drops,same=()=>linkSame(t,drops);try{
+ status('Reading supported data…','busy');const sp=await supported();same();S.supported=sp;
+ const r1=await mode01(1);same();S.ready=r1?decodeReady(r1.d):null;
  const wu=sup(0x30)?await mode01(0x30):null;S.warm=wu?wu.d[0]:null;
- status('Reading VIN…','busy');const v=await mode09(2);S.vin=ascii(Object.values(v)[0]||[]).replace(/[^A-Z0-9]/g,'').slice(-17);
+ status('Reading VIN…','busy');const v=await mode09(2);same();S.vin=ascii(Object.values(v)[0]||[]).replace(/[^A-Z0-9]/g,'').slice(-17);
  S.vpic=null;S.make=VOLVO.match(S.vin)?'volvo':famOf(brandOf(S.vin)?.[0])||'generic';if(S.vin){const vin=S.vin;vpic(vin).then(d=>{if(d&&S.conn&&S.vin===vin){S.vpic=d;if(!$('#ov').hidden)renderOverview();status(carLabel(),'on')}})}$('#make').value=S.make;renderMake();relSync();
  /* The calibration ID (software version) is saved with the scan, so the history shows when it changes. */
  status('Reading calibration ID…','busy');S.cal=null;try{const c=calIds(await mode09(4));if(Object.keys(c).length)S.cal=c}catch(e){}
@@ -1268,9 +1273,14 @@ async function fullScan(){busy(true);S.sample=null;try{
  /* Turbo or not: the demo car says so; a real car shows it by reporting boost PIDs. Otherwise live data switches when manifold pressure goes above the outside air pressure. */
  S.turbo=S.turboHint??([0x6F,0x70,0x73,0x74,0x75,0x87].some(p=>sup(p))?true:null);setBoostGauge();
  /* A log that is waiting to go on must not wait for the engine check. */
- if(!liveParked&&!cutOk())await engineSample();renderCodes();
+ if(!liveParked&&!cutOk())await engineSample();same();renderCodes();
  renderOverview();buildPicker();await saveHistory();if(S.clrKm!=null)renderOverview();renderHome();status(carLabel(),'on')}
- catch(e){status('Scan stopped: '+e.message,'on')}finally{busy(false)}}
+ catch(e){let gone=false;try{same()}catch(x){gone=true}
+  if(!gone)status('Scan stopped: '+e.message,'on');
+  else{log('Scan stopped: the adapter disconnected','ev');S.codes=S.ready=S.sample=null;$('#codes').innerHTML='<div class="empty">No codes read yet.</div>';renderSmog();renderVerdict();renderHome();if(elm.t===t){scanCut=true;if(S.conn)setTimeout(rescan,0)}}}
+ finally{busy(false)}}
+/* The scan that a dropped link cut short, once more. */
+function rescan(){if(scanCut&&S.conn&&!busyNow&&!liveOn)fullScan()}
 
 /* The running engine in the scan: up to 8 s of idle, temperature, fuel trim and voltage, kept as middle values so one odd reading
    does not decide the verdict. With the engine off it stops after three rounds. */
@@ -1335,8 +1345,19 @@ document.addEventListener('change',e=>{if(e.target.id!=='photoIn'||!e.target.fil
 document.addEventListener('click',e=>{if(e.target.id!=='photoDel')return;try{localStorage.removeItem('obd.'+photoKey())}catch(x){}renderOverview()});
 
 /* ---------- codes ---------- */
-async function doCodes(quiet){if(!quiet)busy(true);try{
- S.codes={stored:await readCodes(3),pending:await readCodes(7),perm:await readCodes(0x0A)};S.codes.permNA=!!S.codes.perm.na;renderCodes()}finally{if(!quiet)busy(false)}}
+async function doCodes(quiet){if(!quiet)busy(true);const t=elm.t,n=elm.drops;try{
+ const c={stored:await readCodes(3),pending:await readCodes(7),perm:await readCodes(0x0A)};c.permNA=!!c.perm.na;
+ /* No answer to the code request: codesUnread() goes by the engine computer's own count, so that must be from now. */
+ let rd=S.ready;if(c.stored.none){const r=await mode01(1);rd=r?decodeReady(r.d):null}
+ linkSame(t,n);S.codes=c;S.ready=rd;renderCodes()}finally{if(!quiet)busy(false)}}
+/* Stops work that the adapter link dropped out of (or that the user disconnected), before half-read results are kept. */
+function linkSame(t,n){if(!elm.t||elm.t!==t||elm.drops!==n)throw new Error('the adapter disconnected')}
+/* The car did not answer when asked for stored codes, or refused. That is not the same as no codes, unless the engine
+   computer's own count says zero. */
+function codesUnread(){const C=S.codes;return!!C&&!!C.stored.none&&!C.stored.length&&!C.pending.length&&!C.perm.length&&!(S.ready&&!S.ready.mil&&!S.ready.count)}
+const CODES_UNREAD='The car did not answer when asked for fault codes, so this scan cannot say whether there are any.';
+/* For the checks that judge by the codes: an unanswered request ends the check instead of passing it. */
+async function doCodesSure(){await doCodes(true);if(codesUnread())throw new Error(tx(CODES_UNREAD))}
 /* One card per code: a code that is confirmed, pending and permanent, or that two control units report, is still one fault. */
 function renderCodes(){const mk=MAKES[S.make],cards=[],by=new Map(),same=new Set(scanSay()?.top?.codes||[]);
  for(const[k,lab,expl]of[['stored','Confirmed','Stored: the fault has been confirmed.'],['pending','Pending','Pending: seen once, not confirmed yet.'],['perm','Permanent','Permanent: cannot be cleared by a scanner; it goes away after the car verifies the repair.']])for(const c of S.codes[k]){
@@ -1346,8 +1367,8 @@ function renderCodes(){const mk=MAKES[S.make],cards=[],by=new Map(),same=new Set
   <div class="tags"><span class="tag ${sv[1]}">${esc(sv[0])}</span>${same.size>1&&same.has(it.code)?`<span class="tag">Likely the same cause</span>`:''}${[...it.labs,...it.ecus].map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div>
   <div>${esc(sv[2])} <span class="mut">${esc(it.expl)}</span></div>${tip?`<div class="tip" style="margin-top:6px"><b>Likely causes on a ${esc(mk.short||mk.name)}:</b> ${esc(tip)}</div>`:''}</div></div>`)}
  const pna=S.codes.permNA?'<p class="mut">This car does not support permanent codes (OBD2 Mode 0A, required on newer cars), so none can be read.</p>':'';
- $('#codes').innerHTML=cards.length?`<div class="fc">${cards.join('')}</div><p class="mut">These come from the engine and gearbox computers. Airbag, ABS and body modules keep their own codes, which standard OBD2 cannot read.</p>${pna}`:'<div class="empty">No fault codes stored, pending or permanent.</div>'+pna;cgCards()}
-$('#btnCodes').onclick=async()=>{await doCodes();if(S.ready)renderOverview()};
+ $('#codes').innerHTML=cards.length?`<div class="fc">${cards.join('')}</div><p class="mut">These come from the engine and gearbox computers. Airbag, ABS and body modules keep their own codes, which standard OBD2 cannot read.</p>${pna}`:codesUnread()?`<div class="note warn">${esc(tx(CODES_UNREAD))} ${esc(tx('Turn the ignition on and scan again.'))}</div>`:'<div class="empty">No fault codes stored, pending or permanent.</div>'+pna;cgCards()}
+$('#btnCodes').onclick=async()=>{try{await doCodes()}catch(e){log('Reading fault codes stopped: '+errText(e),'ev');return}if(S.ready)renderOverview()};
 $('#btnClear').onclick=async()=>{if(!await ask('Clear fault codes?','This erases stored and pending codes, freeze frame data and resets all readiness monitors to Incomplete. The car may fail an emissions inspection until a full drive cycle is done. Engine off, ignition ON.'))return;
  const before=S.codes?[...new Set([...S.codes.stored,...S.codes.pending,...S.codes.perm].map(c=>c.code))]:[];
  busy(true);try{const r=await elm.send('04',8000),okc=Object.values(parse(r)).flat().some(p=>p[0]===0x44);status(okc?'Codes cleared':'The car did not confirm the clear: '+lines(r).join(' '),'on');await doCodes(true);const r1=await mode01(1);S.ready=r1?decodeReady(r1.d):null;renderOverview();
@@ -2515,7 +2536,7 @@ async function nsCrank(){if(!S.conn||liveOn||busyNow)return;busy(true);$('#nsSel
 function nsCrankHtml(k,row){const low=k.cranked?row(k.lo>=9.6,txf('Lowest voltage while cranking: {v} V',{v:k.lo.toFixed(1)}),k.lo>=9.6?'':tx('Low battery. Charge it before you look for anything else.')):'';
  return`<div class="codes">${k.top>=450?row(true,tx('The engine started')):k.top>0?row(true,txf('Engine speed while cranking: {n} rpm',{n:k.top}),tx('The engine computer sees the engine turning, so the crankshaft sensor gives a signal. Check the immobiliser, fuel, spark and belt timing next.')):!k.cranked?row(null,tx('No cranking seen. Run the check again and turn the key during the countdown.')):k.ans?row(false,tx('Engine speed stayed at 0 while the starter turned'),tx('Suspect the crankshaft sensor, its plug or its wiring. Some cars also show 0 at cranking speed, so test the sensor before you replace it.')):row(null,tx('The car did not report engine speed while cranking, so this check says nothing about the crankshaft sensor.'))}${low}</div>`}
 async function nsCheck(){if(!S.conn||liveOn||busyNow)return;busy(true);$('#nsOut').innerHTML=`<div class="mut">${tx('Checking…')}</div>`;
- try{const v=voltOf(await elm.send('ATRV',2000));await doCodes(true);const a=[...new Set([...S.codes.stored,...S.codes.pending].map(c=>c.code))],c=a.filter(x=>NS_CODES.test(x));nsRes={v,c,o:a.length-c.length}}
+ try{const v=voltOf(await elm.send('ATRV',2000));await doCodesSure();const a=[...new Set([...S.codes.stored,...S.codes.pending].map(c=>c.code))],c=a.filter(x=>NS_CODES.test(x));nsRes={v,c,o:a.length-c.length}}
  catch(e){nsRes={err:String(e?.message||e)}}finally{busy(false)}nsRender()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-nostart]')){show('tests');openSecOf($('#nsCard'))}});
 
@@ -2576,11 +2597,12 @@ function relTick(){const left=Math.max(0,Math.ceil((relEnd-Date.now())/1000));co
  relRender();if(s.k==='koeo'&&S.conn&&!liveOn&&!busyNow)relCheck('koeo')}
 /* Reads only: battery voltage (adapter) and stored and pending codes (modes 03 and 07). */
 async function relCheck(k){if(!S.conn||liveOn||busyNow)return;busy(true);const el=$('#relRes');if(el)el.innerHTML=`<div class="mut">${tx('Checking…')}</div>`;
- try{const v=k==='pre'?voltOf(await elm.send('ATRV',2000)):null;await doCodes(true);const t=relThr();relRes[k]={v,t,o:[...S.codes.stored,...S.codes.pending].filter(c=>!t.includes(c.code)).length}}
+ try{const v=k==='pre'?voltOf(await elm.send('ATRV',2000)):null;await doCodesSure();const t=relThr();relRes[k]={v,t,o:[...S.codes.stored,...S.codes.pending].filter(c=>!t.includes(c.code)).length}}
  catch(e){relRes[k]={err:String(e?.message||e)}}finally{busy(false)}relRender()}
 /* The same clear, and the same question, as the Fault codes tab. A cancelled question leaves S.codes as it was. */
 async function relClear(){if(!S.conn||liveOn||busyNow)return;const was=S.codes;try{await $('#btnClear').onclick()}catch(e){relRes.clr={err:String(e?.message||e)}}
- if(S.codes&&S.codes!==was){const t=relThr();relRes.clr={t,o:[...S.codes.stored,...S.codes.pending].filter(c=>!t.includes(c.code)).length}}relRender()}
+ if(S.codes&&S.codes!==was&&codesUnread())relRes.clr={err:tx(CODES_UNREAD)};
+ else if(S.codes&&S.codes!==was){const t=relThr();relRes.clr={t,o:[...S.codes.stored,...S.codes.pending].filter(c=>!t.includes(c.code)).length}}relRender()}
 /* Settled: over the last minute the idle moved less than 50 rpm and the timing less than 3 degrees, with a warm engine. */
 function idleTick(now){idleH.push([now,cur[0x0C],cur[0x0E]]);while(idleH.length&&now-idleH[0][0]>60000)idleH.shift();const el=$('#relIdle');if(!el)return;el.hidden=false;
  const r=idleH.map(x=>x[1]).filter(v=>v!=null),tm=idleH.map(x=>x[2]).filter(v=>v!=null),rg=a=>a.length?Math.max(...a)-Math.min(...a):null,ect=cur[0x05];
@@ -2826,9 +2848,9 @@ function renderMot(){
  const sched=m.first?`First test at <b>${m.first} years</b> old, ${esc(m.then)}.`:esc(m.then.charAt(0).toUpperCase()+m.then.slice(1))+'.';
  $('#motInfo').innerHTML=`<div class="k">${esc(m.name)} — ${esc(m.insp)}</div><p style="margin:.4em 0">${sched}</p><p style="margin:.4em 0">${esc(m.note||EU_MIL)}</p><p class="tip" style="margin:.4em 0 0">Done at ${esc(m.body)}. ${m.eu?'Minimum test set by EU Directive 2014/45. ':''}Rules change — confirm the exact dates with your national body.</p>`;
 }
-function renderSmog(){inspRender();if(!S.ready)return;const av=S.ready.list.filter(x=>x.av),inc=av.filter(x=>!x.done);const m=motData();const INSP=esc(m.insp.replace(/\s*\(.*\)/,''));
- const nSt=S.codes?S.codes.stored.length:null,nPe=S.codes?S.codes.pending.length:null;
- let v,c;if(S.ready.mil){v='Will fail';c='bad'}else if(inc.length||nSt||nPe){v='Not ready yet';c=''}else{v='Ready';c='ok'}
+function renderSmog(){inspRender();if(!S.ready){$('#smog').innerHTML='<div class="empty">Connect to see whether the car is ready for the inspection.</div>';return}const av=S.ready.list.filter(x=>x.av),inc=av.filter(x=>!x.done);const m=motData();const INSP=esc(m.insp.replace(/\s*\(.*\)/,''));
+ const rd=S.codes&&!codesUnread(),nSt=rd?S.codes.stored.length:null,nPe=rd?S.codes.pending.length:null;
+ let v,c;if(S.ready.mil){v='Will fail';c='bad'}else if(inc.length||nSt||nPe||S.codes&&!rd){v='Not ready yet';c=''}else{v='Ready';c='ok'}
  /* One line per check, as the inspection checks them: warning light, stored and pending codes, monitors. */
  const chk=[[!S.ready.mil,S.ready.mil?tx('Engine warning light is on'):tx('Engine warning light is off')],
   [nSt==null?null:!nSt,nSt==null?tx('Stored codes not read yet'):nSt?trf('{n} stored fault code(s)',{n:nSt}):tx('No stored fault codes')],
@@ -2838,7 +2860,7 @@ function renderSmog(){inspRender();if(!S.ready)return;const av=S.ready.list.filt
  $('#smog').innerHTML=`<div class="card"><div class="big" style="color:${c==='bad'?'var(--hot)':c==='ok'?'var(--ok)':'var(--warn)'}">${v}${v==='Ready'?' for '+INSP:''}</div>
  <ul style="list-style:none;padding:0;margin:8px 0">${chk.map(([ok,t])=>`<li><span style="color:${ok===true?'var(--ok)':ok===false?'var(--hot)':'var(--mut)'}">${ok===true?'✓':ok===false?'✗':'–'}</span> ${esc(t)}</li>`).join('')}</ul>
  ${since?`<p class="tip" style="margin:0 0 6px">${esc(tx('Since the codes were last cleared'))}: ${esc(since)}</p>`:''}
- <div class="tip">${S.ready.mil?`The engine warning light is on. That is a fail point in the ${INSP} for cars with EOBD/OBD2.`:inc.length?`Testers that read OBD (for example the German AU) may refuse a car with incomplete monitors. Drive normally for a few days, mixing town and motorway, to complete them.`:nSt||nPe?`Fix and clear the codes, then drive until the monitors are complete again before the ${INSP}.`:`All supported monitors are complete and the engine warning light is off, so the car should pass the ${INSP} OBD check.`} ${m.eu?'The minimum test is set by EU Directive 2014/45, but ':''}local rules can be stricter — confirm with your national body.</div></div>`+iptHtml()}
+ <div class="tip">${S.ready.mil?`The engine warning light is on. That is a fail point in the ${INSP} for cars with EOBD/OBD2.`:inc.length?`Testers that read OBD (for example the German AU) may refuse a car with incomplete monitors. Drive normally for a few days, mixing town and motorway, to complete them.`:nSt||nPe?`Fix and clear the codes, then drive until the monitors are complete again before the ${INSP}.`:S.codes&&!rd?esc(tx(CODES_UNREAD)):`All supported monitors are complete and the engine warning light is off, so the car should pass the ${INSP} OBD check.`} ${m.eu?'The minimum test is set by EU Directive 2014/45, but ':''}local rules can be stricter — confirm with your national body.</div></div>`+iptHtml()}
 function iptHtml(){const I=S.ipt;if(!I)return S.conn?`<p class="tip">${esc(tx('This car does not report how often its monitors have run.'))}</p>`:'';
  return`<div class="card" style="margin-top:10px"><div class="k">${esc(tx('How often each monitor has run'))}</div>${I.list.length?`<table class="stack"><thead><tr><th>${esc(tx('Monitor'))}</th><th style="text-align:right">${esc(tx('Finished'))}</th><th style="text-align:right">${esc(tx('Conditions met'))}</th><th style="text-align:right">${esc(tx('Ratio'))}</th></tr></thead><tbody>${I.list.map(x=>`<tr><td>${esc(tx(x.n))}</td><td class="r">${x.done}</td><td class="r">${x.met}</td><td class="r">${x.met?(x.done/x.met).toFixed(2):'–'}</td></tr>`).join('')}</tbody></table>`:''}
  <p class="tip">${esc(trf('Counted by the engine computer over {i} engine starts and {c} normal drives. A monitor with a low ratio rarely gets the drive it needs. The inspection does not judge these numbers.',{i:I.ign,c:I.cond}))}</p></div>`}
@@ -2912,6 +2934,8 @@ async function saveHistory(ev){const demo=isDemoConn(),key=demo?'histDemo':'hist
  const e={t:Date.now(),vin:S.vin,model:vd.name||'',year:vd.year||'',mil:!!S.ready?.mil,codes:[...new Set(all)],volt:S.volt,odo:d.odo??null,clr:d.clr??null};if(demo)e.demo=true;if(ev)e.ev=ev;if(S.cal)e.cal=S.cal;
  /* Distance since codes were cleared (0131) was asked for and the car gave no answer. */
  if(e.clr==null&&S.conn)e.clrNa=true;S.clrKm=e.clr;
+ /* A scan that could not read the codes would look like one without codes, and like codes that went away. */
+ if(!ev&&codesUnread())return;
  const h=store.get(key,[]),p=h[0];
  /* A repeat scan that misses a distance keeps the one from the scan it replaces. */
  if(sameScan(p,e)&&e.t-p.t<120000){if(e.odo==null&&p.odo!=null){e.odo=p.odo;if(p.odoBy)e.odoBy=p.odoBy}if(e.clr==null&&p.clr!=null){e.clr=p.clr;delete e.clrNa}if(!e.cal&&p.cal)e.cal=p.cal;h[0]=e}else h.unshift(e);store.set(key,h.slice(0,50));renderHistory();odoBtn()}
@@ -3126,7 +3150,7 @@ async function rpSnap(){const vd=veh();const eng=S.codes?[...S.codes.stored.map(
  const engine=eng.map(([k,c])=>({mod:'Engine (OBD)',code:c.code,desc:describe(c.code),st:k}));
  const mods=DL.mods.map(m=>({mod:m.name,addr:dlAddr(m),err:m.err||'',codes:m.dtcs.map(d=>({mod:m.name,code:d.c+(d.ftb?'-'+hex(d.ftb):''),desc:dtcInfo(d.c)+(FTB[d.ftb]?': '+FTB[d.ftb]:''),st:dlStatus(d.st,d.kwp).map(x=>x[0]).join(', ')}))}));
  let dist={};try{busy(true);dist=await rpDist()}catch(e){}finally{busy(false)}
- return{t:Date.now(),vin:S.vin||'',car:(vd.name||'')+(vd.year?' '+vd.year:''),proto:PROTO[elm.proto]||'',volt:S.volt||'',milOn:!!S.ready?.mil,engineRead:!!S.codes,
+ return{t:Date.now(),vin:S.vin||'',car:(vd.name||'')+(vd.year?' '+vd.year:''),proto:PROTO[elm.proto]||'',volt:S.volt||'',milOn:!!S.ready?.mil,engineRead:!!S.codes&&!codesUnread(),
   ready:S.ready?S.ready.list.filter(x=>x.av).map(x=>({n:x.n,done:x.done})):[],engine,mods,...dist}}
 /* Engine and gearbox codes also come back from the module scan; count each code once in the comparison. */
 const rpAll=s=>{const e=new Set(s.engine.map(c=>c.code));return[...s.engine,...s.mods.flatMap(m=>m.codes).filter(c=>!e.has(c.code.split('-')[0]))]};
@@ -3134,11 +3158,12 @@ const rpKey=c=>c.mod+'|'+c.code;
 const rpDistTxt=km=>km==null?'':CFG.units==='imperial'?Math.round(km*0.621371).toLocaleString()+' mi':Math.round(km).toLocaleString()+' km';
 function rpHtml(now,pre){const T=x=>esc(TR?.get(x)||x);const when=t=>esc(dtStr(t));const cur=rpAll(now);
  let cmp='';if(pre){const pk=new Map(rpAll(pre).map(c=>[rpKey(c),c])),nk=new Set(cur.map(rpKey));
-  const fixed=[...pk.values()].filter(c=>!nk.has(rpKey(c))),still=cur.filter(c=>pk.has(rpKey(c))),nw=cur.filter(c=>!pk.has(rpKey(c)));
+  /* Codes that could not be read this time are not fixed. */
+  const fixed=[...pk.values()].filter(c=>!nk.has(rpKey(c))&&(now.engineRead||c.mod!=='Engine (OBD)')),still=cur.filter(c=>pk.has(rpKey(c))),nw=cur.filter(c=>!pk.has(rpKey(c)));
   const row=(c,cls,lbl)=>`<tr><td class="${cls}">${T(lbl)}</td><td>${T(c.mod)}</td><td><b>${esc(c.code)}</b></td><td>${esc(c.desc)}</td></tr>`;
   cmp=`<h2>${T('Before and after the repair')}</h2><p>${T('Pre-repair scan')}: ${when(pre.t)}${pre.odo!=null?' · '+rpDistTxt(pre.odo):''}<br>${T('Post-repair scan')}: ${when(now.t)}${now.odo!=null?' · '+rpDistTxt(now.odo):''}</p>
   <div class="sum"><span class="fx">${fixed.length} ${T('fixed')}</span><span class="st">${still.length} ${T('still present')}</span><span class="nw">${nw.length} ${T('new')}</span></div>
-  ${fixed.length+still.length+nw.length?`<table><thead><tr><th>${T('Result')}</th><th>${T('Module')}</th><th>${T('Code')}</th><th>${T('Meaning')}</th></tr></thead><tbody>${fixed.map(c=>row(c,'fx','Fixed')).join('')}${still.map(c=>row(c,'st','Still present')).join('')}${nw.map(c=>row(c,'nw','New')).join('')}</tbody></table>`:`<p>${T('No fault codes before or after the repair.')}</p>`}
+  ${fixed.length+still.length+nw.length?`<table><thead><tr><th>${T('Result')}</th><th>${T('Module')}</th><th>${T('Code')}</th><th>${T('Meaning')}</th></tr></thead><tbody>${fixed.map(c=>row(c,'fx','Fixed')).join('')}${still.map(c=>row(c,'st','Still present')).join('')}${nw.map(c=>row(c,'nw','New')).join('')}</tbody></table>`:`<p>${T(now.engineRead?'No fault codes before or after the repair.':CODES_UNREAD)}</p>`}
   ${pre.vin&&now.vin&&pre.vin!==now.vin?`<p class="nw">${T('Warning: the pre-repair scan is from a different VIN.')}</p>`:''}${pre.mods.length&&!now.mods.length?`<p class="st">${T('The pre-repair scan included all modules, but this scan only has engine codes. Run Scan all modules first for a full comparison.')}</p>`:''}`}
  const meta=[['Vehicle',now.car||'Unknown'],['VIN',now.vin||'not reported'],['Odometer',rpDistTxt(now.odo)],['Distance since codes were cleared',rpDistTxt(now.clr)],['Distance with warning light on',rpDistTxt(now.mil)],['Protocol',now.proto],['Battery voltage',now.volt],['Engine warning light',now.milOn?'ON':'off']].filter(x=>x[1]);
  const mods=[{mod:'Engine (OBD)',addr:'',codes:now.engine,err:now.engineRead?'':'Not read'},...now.mods];
@@ -3448,7 +3473,7 @@ async function thrCheck(){if(!S.conn||THR.run||!$('#thrOut'))return;const have=T
   const dMin=Math.min(...D),rest=rows.filter(r=>r.D!=null&&r.D<=dMin+2&&r.Ta!=null).map(r=>r.Ta);if(rest.length)add(null,'Throttle at rest: '+Math.round(Math.min(...rest))+' %','For reference. A rest reading that changes from day to day points to dirt on the throttle plate.')}
  const v=voltOf(S.volt);if(v!=null)add(v>=12.2,'Battery voltage '+v.toFixed(1)+' V',v>=12.2?'Fine for the electronic throttle.':'Low voltage alone can put the electronic throttle in limp-home mode. Charge or test the battery first.');
  const codes=S.codes?[...S.codes.stored,...S.codes.pending].map(c=>c.code).filter(c=>THR_CODES.test(c)):[];
- add(codes.length?false:S.codes?true:null,codes.length?'Throttle-related fault codes: '+[...new Set(codes)].join(', '):S.codes?'No throttle-related fault codes':'Fault codes not read yet',codes.length?'See the Fault codes tab for what each one means.':S.codes?'':'Read the fault codes too: a stored throttle or pedal code tells you which part the engine computer blamed.');
+ const read=S.codes&&!codesUnread();add(codes.length?false:read?true:null,codes.length?'Throttle-related fault codes: '+[...new Set(codes)].join(', '):read?'No throttle-related fault codes':'Fault codes not read yet',codes.length?'See the Fault codes tab for what each one means.':read?'':'Read the fault codes too: a stored throttle or pedal code tells you which part the engine computer blamed.');
  THR.res={F,n:rows.length};renderThr()}
 function renderThr(){const el=$('#thrOut');if(!el||!THR.res)return;const{F,n}=THR.res;
  el.innerHTML=`<div class="mut">${n} readings recorded.</div><div class="codes">${F.map(f=>`<div class="dtc"><span class="tag ${f.ok===true?'ok':f.ok===false?'hot':''}">${f.ok===true?'OK':f.ok===false?'Check':'Info'}</span><div><b>${esc(f.t)}</b>${f.d?`<div class="mut">${esc(f.d)}</div>`:''}</div></div>`).join('')}</div>
@@ -3457,7 +3482,7 @@ function renderThr(){const el=$('#thrOut');if(!el||!THR.res)return;const{F,n}=TH
 /* ---------- report ---------- */
 function report(){const all=S.codes?[...S.codes.stored.map(c=>['Stored',c]),...S.codes.pending.map(c=>['Pending',c]),...S.codes.perm.map(c=>['Permanent',c])]:[];const vd=veh();
  return['OBD2 scan report · '+dtStr(Date.now()),'Verdict: '+scanVerdict(),'Vehicle: '+(vd.name||'?')+(vd.year?' MY'+vd.year:''),'VIN: '+(S.vin||'not reported'),'Protocol: '+(PROTO[elm.proto]||''),'Voltage: '+S.volt,'MIL: '+(S.ready?.mil?'ON':'off'),'',
-  'Fault codes:',...(all.length?all.map(([k,c])=>`  ${c.code}  ${k.padEnd(9)} ${describe(c.code)}  [${ecuName(c.ecu)}]`):['  none']),'','Readiness:',...(S.ready?S.ready.list.filter(x=>x.av).map(x=>`  ${x.n}: ${x.done?'complete':'INCOMPLETE'}`):[])].join('\n')}
+  'Fault codes:',...(all.length?all.map(([k,c])=>`  ${c.code}  ${k.padEnd(9)} ${describe(c.code)}  [${ecuName(c.ecu)}]`):[S.codes&&!codesUnread()?'  none':'  not read']),'','Readiness:',...(S.ready?S.ready.list.filter(x=>x.av).map(x=>`  ${x.n}: ${x.done?'complete':'INCOMPLETE'}`):[])].join('\n')}
 $('#btnReport').onclick=async()=>{try{await clip(hideVin(report()));$('#repMsg').textContent='Copied.'}catch(e){$('#repMsg').textContent='Copy was blocked by the browser.'}};
 $('#btnDl').setAttribute('data-free','');$('#btnReport').setAttribute('data-free','');$('#btnDl').onclick=()=>saveFile('obd-report.txt',report(),$('#repMsg'));
 $('#btnFull').onclick=fullScan;document.addEventListener('click',e=>{const g=e.target.closest('[data-goto]');if(g){show(g.dataset.goto);scrollTo({top:0})}});$('#ovEmpty').onclick=e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(!g)return;$('#via').value=g;$('#btnConn').click()};$('#btnClear2').onclick=()=>$('#btnClear').onclick();
@@ -3909,9 +3934,8 @@ function scanSay(){const C=S.codes;if(!C)return null;const uniq=(...a)=>[...new 
  const rest=L.filter(c=>!used.has(c));if(rest.length){const c=rest[0],d=tx(describe(c));add('code',severity(c)[0],[c],rest.length>1&&!F.length?['{n} fault code(s). Most important: {c}, {d}.',{n:rest.length,c,d}]:['{c}: {d}.',{c,d}],severity(c)[2],CG_KIND(c)?'Open Fault codes and run “Find the cause with live data”.':'See the likely causes on the Fault codes page. Ask to have the fault confirmed before you pay for a new part.')}
  F.sort((a,b)=>SEV[a.sev]-SEV[b.sev]);
  const note=!E||!E.run?'Engine off: only the fault codes and the warning light were checked. Start the engine and scan again to include idle, temperature and charging.':!E.idle?'The idle was not judged: that needs a warm engine and a parked car.':'';
- /* No answer to the code request is not the same as no codes, unless the engine computer's own count says zero. */
- const quiet=!L.length&&C.stored.none&&!(S.ready&&!S.ready.mil&&!S.ready.count);
- if(quiet)F.unshift({id:'none',sev:'',codes:[],say:['The car did not answer when asked for fault codes, so this scan cannot say whether there are any.',{}],risk:'',todo:'Turn the ignition on and scan again.'});
+ const quiet=codesUnread();
+ if(quiet)F.unshift({id:'none',sev:'',codes:[],say:[CODES_UNREAD,{}],risk:'',todo:'Turn the ignition on and scan again.'});
  else if(!L.length&&S.ready?.mil)F.unshift({id:'mil',sev:'Get it checked',codes:[],say:['The warning light is on, but no engine fault code was read.',{}],risk:'',todo:'Turn the ignition on and scan again.'});
  F.sort((a,b)=>(SEV[a.sev]??3)-(SEV[b.sev]??3));
  const did=[],not=[];for(const[k,on]of[['Fault codes',!quiet],['Check-engine light',!!S.ready],['Idle speed',!!I],['Fuel mixture',trim!=null],['Coolant',E?.ect!=null],['Battery and charging',!!E?.run&&E.volt!=null],['ABS, airbags and other modules (see Dealer tool)',false]])(on?did:not).push(k);

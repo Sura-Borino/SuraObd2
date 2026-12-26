@@ -13,6 +13,12 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 - **No false all-clear.** Without fault codes, Scan my car now also reports a charging voltage above 15 V, a mixture that is
   too lean or too rich, and an unsteady idle. A clean result reads "No engine faults found", and every result lists what
   was checked and what was not, such as ABS and airbags or a reading the car did not give.
+- **No answer is not "no codes" anywhere.** When the car does not answer the request for fault codes, or refuses it, the home
+  screen, Fault codes page, reports, won't-start and relearn checks and inspection card now say so. The before-and-after
+  repair report no longer counts such codes as fixed, and the scan history does not save them as gone.
+- **Interrupted scans.** Pressing Disconnect during a scan stops it cleanly. If the adapter link drops, nothing half-read is
+  shown or saved, and the scan starts over when the link is back.
+- **Stray zero bytes from an adapter** are ignored; one in the wrong place could lose a reading, the VIN or the codes.
 - **Clearer urgency.** New level "Fix now" for faults where driving on can cause expensive damage: misfires, ignition
   coils and engine timing. Gearbox, charging and ABS or airbag codes are now "Fix soon".
 - **One card per code.** A code that is confirmed, pending and permanent, or reported by two control units, is one card.
