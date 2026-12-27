@@ -2011,7 +2011,6 @@ function csvName(t,m){return`suraobd2-${isDemoMeta(m===undefined?logMeta():m)?'d
 const MIME={csv:'text/csv',html:'text/html',json:'application/json',txt:'text/plain',zip:'application/zip'};
 let saveIntercept=null;
 async function saveFile(name,text,msgEl){msgEl=msgEl||{};text=hideVin(text);name=hideVin(name).replace(/\*/g,'');if(saveIntercept){const f=saveIntercept;saveIntercept=null;return f(name,text,msgEl)}const type=MIME[name.split('.').pop()]||'text/plain';
- if(window.claude?.use&&typeof text==='string'){const dl=await window.claude.use('downloads').catch(()=>null);if(dl){try{await dl.save({filename:name,data:text});msgEl.textContent=tx('Saved.')}catch(e){msgEl.textContent=tx('Save was declined; use Copy instead.')}return}}
  const mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
  if(mobile&&navigator.share){let f=null;try{f=new File([text],name,{type})}catch(e){}
   if(f&&(!navigator.canShare||navigator.canShare({files:[f]}))){try{await navigator.share({files:[f],title:name});msgEl.textContent=tx('Shared. Choose Save to Files to keep it.');return}catch(e){if(e.name==='AbortError'){msgEl.textContent='';return}}}}
