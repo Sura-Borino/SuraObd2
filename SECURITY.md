@@ -33,8 +33,10 @@ this document lists exactly what is done and what you still need to do.
 - **Everything stays on the device.** Scan history, settings and your own car
   photos live only in the browser's local storage on your device.
 - **The VIN/model + photo lookup is off by default.** It can be switched on in
-  Settings; only then does the app contact the US NHTSA VIN database and
-  Wikimedia Commons. This is disclosed in the app's Privacy section and the
+  Settings or with the "Find the full specs" button; only then does the app
+  contact the US NHTSA VIN database and Wikimedia Commons. The database gets the
+  VIN without the serial number and the check digit, and its answer is kept on
+  the device. This is disclosed in the app's Privacy section and the
   toggle itself.
 - **The update check only fetches a version number.** The installed apps
   (desktop and Android) fetch `version.json` from the project's GitHub Pages

@@ -5,6 +5,14 @@ The same list is shown in the app once after updating (`WHATS_NEW` in `index.htm
 
 ## Unreleased
 
+- **Car specs from the VIN.** The scan page shows the car's model, year, engine, fuel, body and factory by itself, as far as the
+  VIN gives them, and marks where each one comes from. Press "Find the full specs" once and the app also looks up power, drive
+  and gearbox online for every car you connect, and keeps the answer for use without internet. The online database gets the VIN
+  without the car's serial number. It mainly covers cars sold in the USA. In all 12 languages.
+- **Check a VIN** on the Car info page: type any VIN, no adapter needed. A car that does not report its VIN can have it typed in.
+- **More cars recognised**: Volkswagen, Audi, Skoda and Seat models, the Peugeot 206 and its common petrol engines, and
+  Japanese and Korean makes. No model year is shown for makers that do not put it in the VIN, where a wrong one was shown before.
+- **Fuel type per car.** Fuel figures use the fuel type of the connected car when it is known, not only the choice in Settings.
 - **Scan my car.** One big button on the home screen connects, reads the fault codes, checks the running engine for a few
   seconds and gives one verdict: what is wrong, whether you can drive, what to do and roughly what it costs. It knows
   three patterns: codes from unrelated parts that point to one fuse, relay or earth; a misfire or coil fault; and an air
