@@ -1,0 +1,9 @@
+<!DOCTYPE html><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script><body style="margin:0"><canvas id="c"></canvas><script type="module">
+// independent check: loads the finished GLBs with the standard loader and plain lighting
+import * as THREE from 'three';import {GLTFLoader} from '/node_modules/three/examples/jsm/loaders/GLTFLoader.js';import {RoomEnvironment} from '/node_modules/three/examples/jsm/environments/RoomEnvironment.js';
+const W=1920,H=1620,R=new THREE.WebGLRenderer({canvas:c,antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.toneMapping=THREE.ACESFilmicToneMapping;R.setScissorTest(true);R.autoClear=false;
+const s=new THREE.Scene();s.background=new THREE.Color(0x8b97a3);s.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.03).texture;const l=new THREE.DirectionalLight(0xffffff,3);l.position.set(6,10,8);s.add(l);
+const cam=new THREE.PerspectiveCamera(30,(W/2)/(H/3),.1,200),V=[[[13,8,18],[0,0,0]],[[-15,-7,-17],[0,0,0]],[[3.4,2.3,8.6],[0,.6,3.6]]];
+for(const [i,n] of ['f16','f35'].entries()){const g=(await new GLTFLoader().loadAsync('/models/'+n+'.glb')).scene;s.add(g);const b=new THREE.Box3().setFromObject(g),z=b.getSize(new THREE.Vector3());console.warn(n,'size m',z.toArray().map(v=>v.toFixed(2)).join(' x '));
+ V.forEach(([p,t],k)=>{cam.position.set(...p);cam.lookAt(...t);const a=[i*W/2,H-(k+1)*H/3,W/2,H/3];R.setViewport(...a);R.setScissor(...a);R.clear();R.render(s,cam);});s.remove(g);}
+window.OK=1;</script></body>
